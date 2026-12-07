@@ -5,9 +5,9 @@ import (
 	"flag"
 	"log"
 
-	"github.com/tohaua/terraform-provider-silo/v3/silo"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
+	"github.com/tohaua/terraform-provider-silo/v3/silo"
 )
 
 const providerAddr = "registry.terraform.io/tohaua/silo"

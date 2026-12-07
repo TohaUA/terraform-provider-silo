@@ -27,8 +27,8 @@ jobs:
 
           # Extract resource and data source names from ResourcesMap and DataSourcesMap only
           # Uses sed to isolate the map blocks, then greps for "minio_*" keys
-          RESOURCES=$(sed -n '/ResourcesMap:/,/^[[:space:]]*},$/p' minio/provider.go | grep -oP '"minio_\K[^"]+')
-          DATASOURCES=$(sed -n '/DataSourcesMap:/,/^[[:space:]]*},$/p' minio/provider.go | grep -oP '"minio_\K[^"]+')
+          RESOURCES=$(sed -n '/ResourcesMap:/,/^[[:space:]]*},$/p' silo/provider.go | grep -oP '"minio_\K[^"]+')
+          DATASOURCES=$(sed -n '/DataSourcesMap:/,/^[[:space:]]*},$/p' silo/provider.go | grep -oP '"minio_\K[^"]+')
 
           for name in $RESOURCES; do
             if [ ! -f "templates/resources/${name}.md.tmpl" ]; then
@@ -44,7 +44,7 @@ jobs:
             fi
           done
 
-          EPHEMERAL=$(grep -rhoP 'resp\.TypeName = req\.ProviderTypeName \+ "_\K[^"]+' minio/ephemeral_*.go || true)
+          EPHEMERAL=$(grep -rhoP 'resp\.TypeName = req\.ProviderTypeName \+ "_\K[^"]+' silo/ephemeral_*.go || true)
 
           for name in $EPHEMERAL; do
             if [ ! -f "templates/ephemeral-resources/${name}.md.tmpl" ]; then

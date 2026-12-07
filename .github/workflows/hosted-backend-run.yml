@@ -91,7 +91,7 @@ jobs:
 
           TEST_PATTERN="$(jq -r --arg b "$BACKEND" '.backends[$b].run' testdata/multi-backend/support.json)"
           TEST_SKIP="$(.github/scripts/backend-skip.sh "$BACKEND")"
-          MATCH_COUNT=$(go test -list "$TEST_PATTERN" ./minio | grep -c "^TestAcc" || true)
+          MATCH_COUNT=$(go test -list "$TEST_PATTERN" ./silo | grep -c "^TestAcc" || true)
           if [ "$MATCH_COUNT" -eq 0 ]; then
             echo "::error::TEST_PATTERN '$TEST_PATTERN' matches zero tests"
             exit 1
@@ -100,7 +100,7 @@ jobs:
 
           # No -failfast: the point of the run is the full map of what works.
           set +e
-          go test -json -timeout 50m ./minio -run "$TEST_PATTERN" ${TEST_SKIP:+-skip "$TEST_SKIP"} > go-test.json
+          go test -json -timeout 50m ./silo -run "$TEST_PATTERN" ${TEST_SKIP:+-skip "$TEST_SKIP"} > go-test.json
           status=$?
           set -e
           python3 .github/scripts/backend-report.py "$BACKEND" testdata/multi-backend/support.json go-test.json >> "$GITHUB_STEP_SUMMARY"
