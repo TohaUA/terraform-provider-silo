@@ -228,6 +228,7 @@ func (config *S3MinioConfig) customTransport(ctx context.Context) (*http.Transpo
 		}
 	}
 
+	// #nosec G402 -- Controlled by explicit user-configured insecure provider option
 	tlsConfig.InsecureSkipVerify = config.S3SSLSkipVerify
 
 	tr.TLSClientConfig = tlsConfig
