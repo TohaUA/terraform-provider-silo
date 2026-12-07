@@ -1,10 +1,10 @@
 # https://taskfile.dev
 
-version: "3"
+version: '3'
 
 vars:
-  PLUGIN_VERSION: $(git describe --tags `git rev-list --tags --max-count=1` | sed 's/v//')
-  OUTPUT_FILENAME: terraform-provider-minio
+  PLUGIN_VERSION: 0.0.1
+  OUTPUT_FILENAME: 'terraform-provider-silo_v{{.PLUGIN_VERSION}}'
 
 tasks:
   default:
@@ -16,29 +16,21 @@ tasks:
     desc: Build the plugin into current folder.
     cmds:
       - echo "Building {{.OUTPUT_FILENAME}}"
-      - go build -gcflags "all=-N -l" -o "{{.OUTPUT_FILENAME}}"
+      - go build -o "terraform-provider-silo"
       - echo "Done!"
     silent: true
-
-  lint:
-    desc: Run linters and security checks
-    cmds:
-      - echo "Running linters..."
-      - .github/scripts/check-type-placement.sh
-      - golangci-lint run --config .github/golangci.yml
-      - echo "Linting completed!"
 
   generate-docs:
     desc: Generate the docs for the provider
     cmds:
-      - go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate --tf-version 1.15.7 --provider-name terraform-provider-minio
+      - go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.22.0 generate --provider-name silo --ignore-deprecated
 
   install:
     desc: Build and install the plugin in the correct folder (resolved automatically based on current Operating System).
-    vars:
-      WINDOWS_OUTPUT_PATH: '{{.APPDATA}}\HashiCorp\Terraform\plugins\registry.terraform.io\aminueza\minio\{{.PLUGIN_VERSION}}\{{OS}}_{{ARCH}}\{{.OUTPUT_FILENAME}}'
-      DARWIN_OUTPUT_PATH: "{{.HOME}}/Library/Application Support/io.terraform/plugins/registry.terraform.io/aminueza/minio/{{.PLUGIN_VERSION}}/{{OS}}_{{ARCH}}/{{.OUTPUT_FILENAME}}"
-      UNIX_OUTPUT_PATH: "{{.HOME}}/.local/share/terraform/plugins/registry.terraform.io/aminueza/minio/{{.PLUGIN_VERSION}}/{{OS}}_{{ARCH}}/{{.OUTPUT_FILENAME}}"
+    vars: 
+      WINDOWS_OUTPUT_PATH: '{{.APPDATA}}\HashiCorp\Terraform\plugins\registry.terraform.io\tohaua\silo\{{.PLUGIN_VERSION}}\{{OS}}_{{ARCH}}\{{.OUTPUT_FILENAME}}.exe'
+      DARWIN_OUTPUT_PATH: '{{.HOME}}/Library/Application Support/io.terraform/plugins/registry.terraform.io/tohaua/silo/{{.PLUGIN_VERSION}}/{{OS}}_{{ARCH}}/{{.OUTPUT_FILENAME}}'
+      UNIX_OUTPUT_PATH: '{{.HOME}}/.local/share/terraform/plugins/registry.terraform.io/tohaua/silo/{{.PLUGIN_VERSION}}/{{OS}}_{{ARCH}}/{{.OUTPUT_FILENAME}}'
     cmds:
       - |
         {{if eq OS "windows"}}
@@ -57,7 +49,29 @@ tasks:
     silent: true
 
   test:
-    desc: Run the package tests using Docker Compose.
+    desc: Run the package tests.
+    env: 
+      TF_ACC: "1"
+      SILO_ENDPOINT: 127.0.0.1:9000
+      SILO_PEER_ENDPOINT: silo:9000
+      SILO_USER: minio
+      SILO_PASSWORD: minio123
+      SILO_ENABLE_HTTPS: false
+      SECOND_SILO_ENDPOINT: 127.0.0.1:9002
+      SECOND_SILO_PEER_ENDPOINT: secondsilo:9000
+      SECOND_SILO_USER: minio
+      SECOND_SILO_PASSWORD: minio321
+      SECOND_SILO_ENABLE_HTTPS: false
+      THIRD_SILO_ENDPOINT: 127.0.0.1:9004
+      THIRD_SILO_PEER_ENDPOINT: thirdsilo:9000
+      THIRD_SILO_USER: minio
+      THIRD_SILO_PASSWORD: minio456
+      THIRD_SILO_ENABLE_HTTPS: false
+      FOURTH_SILO_ENDPOINT: 127.0.0.1:9006
+      FOURTH_SILO_PEER_ENDPOINT: fourthsilo:9000
+      FOURTH_SILO_USER: minio
+      FOURTH_SILO_PASSWORD: minio654
+      FOURTH_SILO_ENABLE_HTTPS: false
     cmds:
-      - docker compose run --rm test
+      - go test -v -cover ./silo
     silent: true

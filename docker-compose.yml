@@ -1,272 +1,128 @@
-x-minio-build: &minio_build
-  context: ./testdata/minio
-  args:
-    MINIO_VERSION: ${MINIO_VERSION:-RELEASE.2025-09-07T16-13-09Z}
-    MC_VERSION: ${MC_VERSION:-RELEASE.2025-08-13T08-35-41Z}
-x-minio-image: &minio_image terraform-provider-minio/minio:${MINIO_VERSION:-RELEASE.2025-09-07T16-13-09Z}
-
 services:
-  openldap:
-    image: osixia/openldap:2.6.15
-    environment:
-      OPENLDAP_BOOTSTRAP_ORGANIZATION: "Example"
-      OPENLDAP_BOOTSTRAP_SUFFIX: "dc=example,dc=com"
-      # v2 takes the root password pre-hashed; this is {SSHA} of
-      # "adminpassword", the bind password the LDAP tests use.
-      OPENLDAP_BOOTSTRAP_DATA_ROOT_PASSWORD_HASHED: "{SSHA}GeNFgauZOjixVOjUZo5G4DWjO+TJdMpd"
-    volumes:
-      - ./testdata/ldap/seed.ldif:/container/services/openldap-bootstrap/assets/ldif/data/custom/seed.ldif
-    ports:
-      - "1389:3890"
-    healthcheck:
-      test: ["CMD", "ldapsearch", "-x", "-H", "ldap://localhost:3890", "-b", "dc=example,dc=com", "-D", "cn=admin,dc=example,dc=com", "-w", "adminpassword"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
-  minio:
-    image: *minio_image
-    build: *minio_build
+  silo:
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     ports:
       - "9000:9000"
       - "9001:9001"
     environment:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: minio123
-      MC_HOST_local: http://minio:minio123@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
     command: server --console-address :9001 /data{0...3}
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-  kmsminio: # This is used to test server-side encryption (SSE-S3/SSE-KMS)
-    image: *minio_image
-    build: *minio_build
-    ports:
-      - "9008:9000"
-      - "9009:9001"
-    environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio789
-      MC_HOST_local: http://minio:minio789@localhost:9000
-      MINIO_CI_CD: "1"
-      MINIO_KMS_SECRET_KEY: "my-minio-key:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
-    command: server --console-address :9001 /data{0...3}
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-  ldapminio: # This is used to test LDAP identity provider integration
-    image: *minio_image
-    build: *minio_build
-    ports:
-      - "9010:9000"
-      - "9011:9001"
-    environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio999
-      MC_HOST_local: http://minio:minio999@localhost:9000
-      MINIO_CI_CD: "1"
-      MINIO_IDENTITY_LDAP_SERVER_ADDR: "openldap:3890"
-      MINIO_IDENTITY_LDAP_LOOKUP_BIND_DN: "cn=admin,dc=example,dc=com"
-      MINIO_IDENTITY_LDAP_LOOKUP_BIND_PASSWORD: "adminpassword"
-      MINIO_IDENTITY_LDAP_USER_DN_SEARCH_BASE_DN: "ou=users,dc=example,dc=com"
-      MINIO_IDENTITY_LDAP_USER_DN_SEARCH_FILTER: "(cn=%s)"
-      MINIO_IDENTITY_LDAP_GROUP_SEARCH_BASE_DN: "ou=groups,dc=example,dc=com"
-      MINIO_IDENTITY_LDAP_GROUP_SEARCH_FILTER: "(&(objectclass=groupOfNames)(member=%d))"
-      MINIO_IDENTITY_LDAP_TLS_SKIP_VERIFY: "on"
-      MINIO_IDENTITY_LDAP_SERVER_INSECURE: "on"
-    command: server --console-address :9001 /data{0...3}
-    depends_on:
-      openldap:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-  dex:
-    image: dexidp/dex:v2.46.1
-    volumes:
-      - ./testdata/dex/config.yaml:/etc/dex/config.docker.yaml
-    ports:
-      - "5556:5556"
-  redis: # This is used to test the notify_redis target
-    image: redis:8-alpine
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 5s
-  secondminio: #  This is used to test bucket replication
-    image: *minio_image
-    build: *minio_build
+  secondsilo: #  This is used to test bucket replication
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     ports:
       - "9002:9000"
       - "9003:9001"
     environment:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: minio321
-      MC_HOST_local: http://minio:minio321@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
     command: server --console-address :9001 /data{0...3}
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-  thirdminio: #  This is used to test bucket replication
-    image: *minio_image
-    build: *minio_build
+  thirdsilo: #  This is used to test bucket replication
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     ports:
       - "9004:9000"
       - "9005:9001"
     environment:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: minio456
-      MC_HOST_local: http://minio:minio456@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
     command: server --console-address :9001 /data{0...3}
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-  fourthminio: #  This is used to test bucket replication
-    image: *minio_image
-    build: *minio_build
+  fourthsilo: #  This is used to test bucket replication
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     ports:
       - "9006:9000"
       - "9007:9001"
     environment:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: minio654
-      MC_HOST_local: http://minio:minio654@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
     command: server --console-address :9001 /data{0...3}
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-  test:
-    image: golang:1.26.11
-    volumes:
-      - .:/app
-      - go-modules:/go/pkg/mod
-      - terraform-bin:/usr/local/terraform
-    working_dir: /app
-    command:
-      - bash
-      - -c
-      - |
-        TERRAFORM_VERSION=1.11.4
-        TERRAFORM_BIN=/usr/local/terraform/terraform
-        if [ -f "$$TERRAFORM_BIN" ] && $$TERRAFORM_BIN version | grep -q "$$TERRAFORM_VERSION"; then
-          echo "Using cached Terraform $$TERRAFORM_VERSION"
-        else
-          echo "Downloading Terraform $$TERRAFORM_VERSION..."
-          apt-get update && apt-get install -y unzip
-          wget -q -O /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$${TERRAFORM_VERSION}/terraform_$${TERRAFORM_VERSION}_linux_amd64.zip"
-          unzip -o /tmp/terraform.zip -d /usr/local/terraform
-          rm /tmp/terraform.zip
-        fi
-        ln -sf $$TERRAFORM_BIN /usr/local/bin/terraform
-        go mod download
-        go mod verify
-        echo 'Running tests...'
-        go test -v -failfast -timeout 30m -coverprofile=coverage.out -covermode=atomic ./minio $${TEST_PATTERN:+-run $$TEST_PATTERN}
+  adminio-ui:
+    image: rzrbld/adminio-ui:v1.93-210123
     environment:
-      TF_ACC: "1"
-      # Admin API version for madmin-go/v4. The pinned MinIO image only speaks
-      # admin API v3: letting the client start at v4 makes every admin call pay
-      # a 426 Upgrade Required round trip plus a backoff sleep before retrying
-      # with v3, which slows the suite past go test's timeout. Default to v3
-      # here; the test-latest-minio workflow overrides this to v4.
-      MADMIN_API_VERSION: "${MADMIN_API_VERSION:-v3}"
-      TEST_PATTERN: "${TEST_PATTERN:-}"
-      MINIO_ENDPOINT: "minio:9000"
-      MINIO_USER: "minio"
-      MINIO_PASSWORD: "minio123"
-      MINIO_ENABLE_HTTPS: "false"
-      SECOND_MINIO_ENDPOINT: "secondminio:9000"
-      SECOND_MINIO_USER: "minio"
-      SECOND_MINIO_PASSWORD: "minio321"
-      SECOND_MINIO_ENABLE_HTTPS: "false"
-      THIRD_MINIO_ENDPOINT: "thirdminio:9000"
-      THIRD_MINIO_USER: "minio"
-      THIRD_MINIO_PASSWORD: "minio456"
-      THIRD_MINIO_ENABLE_HTTPS: "false"
-      FOURTH_MINIO_ENDPOINT: "fourthminio:9000"
-      FOURTH_MINIO_USER: "minio"
-      FOURTH_MINIO_PASSWORD: "minio654"
-      FOURTH_MINIO_ENABLE_HTTPS: "false"
-      KMS_MINIO_ENDPOINT: "kmsminio:9000"
-      KMS_MINIO_USER: "minio"
-      KMS_MINIO_PASSWORD: "minio789"
-      KMS_MINIO_ENABLE_HTTPS: "false"
-      MINIO_KMS_CONFIGURED: "1"
-      MINIO_LDAP_ENABLED: "1"
-      MINIO_LDAP_SERVER_ADDR: "openldap:3890"
-      LDAP_MINIO_ENDPOINT: "ldapminio:9000"
-      LDAP_MINIO_USER: "minio"
-      LDAP_MINIO_PASSWORD: "minio999"
-      LDAP_MINIO_ENABLE_HTTPS: "false"
-      MINIO_LDAP_TEST_USER_DN: "cn=testuser,ou=users,dc=example,dc=com"
-      MINIO_LDAP_TEST_GROUP_DN: "cn=testgroup,ou=groups,dc=example,dc=com"
-      MINIO_OIDC_ENABLED: "1"
-      MINIO_OIDC_CONFIG_URL: "http://dex:5556/.well-known/openid-configuration"
-      MINIO_OIDC_CLIENT_ID: "minio-client"
-      MINIO_OIDC_CLIENT_SECRET: "minio-client-secret"
-      TF_ACC_REDIS_ADDRESS: "redis:6379"
+      API_BASE_URL: "http://localhost:8080"
+      ADMINIO_MULTI_BACKEND: "true"
+      ADMINIO_BACKENDS: |-
+        [
+          {
+            "name": "silo",
+            "url": "http://localhost:8080"
+          },
+          {
+            "name": "secondsilo",
+            "url": "http://localhost:8081"
+          },
+          {
+            "name": "thirdsilo",
+            "url": "http://localhost:8082"
+          },
+          {
+            "name": "fourthsilo",
+            "url": "http://localhost:8083"
+          }
+        ]
+      NGX_ROOT_PATH: "/"
+    ports:
+      - "8000:80"
+  adminio-api:
+    image: rzrbld/adminio-api:v1.84-210123
+    environment:
+      MINIO_ACCESS: minio
+      MINIO_SECRET: minio123
+      MINIO_HOST_PORT: silo:9000
+      MINIO_KMS_MASTER_KEY: terraform-key:da2f4cfa32bed76507dcd44b42872328a8e14f25cd2a1ec0fb85d299a192a447
+      ADMINIO_HOST_PORT: :8080
     depends_on:
-      minio:
-        condition: service_healthy
-      kmsminio:
-        condition: service_healthy
-      openldap:
-        condition: service_healthy
-      ldapminio:
-        condition: service_healthy
-      secondminio:
-        condition: service_healthy
-      thirdminio:
-        condition: service_healthy
-      fourthminio:
-        condition: service_healthy
-      dex:
-        # Dex ships as a distroless image with no shell, so it cannot run a
-        # container healthcheck. It binds its HTTP listener within a second of
-        # startup and the OIDC tests only reach it minutes later, so waiting for
-        # the container to start is enough.
-        condition: service_started
-      redis:
-        condition: service_healthy
-    profiles:
-      - test
-
-volumes:
-  go-modules:
-    # Persistent volume for Go modules to speed up subsequent test runs
-  terraform-bin:
-    # Persistent volume for Terraform binary to avoid re-downloading on each test run
+      - silo
+      - adminio-ui
+    ports:
+      - "8080:8080"
+  secondadminio-api:
+    image: rzrbld/adminio-api:v1.84-210123
+    environment:
+      MINIO_ACCESS: minio
+      MINIO_SECRET: minio321
+      MINIO_HOST_PORT: secondsilo:9000
+      MINIO_KMS_MASTER_KEY: terraform-key:da2f4cfa32bed76507dcd44b42872328a8e14f25cd2a1ec0fb85d299a192a447
+      ADMINIO_HOST_PORT: :8080
+    depends_on:
+      - secondsilo
+      - adminio-ui
+    ports:
+      - "8081:8080"
+  thirdadminio-api:
+    image: rzrbld/adminio-api:v1.84-210123
+    environment:
+      MINIO_ACCESS: minio
+      MINIO_SECRET: minio456
+      MINIO_HOST_PORT: thirdsilo:9000
+      MINIO_KMS_MASTER_KEY: terraform-key:da2f4cfa32bed76507dcd44b42872328a8e14f25cd2a1ec0fb85d299a192a447
+      ADMINIO_HOST_PORT: :8080
+    depends_on:
+      - thirdsilo
+      - adminio-ui
+    ports:
+      - "8082:8080"
+  fourthadminio-api:
+    image: rzrbld/adminio-api:v1.84-210123
+    environment:
+      MINIO_ACCESS: minio
+      MINIO_SECRET: minio654
+      MINIO_HOST_PORT: fourthsilo:9000
+      MINIO_KMS_MASTER_KEY: terraform-key:da2f4cfa32bed76507dcd44b42872328a8e14f25cd2a1ec0fb85d299a192a447
+      ADMINIO_HOST_PORT: :8080
+    depends_on:
+      - fourthsilo
+      - adminio-ui
+    ports:
+      - "8083:8080"
