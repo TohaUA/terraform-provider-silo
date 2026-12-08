@@ -8,8 +8,12 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -113,7 +117,10 @@ func TestAccMinioDynamicTargets_rejectExisting(t *testing.T) {
 			outsideKey := notifyConfigKey(tc.subsystem, outside)
 			outsideParam, outsideValue, _ := strings.Cut(strings.Fields(tc.outsideCfg)[0], "=")
 
-			resource.ParallelTest(t, resource.TestCase{
+			// Serialized: PreConfig and CheckDestroy invoke SetConfigKV/DelConfigKV
+			// outside the provider, so running subtests in parallel races on
+			// MinIO's config.json read-modify-write.
+			resource.Test(t, resource.TestCase{
 				PreCheck:          func() { testAccPreCheck(t) },
 				ProviderFactories: testAccProviders,
 				CheckDestroy: func(*terraform.State) error {
@@ -163,7 +170,7 @@ func TestAccMinioDynamicTargets_rejectExisting(t *testing.T) {
 func TestAccMinioLoggerWebhook_sameNameTwiceInOneApply(t *testing.T) {
 	name := "tfacc-twice-" + acctest.RandString(6)
 
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { testAccPreCheck(t) },
 		ProviderFactories: testAccProviders,
 		CheckDestroy: func(*terraform.State) error {
@@ -351,5 +358,105 @@ func TestDynamicTargetGatedKeyRefusalLeavesNoID(t *testing.T) {
 	}
 	if d.Id() != "" {
 		t.Errorf("id after a refused create = %q, want empty: nothing was written", d.Id())
+	}
+}
+
+func TestDynamicTargetConfigKVMutationsSerializePerEndpoint(t *testing.T) {
+	var inFlight atomic.Int32
+	var maxInFlight atomic.Int32
+	var created atomic.Bool
+
+	trackInFlight := func() {
+		cur := inFlight.Add(1)
+		for {
+			prev := maxInFlight.Load()
+			if cur <= prev || maxInFlight.CompareAndSwap(prev, cur) {
+				break
+			}
+		}
+		time.Sleep(25 * time.Millisecond)
+		inFlight.Add(-1)
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/get-config-kv"):
+			if !created.Load() {
+				w.WriteHeader(http.StatusBadRequest)
+				_, _ = io.WriteString(w, `{"Code":"XMinioConfigError","Message":"there is no target alpha"}`)
+				return
+			}
+			enc, encErr := madmin.EncryptData("secretkey", []byte("audit_kafka:alpha brokers=x.example.com:9092 topic=t enable=off"))
+			if encErr != nil {
+				t.Errorf("encrypting get-config-kv response: %v", encErr)
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(enc)
+		case strings.HasSuffix(r.URL.Path, "/set-config-kv"):
+			trackInFlight()
+			created.Store(true)
+			w.Header().Set(madmin.ConfigAppliedHeader, madmin.ConfigAppliedTrue)
+			w.WriteHeader(http.StatusOK)
+		case strings.HasSuffix(r.URL.Path, "/del-config-kv"):
+			trackInFlight()
+			w.Header().Set(madmin.ConfigAppliedHeader, madmin.ConfigAppliedTrue)
+			w.WriteHeader(http.StatusOK)
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	admin, err := madmin.NewWithOptions(strings.TrimPrefix(srv.URL, "http://"), &madmin.Options{
+		Creds: credentials.NewStaticV4("accesskey", "secretkey", ""),
+	})
+	if err != nil {
+		t.Fatalf("creating admin client: %v", err)
+	}
+
+	meta := &S3MinioClient{S3Admin: admin, S3Endpoint: srv.URL}
+	kafkaRes := resourceMinioAuditKafka()
+	dCreate := schema.TestResourceDataRaw(t, kafkaRes.Schema, map[string]interface{}{
+		"name":    "alpha",
+		"brokers": "x.example.com:9092",
+		"topic":   "t",
+		"enable":  false,
+	})
+	webhookRes := resourceMinioAuditWebhook()
+	dDelete := schema.TestResourceDataRaw(t, webhookRes.Schema, map[string]interface{}{
+		"name":     "beta",
+		"endpoint": "http://x.example.com/audit",
+		"enable":   false,
+	})
+	dDelete.SetId("beta")
+
+	var createDiags, deleteDiags diag.Diagnostics
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		createDiags = kafkaRes.CreateContext(context.Background(), dCreate, meta)
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		deleteDiags = webhookRes.DeleteContext(context.Background(), dDelete, meta)
+	}()
+	close(start)
+	wg.Wait()
+
+	if createDiags.HasError() {
+		t.Fatalf("create failed: %v", createDiags)
+	}
+	if deleteDiags.HasError() {
+		t.Fatalf("delete failed: %v", deleteDiags)
+	}
+	if got := maxInFlight.Load(); got != 1 {
+		t.Fatalf("max concurrent config-kv mutations = %d, want 1", got)
 	}
 }

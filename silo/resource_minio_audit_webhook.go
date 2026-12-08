@@ -106,9 +106,9 @@ func minioCreateAuditWebhook(ctx context.Context, d *schema.ResourceData, meta i
 		return NewResourceError("creating audit webhook configuration", config.Name, err)
 	}
 
-	lockKey := auditWebhookConfigKey(config.Name)
-	dynamicTargetCreateLock.Lock(lockKey)
-	defer dynamicTargetCreateLock.Unlock(lockKey)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	defer serverConfigKVLock.Unlock(lockKey)
 	if err := rejectExistingDynamicTarget(ctx, config.MinioAdmin, "audit_webhook", config.Name); err != nil {
 		return NewResourceError("creating audit webhook configuration", config.Name, err)
 	}
@@ -250,6 +250,9 @@ func minioUpdateAuditWebhook(ctx context.Context, d *schema.ResourceData, meta i
 		d.Partial(true)
 		return NewResourceError("updating audit webhook configuration", config.Name, err)
 	}
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	defer serverConfigKVLock.Unlock(lockKey)
 	configString := fmt.Sprintf("%s %s", auditWebhookConfigKey(config.Name), cfgData)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, configString)
 	if err != nil {
@@ -270,6 +273,10 @@ func minioDeleteAuditWebhook(ctx context.Context, d *schema.ResourceData, meta i
 	name := d.Id()
 
 	tflog.Debug(ctx, fmt.Sprintf("Deleting audit webhook: %s", name))
+
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	defer serverConfigKVLock.Unlock(lockKey)
 
 	configKey := auditWebhookConfigKey(name)
 	_, err := minioAdmin.DelConfigKV(ctx, configKey)

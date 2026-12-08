@@ -18,10 +18,16 @@ func notifyConfigKey(subsystem, name string) string {
 	return fmt.Sprintf("%s:%s", subsystem, name)
 }
 
-// dynamicTargetCreateLock holds the existence check and the write of a
-// target created by rejectExistingDynamicTarget's callers together, so two
-// resources with the same name in one apply cannot both pass the check.
-var dynamicTargetCreateLock = NewMutexKV()
+// serverConfigKVLock serializes SetConfigKV and DelConfigKV mutations per
+// server endpoint: MinIO reads, modifies, and writes config.json without
+// cross-request serialization, so concurrent mutations against the same server
+// can lose updates or resurrect deleted targets. Locking per endpoint also
+// holds the existence check and write together for same-name creates.
+var serverConfigKVLock = NewMutexKV()
+
+func configKVLockKey(meta interface{}) string {
+	return meta.(*S3MinioClient).S3Endpoint
+}
 
 // rejectExistingDynamicTarget fails when the target is already on the server.
 // It is only correct for subsystems MinIO applies without a restart: measured
@@ -214,10 +220,11 @@ func notifyCreate(nrc notifyResourceConfig) schema.CreateContextFunc {
 			return NewResourceError(fmt.Sprintf("creating %s target", nrc.subsystem), name, err)
 		}
 
+		lockKey := configKVLockKey(meta)
+		serverConfigKVLock.Lock(lockKey)
+		defer serverConfigKVLock.Unlock(lockKey)
+
 		if nrc.appliesWithoutRestart {
-			lockKey := notifyConfigKey(nrc.subsystem, name)
-			dynamicTargetCreateLock.Lock(lockKey)
-			defer dynamicTargetCreateLock.Unlock(lockKey)
 			if err := rejectExistingDynamicTarget(ctx, admin, nrc.subsystem, name); err != nil {
 				return NewResourceError(fmt.Sprintf("creating %s target", nrc.subsystem), name, err)
 			}
@@ -377,6 +384,10 @@ func notifyUpdate(nrc notifyResourceConfig) schema.UpdateContextFunc {
 			d.Partial(true)
 			return NewResourceError(fmt.Sprintf("updating %s target", nrc.subsystem), name, err)
 		}
+		lockKey := configKVLockKey(meta)
+		serverConfigKVLock.Lock(lockKey)
+		defer serverConfigKVLock.Unlock(lockKey)
+
 		configString := fmt.Sprintf("%s %s", notifyConfigKey(nrc.subsystem, name), cfgData)
 		if restart, err := admin.SetConfigKV(ctx, configString); err != nil {
 			return NewResourceError(fmt.Sprintf("updating %s target", nrc.subsystem), name, err)
@@ -396,6 +407,10 @@ func notifyDelete(nrc notifyResourceConfig) schema.DeleteContextFunc {
 		name := d.Id()
 
 		tflog.Debug(ctx, "Deleting notification target", map[string]interface{}{"subsystem": nrc.subsystem, "name": name})
+
+		lockKey := configKVLockKey(meta)
+		serverConfigKVLock.Lock(lockKey)
+		defer serverConfigKVLock.Unlock(lockKey)
 
 		configKey := notifyConfigKey(nrc.subsystem, name)
 		_, err := admin.DelConfigKV(ctx, configKey)
