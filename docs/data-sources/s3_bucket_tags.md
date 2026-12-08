@@ -1,23 +1,23 @@
 ---
-page_title: "minio_s3_bucket_tags Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_tags Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Reads tags from an existing S3 bucket.
 ---
 
-# minio_s3_bucket_tags (Data Source)
+# silo_s3_bucket_tags (Data Source)
 
 Reads tags from an existing S3 bucket.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_tags" "my_bucket" {
+data "silo_s3_bucket_tags" "my_bucket" {
   bucket = "my-bucket"
 }
 
 output "environment" {
-  value = data.minio_s3_bucket_tags.my_bucket.tags["Environment"]
+  value = data.silo_s3_bucket_tags.my_bucket.tags["Environment"]
 }
 ```
 

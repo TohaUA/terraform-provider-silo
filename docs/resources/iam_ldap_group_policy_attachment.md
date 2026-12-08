@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_ldap_group_policy_attachment Resource - terraform-provider-minio"
+page_title: "silo_iam_ldap_group_policy_attachment Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Attaches LDAP group to a policy. Can be used against both built-in and user-defined policies.
 ---
 
-# minio_iam_ldap_group_policy_attachment (Resource)
+# silo_iam_ldap_group_policy_attachment (Resource)
 
 Attaches LDAP group to a policy. Can be used against both built-in and user-defined policies.
 
@@ -16,7 +16,7 @@ Attaches an IAM policy to an LDAP group. This allows LDAP group members to inher
 ## Example Usage
 
 ```terraform
-resource "minio_iam_policy" "test_policy" {
+resource "silo_iam_policy" "test_policy" {
   name   = "state-terraform-s3"
   policy = <<EOF
 {
@@ -34,13 +34,13 @@ resource "minio_iam_policy" "test_policy" {
 EOF
 }
 
-resource "minio_iam_ldap_group_policy_attachment" "developer" {
+resource "silo_iam_ldap_group_policy_attachment" "developer" {
   group_dn    = "CN=terraform-user,OU=Unit,DC=example,DC=com"
-  policy_name = minio_iam_policy.test_policy.id
+  policy_name = silo_iam_policy.test_policy.id
 }
 
 # Example using a builtin policy
-resource "minio_iam_ldap_group_policy_attachment" "admins" {
+resource "silo_iam_ldap_group_policy_attachment" "admins" {
   group_dn    = "CN=minioadmins-admins,OU=Unit,DC=example,DC=com"
   policy_name = "consoleAdmin"
 }

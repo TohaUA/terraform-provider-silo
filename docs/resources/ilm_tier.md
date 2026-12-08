@@ -1,11 +1,11 @@
 ---
-page_title: "minio_ilm_tier Resource - terraform-provider-minio"
+page_title: "silo_ilm_tier Resource - terraform-provider-silo"
 subcategory: "ILM"
 description: |-
   Manages remote storage tiers for MinIO ILM (Information Lifecycle Management). Tiers allow transitioning objects to cheaper remote storage (S3, GCS, Azure, or another MinIO deployment) based on lifecycle rules.
 ---
 
-# minio_ilm_tier (Resource)
+# silo_ilm_tier (Resource)
 
 Manages remote storage tiers for MinIO ILM (Information Lifecycle Management). Tiers allow transitioning objects to cheaper remote storage (S3, GCS, Azure, or another MinIO deployment) based on lifecycle rules.
 
@@ -21,7 +21,7 @@ Use `minio_ilm_policy` to create lifecycle rules that transition objects to thes
 
 ```terraform
 # S3-compatible remote tier
-resource "minio_ilm_tier" "s3_archive" {
+resource "silo_ilm_tier" "s3_archive" {
   name     = "S3ARCHIVE"
   type     = "s3"
   bucket   = "archive-bucket"
@@ -37,7 +37,7 @@ resource "minio_ilm_tier" "s3_archive" {
 }
 
 # Remote MinIO tier
-resource "minio_ilm_tier" "remote" {
+resource "silo_ilm_tier" "remote" {
   name     = "REMOTEMINIO"
   type     = "minio"
   bucket   = "tier-storage"
@@ -50,7 +50,7 @@ resource "minio_ilm_tier" "remote" {
 }
 
 # Azure Blob Storage tier
-resource "minio_ilm_tier" "azure" {
+resource "silo_ilm_tier" "azure" {
   name   = "AZURECOOL"
   type   = "azure"
   bucket = "archive-container"
@@ -62,7 +62,7 @@ resource "minio_ilm_tier" "azure" {
 }
 
 # GCS tier
-resource "minio_ilm_tier" "gcs" {
+resource "silo_ilm_tier" "gcs" {
   name   = "GCSNEARLINE"
   type   = "gcs"
   bucket = "gcs-archive"

@@ -1,31 +1,31 @@
 ---
-page_title: "minio_s3_bucket_lifecycle Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_lifecycle Resource - terraform-provider-silo"
 subcategory: "ILM"
 description: |-
   Manages S3 bucket lifecycle configuration (expiration, transitions, noncurrent version handling, and multipart upload cleanup). Provides AWS S3 parity with aws_s3_bucket_lifecycle_configuration. Do not configure both minio_s3_bucket_lifecycle and minio_ilm_policy for the same bucket.
 ---
 
-# minio_s3_bucket_lifecycle (Resource)
+# silo_s3_bucket_lifecycle (Resource)
 
 Manages S3 bucket lifecycle configuration (expiration, transitions, noncurrent version handling, and multipart upload cleanup). Provides AWS S3 parity with `aws_s3_bucket_lifecycle_configuration`. Do not configure both `minio_s3_bucket_lifecycle` and `minio_ilm_policy` for the same bucket.
 
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket" "example" {
+resource "silo_s3_bucket" "example" {
   bucket = "my-app-data"
   acl    = "private"
 }
 
-resource "minio_s3_bucket_versioning" "example" {
-  bucket = minio_s3_bucket.example.bucket
+resource "silo_s3_bucket_versioning" "example" {
+  bucket = silo_s3_bucket.example.bucket
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-resource "minio_s3_bucket_lifecycle" "example" {
-  bucket = minio_s3_bucket_versioning.example.bucket
+resource "silo_s3_bucket_lifecycle" "example" {
+  bucket = silo_s3_bucket_versioning.example.bucket
 
   rule {
     id = "expire-logs-after-30-days"

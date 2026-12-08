@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_nsq Resource - terraform-provider-minio"
+page_title: "silo_notify_nsq Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages an NSQ notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_nsq (Resource)
+# silo_notify_nsq (Resource)
 
 Manages an NSQ notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages an NSQ notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_nsq" "events" {
+resource "silo_notify_nsq" "events" {
   name         = "primary"
   nsqd_address = "nsqd.example.com:4150"
   topic        = "minio-events"
@@ -51,5 +51,5 @@ resource "minio_notify_nsq" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_nsq.example target-name
+terraform import silo_notify_nsq.example target-name
 ```

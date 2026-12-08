@@ -1,11 +1,11 @@
 ---
-page_title: "minio_prometheus_scrape_config Data Source - terraform-provider-minio"
+page_title: "silo_prometheus_scrape_config Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Generates Prometheus scrape configuration for MinIO metrics endpoints.
 ---
 
-# minio_prometheus_scrape_config (Data Source)
+# silo_prometheus_scrape_config (Data Source)
 
 Generates Prometheus scrape configuration for MinIO metrics endpoints.
 
@@ -13,26 +13,26 @@ Generates Prometheus scrape configuration for MinIO metrics endpoints.
 
 ```terraform
 # Generate scrape configuration for cluster metrics
-data "minio_prometheus_scrape_config" "cluster" {
+data "silo_prometheus_scrape_config" "cluster" {
   metric_type = "cluster"
   alias       = "minio-cluster"
 }
 
 # Generate scrape configuration for node metrics
-data "minio_prometheus_scrape_config" "node" {
+data "silo_prometheus_scrape_config" "node" {
   metric_type = "node"
   alias       = "minio-nodes"
 }
 
 # Generate scrape configuration for bucket metrics with v2 metrics
-data "minio_prometheus_scrape_config" "bucket" {
+data "silo_prometheus_scrape_config" "bucket" {
   metric_type     = "bucket"
   alias           = "minio-buckets"
   metrics_version = "v2"
 }
 
 # Generate scrape configuration for resource metrics with bearer token
-data "minio_prometheus_scrape_config" "resource" {
+data "silo_prometheus_scrape_config" "resource" {
   metric_type  = "resource"
   alias        = "minio-resources"
   bearer_token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJub3RlIjoiZXhhbXBsZS10b2tlbiJ9.example_signature"
@@ -43,21 +43,21 @@ data "minio_prometheus_scrape_config" "resource" {
 
 ```terraform
 # Create a bearer token for authenticated access
-resource "minio_prometheus_bearer_token" "cluster_token" {
+resource "silo_prometheus_bearer_token" "cluster_token" {
   metric_type = "cluster"
   expires_in  = "24h"
 }
 
 # Generate authenticated scrape configuration
-data "minio_prometheus_scrape_config" "cluster_auth" {
+data "silo_prometheus_scrape_config" "cluster_auth" {
   metric_type  = "cluster"
   alias        = "minio-cluster-auth"
-  bearer_token = minio_prometheus_bearer_token.cluster_token.token
+  bearer_token = silo_prometheus_bearer_token.cluster_token.token
 }
 
 # Output the complete Prometheus configuration
 output "prometheus_config" {
-  value     = data.minio_prometheus_scrape_config.cluster_auth.scrape_config
+  value     = data.silo_prometheus_scrape_config.cluster_auth.scrape_config
   sensitive = true
 }
 ```
@@ -66,22 +66,22 @@ output "prometheus_config" {
 
 ```terraform
 # Generate scrape configs for all metric types
-data "minio_prometheus_scrape_config" "cluster" {
+data "silo_prometheus_scrape_config" "cluster" {
   metric_type = "cluster"
   alias       = "minio-cluster"
 }
 
-data "minio_prometheus_scrape_config" "node" {
+data "silo_prometheus_scrape_config" "node" {
   metric_type = "node"
   alias       = "minio-nodes"
 }
 
-data "minio_prometheus_scrape_config" "bucket" {
+data "silo_prometheus_scrape_config" "bucket" {
   metric_type = "bucket"
   alias       = "minio-buckets"
 }
 
-data "minio_prometheus_scrape_config" "resource" {
+data "silo_prometheus_scrape_config" "resource" {
   metric_type = "resource"
   alias       = "minio-resources"
 }
@@ -89,13 +89,13 @@ data "minio_prometheus_scrape_config" "resource" {
 # Combine all scrape configs
 locals {
   prometheus_config = <<-EOT
-    ${data.minio_prometheus_scrape_config.cluster.scrape_config}
+    ${data.silo_prometheus_scrape_config.cluster.scrape_config}
 
-    ${data.minio_prometheus_scrape_config.node.scrape_config}
+    ${data.silo_prometheus_scrape_config.node.scrape_config}
 
-    ${data.minio_prometheus_scrape_config.bucket.scrape_config}
+    ${data.silo_prometheus_scrape_config.bucket.scrape_config}
 
-    ${data.minio_prometheus_scrape_config.resource.scrape_config}
+    ${data.silo_prometheus_scrape_config.resource.scrape_config}
   EOT
 }
 

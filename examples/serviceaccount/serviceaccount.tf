@@ -1,8 +1,8 @@
-resource "minio_iam_user" "test_user" {
+resource "silo_iam_user" "test_user" {
   name = "test-user"
 }
 
-resource "minio_iam_service_account" "test_service_account" {
+resource "silo_iam_service_account" "test_service_account" {
   name = "test-svc" # optional
   target_user = "test-user"
   policy = <<-EOF
@@ -22,10 +22,10 @@ resource "minio_iam_service_account" "test_service_account" {
 }
 
 output "minio_service_account_key" {
-  value = minio_iam_service_account.test_service_account.access_key
+  value = silo_iam_service_account.test_service_account.access_key
 }
 
 output "minio_service_account_secret" {
-  value     = minio_iam_service_account.test_service_account.secret_key
+  value     = silo_iam_service_account.test_service_account.secret_key
   sensitive = true
 }

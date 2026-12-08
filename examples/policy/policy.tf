@@ -1,4 +1,4 @@
-data "minio_iam_policy_document" "example" {
+data "silo_iam_policy_document" "example" {
   statement {
     sid = "1"
 
@@ -44,8 +44,8 @@ data "minio_iam_policy_document" "example" {
     ]
   }
 }
-resource "minio_iam_policy" "test_policy" {
+resource "silo_iam_policy" "test_policy" {
   name = "state-terraform-s3"
-  policy    = data.minio_iam_policy_document.example.json
+  policy    = data.silo_iam_policy_document.example.json
 
 }

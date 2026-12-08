@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_versioning Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_versioning Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   
 ---
 
-# minio_s3_bucket_versioning (Resource)
+# silo_s3_bucket_versioning (Resource)
 
 
 
@@ -13,7 +13,7 @@ description: |-
 
 ```terraform
 # Enable versioning on a bucket
-resource "minio_s3_bucket_versioning" "example" {
+resource "silo_s3_bucket_versioning" "example" {
   bucket = "my-bucket"
 
   versioning_configuration {

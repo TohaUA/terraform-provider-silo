@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_mysql Data Source - terraform-provider-minio"
+page_title: "silo_notify_mysql Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_mysql (Data Source)
+# silo_notify_mysql (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_mysql" "example" {
+data "silo_notify_mysql" "example" {
   name = "my-mysql"
 }
 
 output "mysql_table" {
-  value = data.minio_notify_mysql.example.table
+  value = data.silo_notify_mysql.example.table
 }
 ```
 

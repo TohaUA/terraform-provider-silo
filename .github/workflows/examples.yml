@@ -37,7 +37,7 @@ jobs:
           terraform_wrapper: false
 
       - name: Build the provider
-        run: go build -o terraform-provider-minio .
+        run: go build -o terraform-provider-silo .
 
       - name: Validate every example
-        run: .github/scripts/validate-examples.sh
+        run: .github/scripts/validate-examples.sh terraform-provider-silo

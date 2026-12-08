@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_elasticsearch Resource - terraform-provider-minio"
+page_title: "silo_notify_elasticsearch Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages an Elasticsearch notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_elasticsearch (Resource)
+# silo_notify_elasticsearch (Resource)
 
 Manages an Elasticsearch notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages an Elasticsearch notification target for MinIO bucket event notification
 ## Example Usage
 
 ```terraform
-resource "minio_notify_elasticsearch" "events" {
+resource "silo_notify_elasticsearch" "events" {
   name     = "primary"
   url      = "https://elasticsearch.example.com:9200"
   index    = "minio-events"
@@ -55,7 +55,7 @@ resource "minio_notify_elasticsearch" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_elasticsearch.example target-name
+terraform import silo_notify_elasticsearch.example target-name
 ```
 
 Note: The import reads `url` back from the server. `password` is not returned by the MinIO API, so after import it is empty in state until the next apply.

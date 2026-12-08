@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_redis Data Source - terraform-provider-minio"
+page_title: "silo_notify_redis Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_redis (Data Source)
+# silo_notify_redis (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_redis" "example" {
+data "silo_notify_redis" "example" {
   name = "my-redis"
 }
 
 output "redis_key" {
-  value = data.minio_notify_redis.example.key
+  value = data.silo_notify_redis.example.key
 }
 ```
 

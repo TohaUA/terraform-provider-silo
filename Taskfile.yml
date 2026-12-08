@@ -23,7 +23,7 @@ tasks:
   generate-docs:
     desc: Generate the docs for the provider
     cmds:
-      - go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.22.0 generate --provider-name silo --ignore-deprecated
+      - go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate --tf-version 1.15.7 --provider-name terraform-provider-silo --ignore-deprecated
 
   install:
     desc: Build and install the plugin in the correct folder (resolved automatically based on current Operating System).

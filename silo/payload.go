@@ -499,7 +499,9 @@ type stsRequest struct {
 type frameworkProvider struct{}
 
 type stsCredentialsEphemeralResource struct {
-	config *S3MinioConfig
+	config           *S3MinioConfig
+	typeNameOverride string
+	deprecation      string
 }
 
 type ConfigError struct {

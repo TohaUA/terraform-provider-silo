@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_import Resource - terraform-provider-minio"
+page_title: "silo_iam_import Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with data.minio_iam_export for cross-cluster migration or backup/restore. MinIO's export embeds non-deterministic zip metadata, so chaining data.minio_iam_export -> minio_iam_import in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set lifecycle { ignore_changes = [iam_data] } once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual minio_iam_* resources or remove them out-of-band.
 ---
 
-# minio_iam_import (Resource)
+# silo_iam_import (Resource)
 
 Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with `data.minio_iam_export` for cross-cluster migration or backup/restore. MinIO's export embeds non-deterministic zip metadata, so chaining `data.minio_iam_export` -> `minio_iam_import` in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set `lifecycle { ignore_changes = [iam_data] }` once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual `minio_iam_*` resources or remove them out-of-band.
 
@@ -14,14 +14,14 @@ Imports an IAM configuration into the MinIO server (users, groups, policies, ser
 The two clusters are declared as provider aliases:
 
 ```terraform
-provider "minio" {
+provider "silo" {
   alias          = "source"
   minio_server   = "source.example.com:9000"
   minio_user     = "minio"
   minio_password = "minio123"
 }
 
-provider "minio" {
+provider "silo" {
   alias          = "target"
   minio_server   = "target.example.com:9000"
   minio_user     = "minio"
@@ -32,22 +32,22 @@ provider "minio" {
 The export runs against the source and the import against the target:
 
 ```terraform
-data "minio_iam_export" "source_cluster" {
-  provider = minio.source
+data "silo_iam_export" "source_cluster" {
+  provider = silo.source
 }
 
-resource "minio_iam_import" "target_cluster" {
-  provider = minio.target
+resource "silo_iam_import" "target_cluster" {
+  provider = silo.target
 
-  iam_data = data.minio_iam_export.source_cluster.iam_data
+  iam_data = data.silo_iam_export.source_cluster.iam_data
 }
 
 output "imported_users" {
-  value = minio_iam_import.target_cluster.added_users
+  value = silo_iam_import.target_cluster.added_users
 }
 
 output "imported_policies" {
-  value = minio_iam_import.target_cluster.added_policies
+  value = silo_iam_import.target_cluster.added_policies
 }
 ```
 

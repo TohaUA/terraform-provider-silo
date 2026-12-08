@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_amqp Data Source - terraform-provider-minio"
+page_title: "silo_notify_amqp Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_amqp (Data Source)
+# silo_notify_amqp (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_amqp" "example" {
+data "silo_notify_amqp" "example" {
   name = "my-amqp"
 }
 
 output "amqp_exchange" {
-  value = data.minio_notify_amqp.example.exchange
+  value = data.silo_notify_amqp.example.exchange
 }
 ```
 

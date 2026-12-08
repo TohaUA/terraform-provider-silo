@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_mqtt Resource - terraform-provider-minio"
+page_title: "silo_notify_mqtt Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages an MQTT notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_mqtt (Resource)
+# silo_notify_mqtt (Resource)
 
 Manages an MQTT notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages an MQTT notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_mqtt" "iot" {
+resource "silo_notify_mqtt" "iot" {
   name     = "iot"
   broker   = "tcp://mqtt.example.com:1883"
   topic    = "minio/events"
@@ -57,7 +57,7 @@ resource "minio_notify_mqtt" "iot" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_mqtt.example target-name
+terraform import silo_notify_mqtt.example target-name
 ```
 
 Note: Sensitive fields are not returned by the MinIO API. After import, these values will be empty in state until the next apply.

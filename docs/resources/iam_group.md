@@ -1,23 +1,23 @@
 ---
-page_title: "minio_iam_group Resource - terraform-provider-minio"
+page_title: "silo_iam_group Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   
 ---
 
-# minio_iam_group (Resource)
+# silo_iam_group (Resource)
 
 
 
 ## Example Usage
 
 ```terraform
-resource "minio_iam_group" "developer" {
+resource "silo_iam_group" "developer" {
   name = "developer"
 }
 
 output "minio_user_group" {
-  value = minio_iam_group.developer.group_name
+  value = silo_iam_group.developer.group_name
 }
 ```
 

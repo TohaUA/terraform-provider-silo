@@ -1,7 +1,7 @@
 terraform {
   required_providers {
-    minio = {
-      source  = "aminueza/minio"
+    silo = {
+      source  = "tohaua/silo"
       version = ">= 2.0.0"
     }
   }
@@ -10,7 +10,7 @@ terraform {
 # Configure the MinIO Provider
 # Note: MinIO must be configured with LDAP authentication
 # See: https://min.io/docs/minio/linux/operations/external-iam/configure-ad-ldap-external-identity-management.html
-provider "minio" {
+provider "silo" {
   minio_server   = var.minio_server
   minio_user     = var.minio_access_key
   minio_password = var.minio_secret_key
@@ -18,7 +18,7 @@ provider "minio" {
 }
 
 # Create an IAM policy for read-only access
-resource "minio_iam_policy" "readonly" {
+resource "silo_iam_policy" "readonly" {
   name = "readonly-policy"
 
   policy = jsonencode({
@@ -39,7 +39,7 @@ resource "minio_iam_policy" "readonly" {
 }
 
 # Create an IAM policy for read-write access
-resource "minio_iam_policy" "readwrite" {
+resource "silo_iam_policy" "readwrite" {
   name = "readwrite-policy"
 
   policy = jsonencode({
@@ -63,20 +63,20 @@ resource "minio_iam_policy" "readwrite" {
 
 # Attach policy to an LDAP group
 # The group_dn must match the Distinguished Name of the LDAP group
-resource "minio_iam_ldap_group_policy_attachment" "developers" {
+resource "silo_iam_ldap_group_policy_attachment" "developers" {
   group_dn    = "cn=developers,ou=groups,dc=example,dc=com"
-  policy_name = minio_iam_policy.readwrite.name
+  policy_name = silo_iam_policy.readwrite.name
 }
 
 # Attach policy to another LDAP group
-resource "minio_iam_ldap_group_policy_attachment" "viewers" {
+resource "silo_iam_ldap_group_policy_attachment" "viewers" {
   group_dn    = "cn=viewers,ou=groups,dc=example,dc=com"
-  policy_name = minio_iam_policy.readonly.name
+  policy_name = silo_iam_policy.readonly.name
 }
 
 # Attach policy to a specific LDAP user
 # The user_dn must match the Distinguished Name of the LDAP user
-resource "minio_iam_ldap_user_policy_attachment" "admin_user" {
+resource "silo_iam_ldap_user_policy_attachment" "admin_user" {
   user_dn     = "cn=admin,ou=users,dc=example,dc=com"
-  policy_name = minio_iam_policy.readwrite.name
+  policy_name = silo_iam_policy.readwrite.name
 }

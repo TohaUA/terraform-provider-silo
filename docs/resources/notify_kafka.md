@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_kafka Resource - terraform-provider-minio"
+page_title: "silo_notify_kafka Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages a Kafka notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_kafka (Resource)
+# silo_notify_kafka (Resource)
 
 Manages a Kafka notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages a Kafka notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_kafka" "events" {
+resource "silo_notify_kafka" "events" {
   name    = "primary"
   brokers = "kafka1:9092,kafka2:9092,kafka3:9092"
   topic   = "minio-bucket-events"
@@ -69,7 +69,7 @@ resource "minio_notify_kafka" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_kafka.example target-name
+terraform import silo_notify_kafka.example target-name
 ```
 
 Note: `sasl_password` is not returned by the MinIO API. After import, this value will be empty in state until the next apply.

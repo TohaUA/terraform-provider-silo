@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_quota Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_quota Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
     Manages quota limits for S3 buckets in MinIO.
 ---
 
-# minio_s3_bucket_quota (Resource)
+# silo_s3_bucket_quota (Resource)
 
 Manages quota limits for S3 buckets in MinIO.
 
@@ -16,7 +16,7 @@ quota managed here. Set the quota in one of the two, not both.
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket_quota" "example" {
+resource "silo_s3_bucket_quota" "example" {
   bucket = "example-bucket"
   quota  = 1073741824 # 1 GiB
   type   = "hard"

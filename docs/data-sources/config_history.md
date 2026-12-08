@@ -1,18 +1,18 @@
 ---
-page_title: "minio_config_history Data Source - terraform-provider-minio"
+page_title: "silo_config_history Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Lists MinIO configuration change history. Useful for auditing config changes and identifying restore points.
 ---
 
-# minio_config_history (Data Source)
+# silo_config_history (Data Source)
 
 Lists MinIO configuration change history. Useful for auditing config changes and identifying restore points.
 
 ## Example Usage
 
 ```terraform
-data "minio_config_history" "recent" {
+data "silo_config_history" "recent" {
   limit = 10
 }
 ```

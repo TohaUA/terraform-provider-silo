@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_idp_ldap Resource - terraform-provider-minio"
+page_title: "silo_iam_idp_ldap Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Manages an LDAP/Active Directory identity provider configuration for MinIO.
 ---
 
-# minio_iam_idp_ldap (Resource)
+# silo_iam_idp_ldap (Resource)
 
 Manages an LDAP/Active Directory identity provider configuration for MinIO.
 
@@ -16,7 +16,7 @@ MinIO supports a single LDAP/Active Directory configuration. Once set, users who
 ## Example Usage
 
 ```terraform
-resource "minio_iam_idp_ldap" "default" {
+resource "silo_iam_idp_ldap" "default" {
   server_addr            = "ldap.example.com:636"
   lookup_bind_dn         = "cn=readonly,dc=example,dc=com"
   lookup_bind_password   = var.ldap_bind_password

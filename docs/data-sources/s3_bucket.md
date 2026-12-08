@@ -1,23 +1,23 @@
 ---
-page_title: "minio_s3_bucket Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Reads properties of an existing S3 bucket including versioning, region, and object lock status.
 ---
 
-# minio_s3_bucket (Data Source)
+# silo_s3_bucket (Data Source)
 
 Reads properties of an existing S3 bucket including versioning, region, and object lock status.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket" "my_bucket" {
+data "silo_s3_bucket" "my_bucket" {
   bucket = "my-bucket"
 }
 
 output "versioning_enabled" {
-  value = data.minio_s3_bucket.my_bucket.versioning_enabled
+  value = data.silo_s3_bucket.my_bucket.versioning_enabled
 }
 ```
 

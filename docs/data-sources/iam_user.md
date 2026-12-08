@@ -1,11 +1,11 @@
 ---
-page_title: "Data Source minio_iam_user - terraform-provider-minio"
+page_title: "Data Source silo_iam_user - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Retrieves information about a specific IAM user by name.
 ---
 
-# Data Source: minio_iam_user
+# Data Source: silo_iam_user
 
 Retrieves information about a specific IAM user by name.
 
@@ -14,25 +14,25 @@ Retrieves information about a specific IAM user by name. This is useful for chec
 ## Example Usage
 
 ```terraform
-data "minio_iam_user" "example" {
+data "silo_iam_user" "example" {
   name = "existing-user"
 }
 
 output "user_status" {
-  value = data.minio_iam_user.example.status
+  value = data.silo_iam_user.example.status
 }
 
 output "user_details" {
   value = {
-    name   = data.minio_iam_user.example.id
-    status = data.minio_iam_user.example.status
+    name   = data.silo_iam_user.example.id
+    status = data.silo_iam_user.example.status
   }
 }
 
-resource "minio_iam_user_policy_attachment" "conditional" {
-  count = data.minio_iam_user.example.status == "enabled" ? 1 : 0
+resource "silo_iam_user_policy_attachment" "conditional" {
+  count = data.silo_iam_user.example.status == "enabled" ? 1 : 0
 
-  user_name   = data.minio_iam_user.example.id
+  user_name   = data.silo_iam_user.example.id
   policy_name = "readonly-policy"
 }
 ```

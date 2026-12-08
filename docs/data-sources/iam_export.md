@@ -1,27 +1,27 @@
 ---
-page_title: "minio_iam_export Data Source - terraform-provider-minio"
+page_title: "silo_iam_export Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Exports the entire IAM configuration (users, groups, policies, service accounts) from a MinIO server. The payload is the raw zip MinIO returns, base64-encoded. Treat as sensitive: it can include access keys.
 ---
 
-# minio_iam_export (Data Source)
+# silo_iam_export (Data Source)
 
 Exports the entire IAM configuration (users, groups, policies, service accounts) from a MinIO server. The payload is the raw zip MinIO returns, base64-encoded. Treat as sensitive: it can include access keys.
 
 ## Example Usage
 
 ```terraform
-data "minio_iam_export" "backup" {}
+data "silo_iam_export" "backup" {}
 
 resource "local_sensitive_file" "iam_backup" {
-  filename       = "${path.module}/iam-backup-${data.minio_iam_export.backup.sha256}.zip.b64"
-  content        = data.minio_iam_export.backup.iam_data
+  filename       = "${path.module}/iam-backup-${data.silo_iam_export.backup.sha256}.zip.b64"
+  content        = data.silo_iam_export.backup.iam_data
   file_permission = "0600"
 }
 
 output "iam_backup_size" {
-  value = data.minio_iam_export.backup.size_bytes
+  value = data.silo_iam_export.backup.size_bytes
 }
 ```
 

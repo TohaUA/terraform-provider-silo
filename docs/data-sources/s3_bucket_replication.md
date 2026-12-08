@@ -1,18 +1,18 @@
 ---
-page_title: "minio_s3_bucket_replication Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_replication Data Source - terraform-provider-silo"
 subcategory: "Replication"
 description: |-
   Reads the replication configuration of an existing S3 bucket.
 ---
 
-# minio_s3_bucket_replication (Data Source)
+# silo_s3_bucket_replication (Data Source)
 
 Reads the replication configuration of an existing S3 bucket.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_replication" "example" {
+data "silo_s3_bucket_replication" "example" {
   bucket = "my-bucket"
 }
 ```

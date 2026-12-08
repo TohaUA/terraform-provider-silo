@@ -1,11 +1,11 @@
 ---
-page_title: "minio_sts_credentials Ephemeral Resource - terraform-provider-minio"
+page_title: "silo_sts_credentials Ephemeral Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Obtains temporary MinIO credentials through STS AssumeRole. The credentials are never written to Terraform state: use them to configure another provider or to feed a write-only attribute.
 ---
 
-# minio_sts_credentials (Ephemeral Resource)
+# silo_sts_credentials (Ephemeral Resource)
 
 Obtains temporary MinIO credentials through STS AssumeRole. The credentials are never written to Terraform state: use them to configure another provider or to feed a write-only attribute.
 
@@ -16,7 +16,7 @@ Requires Terraform 1.10 or later.
 ## Example Usage
 
 ```terraform
-ephemeral "minio_sts_credentials" "scoped" {
+ephemeral "silo_sts_credentials" "scoped" {
   session_name     = "terraform-scoped"
   duration_seconds = 3600
 
@@ -30,13 +30,13 @@ ephemeral "minio_sts_credentials" "scoped" {
   })
 }
 
-provider "minio" {
+provider "silo" {
   alias = "scoped"
 
   minio_server        = var.minio_server
-  minio_user          = ephemeral.minio_sts_credentials.scoped.access_key
-  minio_password      = ephemeral.minio_sts_credentials.scoped.secret_key
-  minio_session_token = ephemeral.minio_sts_credentials.scoped.session_token
+  minio_user          = ephemeral.silo_sts_credentials.scoped.access_key
+  minio_password      = ephemeral.silo_sts_credentials.scoped.secret_key
+  minio_session_token = ephemeral.silo_sts_credentials.scoped.session_token
 }
 ```
 

@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_mqtt Data Source - terraform-provider-minio"
+page_title: "silo_notify_mqtt Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_mqtt (Data Source)
+# silo_notify_mqtt (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_mqtt" "example" {
+data "silo_notify_mqtt" "example" {
   name = "my-mqtt"
 }
 
 output "mqtt_broker" {
-  value = data.minio_notify_mqtt.example.broker
+  value = data.silo_notify_mqtt.example.broker
 }
 ```
 

@@ -1,23 +1,23 @@
 ---
-page_title: "minio_config_restore Resource - terraform-provider-minio"
+page_title: "silo_config_restore Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Restores MinIO configuration from a previous point in history. Use with minio_config_history data source to identify restore points.
 ---
 
-# minio_config_restore (Resource)
+# silo_config_restore (Resource)
 
 Restores MinIO configuration from a previous point in history. Use with minio_config_history data source to identify restore points.
 
 ## Example Usage
 
 ```terraform
-data "minio_config_history" "recent" {
+data "silo_config_history" "recent" {
   limit = 10
 }
 
-resource "minio_config_restore" "rollback" {
-  restore_id = data.minio_config_history.recent.entries[0].restore_id
+resource "silo_config_restore" "rollback" {
+  restore_id = data.silo_config_history.recent.entries[0].restore_id
 }
 ```
 

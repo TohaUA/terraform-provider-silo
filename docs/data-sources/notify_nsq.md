@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_nsq Data Source - terraform-provider-minio"
+page_title: "silo_notify_nsq Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_nsq (Data Source)
+# silo_notify_nsq (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_nsq" "example" {
+data "silo_notify_nsq" "example" {
   name = "my-nsq"
 }
 
 output "nsq_topic" {
-  value = data.minio_notify_nsq.example.topic
+  value = data.silo_notify_nsq.example.topic
 }
 ```
 

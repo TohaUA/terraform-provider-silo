@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_user Resource - terraform-provider-minio"
+page_title: "silo_iam_user Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   
 ---
 
-# minio_iam_user (Resource)
+# silo_iam_user (Resource)
 
 
 
@@ -17,7 +17,7 @@ ephemeral "vault_kv_secret_v2" "user_password" {
   name  = "minio/iam-user/test-write-only"
 }
 
-resource "minio_iam_user" "test" {
+resource "silo_iam_user" "test" {
   name          = "test"
   force_destroy = true
   tags = {
@@ -25,7 +25,7 @@ resource "minio_iam_user" "test" {
   }
 }
 
-resource "minio_iam_user" "test_write_only" {
+resource "silo_iam_user" "test_write_only" {
   name              = "test-write-only"
   force_destroy     = true
   secret_wo         = tostring(ephemeral.vault_kv_secret_v2.user_password.data.secret_key)
@@ -33,15 +33,15 @@ resource "minio_iam_user" "test_write_only" {
 }
 
 output "test" {
-  value = "${minio_iam_user.test.id}"
+  value = "${silo_iam_user.test.id}"
 }
 
 output "status" {
-  value = "${minio_iam_user.test.status}"
+  value = "${silo_iam_user.test.status}"
 }
 
 output "secret" {
-  value = "${minio_iam_user.test.secret}"
+  value = "${silo_iam_user.test.secret}"
 }
 ```
 

@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_user_group_membership Resource - terraform-provider-minio"
+page_title: "silo_iam_user_group_membership Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   
 ---
 
-# minio_iam_user_group_membership (Resource)
+# silo_iam_user_group_membership (Resource)
 
 
 
@@ -15,24 +15,24 @@ Attaches a single MinIO IAM user to one or more IAM groups. This resource ensure
 ## Example Usage
 
 ```terraform
-resource "minio_iam_user" "user" {
+resource "silo_iam_user" "user" {
   name = "example-user"
 }
 
-resource "minio_iam_group" "developers" {
+resource "silo_iam_group" "developers" {
   name = "developers"
 }
 
-resource "minio_iam_group" "admins" {
+resource "silo_iam_group" "admins" {
   name = "admins"
 }
 
-resource "minio_iam_user_group_membership" "example" {
-  user = minio_iam_user.user.name
+resource "silo_iam_user_group_membership" "example" {
+  user = silo_iam_user.user.name
 
   groups = [
-    minio_iam_group.developers.name,
-    minio_iam_group.admins.name,
+    silo_iam_group.developers.name,
+    silo_iam_group.admins.name,
   ]
 }
 ```

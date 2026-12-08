@@ -15,7 +15,7 @@ description: |-
 
 ```terraform
 # Example: Basic site replication with static configuration
-resource "minio_site_replication" "primary" {
+resource "silo_site_replication" "primary" {
   name = "my-cluster-replication"
 
   site {
@@ -57,7 +57,7 @@ ephemeral "vault_kv_secret_v2" "site3_secret" {
 }
 
 # Example: Site replication with write-only secrets from Vault
-resource "minio_site_replication" "primary_write_only" {
+resource "silo_site_replication" "primary_write_only" {
   name = "my-cluster-replication-write-only"
 
   site {

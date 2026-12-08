@@ -1,27 +1,27 @@
 ---
-page_title: "minio_iam_user_policies Data Source - terraform-provider-minio"
+page_title: "silo_iam_user_policies Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Returns all IAM policies effective for a user, including policies attached directly and inherited from group membership.
 ---
 
-# minio_iam_user_policies (Data Source)
+# silo_iam_user_policies (Data Source)
 
 Returns all IAM policies effective for a user, including policies attached directly and inherited from group membership.
 
 ## Example Usage
 
 ```terraform
-data "minio_iam_user_policies" "audit" {
+data "silo_iam_user_policies" "audit" {
   name = "app-user"
 }
 
 output "all_effective_policies" {
-  value = data.minio_iam_user_policies.audit.all_policies
+  value = data.silo_iam_user_policies.audit.all_policies
 }
 
 output "inherited_from_groups" {
-  value = data.minio_iam_user_policies.audit.group_policies
+  value = data.silo_iam_user_policies.audit.group_policies
 }
 ```
 

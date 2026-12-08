@@ -1,23 +1,23 @@
 ---
-page_title: "minio_iam_group Data Source - terraform-provider-minio"
+page_title: "silo_iam_group Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Retrieves information about a specific IAM group by name.
 ---
 
-# minio_iam_group (Data Source)
+# silo_iam_group (Data Source)
 
 Retrieves information about a specific IAM group by name.
 
 ## Example Usage
 
 ```terraform
-data "minio_iam_group" "admins" {
+data "silo_iam_group" "admins" {
   name = "admins"
 }
 
 output "admin_members" {
-  value = data.minio_iam_group.admins.members
+  value = data.silo_iam_group.admins.members
 }
 ```
 

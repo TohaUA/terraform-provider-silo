@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_tags Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_tags Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
     Manages tags for S3 buckets in MinIO.
 ---
 
-# minio_s3_bucket_tags (Resource)
+# silo_s3_bucket_tags (Resource)
 
 Manages tags for S3 buckets in MinIO.
 
@@ -17,7 +17,7 @@ attribute of `minio_s3_bucket`, not both.
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket_tags" "example" {
+resource "silo_s3_bucket_tags" "example" {
   bucket = "example-bucket"
   tags = {
     Environment = "dev"

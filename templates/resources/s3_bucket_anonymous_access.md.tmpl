@@ -15,7 +15,7 @@ Use this resource when you want to expose part (or all) of a bucket to anonymous
 
 ## Example Usage
 
-{{ tffile "examples/resources/minio_s3_bucket_anonymous_access/resource.tf" }}
+{{ tffile "examples/resources/silo_s3_bucket_anonymous_access/resource.tf" }}
 
 - `access_type` supports MinIO canned modes (`public`, `public-read`, `public-read-write`, `public-write`).
 - `policy` accepts any valid S3/MinIO policy JSON. When both `policy` and `access_type` are set, the explicit JSON policy always wins.

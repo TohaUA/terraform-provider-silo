@@ -1,13 +1,13 @@
 terraform {
   required_providers {
-    minio = {
-      source  = "aminueza/minio"
+    silo = {
+      source  = "tohaua/silo"
       version = ">= 3.0.0"
     }
   }
 }
 
-provider "minio" {
+provider "silo" {
   minio_server   = var.minio_server
   minio_region   = var.minio_region
   minio_user     = var.minio_user

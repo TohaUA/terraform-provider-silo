@@ -16,7 +16,7 @@ func NewFrameworkProvider() provider.Provider {
 }
 
 func (p *frameworkProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
-	resp.TypeName = "minio"
+	resp.TypeName = "silo"
 }
 
 func (p *frameworkProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
@@ -194,9 +194,10 @@ func (p *frameworkProvider) DataSources(_ context.Context) []func() datasource.D
 func (p *frameworkProvider) EphemeralResources(_ context.Context) []func() ephemeral.EphemeralResource {
 	return []func() ephemeral.EphemeralResource{
 		NewSTSCredentialsEphemeralResource,
+		NewMinioSTSCredentialsEphemeralResource,
 	}
 }
 
 func serverEndpointRequired() bool {
-	return os.Getenv("MINIO_ENDPOINT") == ""
+	return os.Getenv("SILO_ENDPOINT") == "" && os.Getenv("MINIO_ENDPOINT") == ""
 }

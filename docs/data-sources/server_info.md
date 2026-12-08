@@ -1,11 +1,11 @@
 ---
-page_title: "Data Source minio_server_info - terraform-provider-minio"
+page_title: "Data Source silo_server_info - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Reads MinIO server information including version, deployment ID, and storage metrics.
 ---
 
-# Data Source: minio_server_info
+# Data Source: silo_server_info
 
 Reads MinIO server information including version, deployment ID, and storage metrics.
 
@@ -14,33 +14,33 @@ This data source reads information about the MinIO server including version, dep
 ## Example Usage
 
 ```terraform
-data "minio_server_info" "current" {}
+data "silo_server_info" "current" {}
 
 output "minio_version" {
-  value = data.minio_server_info.current.version
+  value = data.silo_server_info.current.version
 }
 
 output "minio_region" {
-  value = data.minio_server_info.current.region
+  value = data.silo_server_info.current.region
 }
 
 output "deployment_id" {
-  value = data.minio_server_info.current.deployment_id
+  value = data.silo_server_info.current.deployment_id
 }
 
 output "storage_summary" {
   value = {
-    total_servers = length(data.minio_server_info.current.servers)
+    total_servers = length(data.silo_server_info.current.servers)
   }
 }
 
 output "servers" {
-  value = data.minio_server_info.current.servers
+  value = data.silo_server_info.current.servers
 }
 
 output "all_servers_online" {
   value = alltrue([
-    for server in data.minio_server_info.current.servers :
+    for server in data.silo_server_info.current.servers :
     server.state == "online"
   ])
 }

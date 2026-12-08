@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_mysql Resource - terraform-provider-minio"
+page_title: "silo_notify_mysql Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages a MySQL notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_mysql (Resource)
+# silo_notify_mysql (Resource)
 
 Manages a MySQL notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages a MySQL notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_mysql" "events" {
+resource "silo_notify_mysql" "events" {
   name              = "primary"
   connection_string = "user:password@tcp(mysql.example.com:3306)/minio_events"
   table             = "bucket_events"
@@ -52,5 +52,5 @@ resource "minio_notify_mysql" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_mysql.example target-name
+terraform import silo_notify_mysql.example target-name
 ```

@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_elasticsearch Data Source - terraform-provider-minio"
+page_title: "silo_notify_elasticsearch Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_elasticsearch (Data Source)
+# silo_notify_elasticsearch (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_elasticsearch" "example" {
+data "silo_notify_elasticsearch" "example" {
   name = "my-elasticsearch"
 }
 
 output "elasticsearch_index" {
-  value = data.minio_notify_elasticsearch.example.index
+  value = data.silo_notify_elasticsearch.example.index
 }
 ```
 

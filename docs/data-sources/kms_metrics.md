@@ -1,25 +1,25 @@
 ---
-page_title: "minio_kms_metrics Data Source - terraform-provider-minio"
+page_title: "silo_kms_metrics Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Exposes operational metrics for the KMS connected to the MinIO server. The KES latency histogram is intentionally not mapped; use the KES Prometheus endpoint directly if you need buckets.
 ---
 
-# minio_kms_metrics (Data Source)
+# silo_kms_metrics (Data Source)
 
 Exposes operational metrics for the KMS connected to the MinIO server. The KES latency histogram is intentionally not mapped; use the KES Prometheus endpoint directly if you need buckets.
 
 ## Example Usage
 
 ```terraform
-data "minio_kms_metrics" "current" {}
+data "silo_kms_metrics" "current" {}
 
 output "kms_requests_ok" {
-  value = data.minio_kms_metrics.current.request_ok
+  value = data.silo_kms_metrics.current.request_ok
 }
 
 output "kms_uptime_seconds" {
-  value = data.minio_kms_metrics.current.uptime_seconds
+  value = data.silo_kms_metrics.current.uptime_seconds
 }
 ```
 

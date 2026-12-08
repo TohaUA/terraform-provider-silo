@@ -1,5 +1,5 @@
 ---
-page_title: "minio_s3_bucket_retention Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_retention Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Manages object lock retention settings for a MinIO bucket. Object locking enforces Write-Once Read-Many (WORM) immutability to protect versioned objects from deletion.
@@ -7,7 +7,7 @@ description: |-
   This resource provides compliance with SEC17a-4(f), FINRA 4511(C), and CFTC 1.31(c)-(d) requirements.
 ---
 
-# minio_s3_bucket_retention (Resource)
+# silo_s3_bucket_retention (Resource)
 
 Manages object lock retention settings for a MinIO bucket. Object locking enforces Write-Once Read-Many (WORM) immutability to protect versioned objects from deletion.
 
@@ -22,14 +22,14 @@ retention in one of the two, not both.
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket" "test_bucket" {
+resource "silo_s3_bucket" "test_bucket" {
   bucket         = "test-retention-bucket"
   force_destroy  = true
   object_locking = true
 }
 
-resource "minio_s3_bucket_retention" "test_retention" {
-  bucket          = minio_s3_bucket.test_bucket.bucket
+resource "silo_s3_bucket_retention" "test_retention" {
+  bucket          = silo_s3_bucket.test_bucket.bucket
   mode            = "GOVERNANCE"
   unit            = "YEARS"
   validity_period = 1

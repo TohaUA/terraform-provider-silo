@@ -1,21 +1,21 @@
 ---
-page_title: "minio_iam_groups Data Source - terraform-provider-minio"
+page_title: "silo_iam_groups Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Lists all IAM groups with optional name prefix filtering.
 ---
 
-# minio_iam_groups (Data Source)
+# silo_iam_groups (Data Source)
 
 Lists all IAM groups with optional name prefix filtering.
 
 ## Example Usage
 
 ```terraform
-data "minio_iam_groups" "all" {}
+data "silo_iam_groups" "all" {}
 
 output "group_names" {
-  value = data.minio_iam_groups.all.groups[*].name
+  value = data.silo_iam_groups.all.groups[*].name
 }
 ```
 

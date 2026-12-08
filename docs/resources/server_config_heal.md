@@ -1,18 +1,18 @@
 ---
-page_title: "minio_server_config_heal Resource - terraform-provider-minio"
+page_title: "silo_server_config_heal Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages MinIO object healing configuration. Controls background bitrot scanning and data repair settings.
 ---
 
-# minio_server_config_heal (Resource)
+# silo_server_config_heal (Resource)
 
 Manages MinIO object healing configuration. Controls background bitrot scanning and data repair settings.
 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_heal" "main" {
+resource "silo_server_config_heal" "main" {
   bitrotscan = "on"
   max_sleep  = "250ms"
   max_io     = "100"
@@ -37,5 +37,5 @@ resource "minio_server_config_heal" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_heal.example example-id
+terraform import silo_server_config_heal.example example-id
 ```

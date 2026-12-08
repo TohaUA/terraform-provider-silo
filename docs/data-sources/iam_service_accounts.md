@@ -1,23 +1,23 @@
 ---
-page_title: "minio_iam_service_accounts Data Source - terraform-provider-minio"
+page_title: "silo_iam_service_accounts Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Lists service accounts (access keys) for a specific IAM user.
 ---
 
-# minio_iam_service_accounts (Data Source)
+# silo_iam_service_accounts (Data Source)
 
 Lists service accounts (access keys) for a specific IAM user.
 
 ## Example Usage
 
 ```terraform
-data "minio_iam_service_accounts" "app" {
+data "silo_iam_service_accounts" "app" {
   user = "app-user"
 }
 
 output "service_account_keys" {
-  value = data.minio_iam_service_accounts.app.service_accounts[*].access_key
+  value = data.silo_iam_service_accounts.app.service_accounts[*].access_key
 }
 ```
 

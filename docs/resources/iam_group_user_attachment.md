@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_group_user_attachment Resource - terraform-provider-minio"
+page_title: "silo_iam_group_user_attachment Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   
 ---
 
-# minio_iam_group_user_attachment (Resource)
+# silo_iam_group_user_attachment (Resource)
 
 
 
@@ -19,28 +19,28 @@ three membership resources for a given group or user.
 ## Example Usage
 
 ```terraform
-resource "minio_iam_group" "developer" {
+resource "silo_iam_group" "developer" {
   name = "developer"
 }
-resource "minio_iam_user" "user_one" {
+resource "silo_iam_user" "user_one" {
   name = "test-user"
 }
 
-resource "minio_iam_group_user_attachment" "developer" {
-  group_name = minio_iam_group.developer.name
-  user_name  = minio_iam_user.user_one.name
+resource "silo_iam_group_user_attachment" "developer" {
+  group_name = silo_iam_group.developer.name
+  user_name  = silo_iam_user.user_one.name
 }
 
 output "minio_name" {
-  value = minio_iam_group_user_attachment.developer.id
+  value = silo_iam_group_user_attachment.developer.id
 }
 
 output "minio_group" {
-  value = minio_iam_group_user_attachment.developer.group_name
+  value = silo_iam_group_user_attachment.developer.group_name
 }
 
 output "minio_user" {
-  value = minio_iam_group_user_attachment.developer.user_name
+  value = silo_iam_group_user_attachment.developer.user_name
 }
 ```
 

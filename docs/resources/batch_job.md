@@ -1,18 +1,18 @@
 ---
-page_title: "minio_batch_job Resource - terraform-provider-minio"
+page_title: "silo_batch_job Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages a MinIO batch job (replicate, expire, or keyrotate). Batch jobs are asynchronous; this resource submits the job and tracks its status. Use wait_for_status to optionally block until the job reaches a desired state. Import is not supported because the job YAML definition cannot be retrieved from the MinIO API.
 ---
 
-# minio_batch_job (Resource)
+# silo_batch_job (Resource)
 
 Manages a MinIO batch job (replicate, expire, or keyrotate). Batch jobs are asynchronous; this resource submits the job and tracks its status. Use `wait_for_status` to optionally block until the job reaches a desired state. Import is not supported because the job YAML definition cannot be retrieved from the MinIO API.
 
 ## Example Usage
 
 ```terraform
-resource "minio_batch_job" "expire" {
+resource "silo_batch_job" "expire" {
   job_type = "expire"
   job_yaml = <<-EOF
 jobs:

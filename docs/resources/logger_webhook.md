@@ -1,18 +1,18 @@
 ---
-page_title: "minio_logger_webhook Resource - terraform-provider-minio"
+page_title: "silo_logger_webhook Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages a logger webhook target for MinIO system log forwarding. Logger webhooks send server log events to HTTP endpoints for centralized logging.
 ---
 
-# minio_logger_webhook (Resource)
+# silo_logger_webhook (Resource)
 
 Manages a logger webhook target for MinIO system log forwarding. Logger webhooks send server log events to HTTP endpoints for centralized logging.
 
 ## Example Usage
 
 ```terraform
-resource "minio_logger_webhook" "splunk" {
+resource "silo_logger_webhook" "splunk" {
   name       = "splunk"
   endpoint   = "https://splunk.example.com:8088/services/collector"
   auth_token = var.splunk_token
@@ -56,5 +56,5 @@ MinIO applies this target without a restart, so creating the resource fails when
 ## Import
 
 ```shell
-terraform import minio_logger_webhook.example example-id
+terraform import silo_logger_webhook.example example-id
 ```

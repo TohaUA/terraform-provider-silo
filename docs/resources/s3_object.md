@@ -1,42 +1,42 @@
 ---
-page_title: "minio_s3_object Resource - terraform-provider-minio"
+page_title: "silo_s3_object Resource - terraform-provider-silo"
 subcategory: "S3 Objects"
 description: |-
   
 ---
 
-# minio_s3_object (Resource)
+# silo_s3_object (Resource)
 
 
 
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket" "state_terraform_s3" {
+resource "silo_s3_bucket" "state_terraform_s3" {
   bucket = "state-terraform-s3"
   acl    = "public"
 }
 
-resource "minio_s3_object" "txt_file" {
-  depends_on   = [minio_s3_bucket.state_terraform_s3]
-  bucket_name  = minio_s3_bucket.state_terraform_s3.bucket
+resource "silo_s3_object" "txt_file" {
+  depends_on   = [silo_s3_bucket.state_terraform_s3]
+  bucket_name  = silo_s3_bucket.state_terraform_s3.bucket
   object_name  = "text.txt"
   content      = "Lorem ipsum dolor sit amet."
   content_type = "text/plain"
 }
 
-resource "minio_s3_object" "public_file" {
-  depends_on   = [minio_s3_bucket.state_terraform_s3]
-  bucket_name  = minio_s3_bucket.state_terraform_s3.bucket
+resource "silo_s3_object" "public_file" {
+  depends_on   = [silo_s3_bucket.state_terraform_s3]
+  bucket_name  = silo_s3_bucket.state_terraform_s3.bucket
   object_name  = "public.txt"
   content      = "This file is publicly readable."
   content_type = "text/plain"
   acl          = "public-read"
 }
 
-resource "minio_s3_object" "with_metadata" {
-  depends_on          = [minio_s3_bucket.state_terraform_s3]
-  bucket_name         = minio_s3_bucket.state_terraform_s3.bucket
+resource "silo_s3_object" "with_metadata" {
+  depends_on          = [silo_s3_bucket.state_terraform_s3]
+  bucket_name         = silo_s3_bucket.state_terraform_s3.bucket
   object_name         = "report.json"
   content             = "{}"
   content_type        = "application/json"
@@ -52,7 +52,7 @@ resource "minio_s3_object" "with_metadata" {
 }
 
 output "minio_id" {
-  value = minio_s3_object.txt_file.id
+  value = silo_s3_object.txt_file.id
 }
 ```
 

@@ -1,18 +1,18 @@
 ---
-page_title: "minio_s3_bucket_retention Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_retention Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Reads the object lock retention configuration of an existing S3 bucket.
 ---
 
-# minio_s3_bucket_retention (Data Source)
+# silo_s3_bucket_retention (Data Source)
 
 Reads the object lock retention configuration of an existing S3 bucket.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_retention" "example" {
+data "silo_s3_bucket_retention" "example" {
   bucket = "my-bucket"
 }
 ```

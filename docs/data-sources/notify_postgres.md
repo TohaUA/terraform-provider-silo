@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_postgres Data Source - terraform-provider-minio"
+page_title: "silo_notify_postgres Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_postgres (Data Source)
+# silo_notify_postgres (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_postgres" "example" {
+data "silo_notify_postgres" "example" {
   name = "my-postgres"
 }
 
 output "postgres_table" {
-  value = data.minio_notify_postgres.example.table
+  value = data.silo_notify_postgres.example.table
 }
 ```
 

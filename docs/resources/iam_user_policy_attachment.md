@@ -1,22 +1,22 @@
 ---
-page_title: "minio_iam_user_policy_attachment Resource - terraform-provider-minio"
+page_title: "silo_iam_user_policy_attachment Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   
 ---
 
-# minio_iam_user_policy_attachment (Resource)
+# silo_iam_user_policy_attachment (Resource)
 
 
 
 ## Example Usage
 
 ```terraform
-resource "minio_iam_user" "test_user" {
+resource "silo_iam_user" "test_user" {
   name = "test-user"
 }
 
-resource "minio_iam_policy" "test_policy" {
+resource "silo_iam_policy" "test_policy" {
   name   = "state-terraform-s3"
   policy = <<EOF
 {
@@ -34,21 +34,21 @@ resource "minio_iam_policy" "test_policy" {
 EOF
 }
 
-resource "minio_iam_user_policy_attachment" "developer" {
-  user_name   = minio_iam_user.test_user.id
-  policy_name = minio_iam_policy.test_policy.id
+resource "silo_iam_user_policy_attachment" "developer" {
+  user_name   = silo_iam_user.test_user.id
+  policy_name = silo_iam_policy.test_policy.id
 }
 
 output "minio_name" {
-  value = minio_iam_user_policy_attachment.developer.id
+  value = silo_iam_user_policy_attachment.developer.id
 }
 
 output "minio_users" {
-  value = minio_iam_user_policy_attachment.developer.user_name
+  value = silo_iam_user_policy_attachment.developer.user_name
 }
 
 output "minio_group" {
-  value = minio_iam_user_policy_attachment.developer.policy_name
+  value = silo_iam_user_policy_attachment.developer.policy_name
 }
 ```
 

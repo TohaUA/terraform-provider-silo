@@ -1,11 +1,11 @@
 ---
-page_title: "minio_kms_keys Data Source - terraform-provider-minio"
+page_title: "silo_kms_keys Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Lists the keys held by the KMS the MinIO server is configured with. Use it to discover which key IDs exist before referring to one in minio_s3_bucket_server_side_encryption, or to assert that a key a configuration depends on is present.
 ---
 
-# minio_kms_keys (Data Source)
+# silo_kms_keys (Data Source)
 
 Lists the keys held by the KMS the MinIO server is configured with. Use it to discover which key IDs exist before referring to one in `minio_s3_bucket_server_side_encryption`, or to assert that a key a configuration depends on is present.
 
@@ -16,18 +16,18 @@ so this data source works there as well as on AIStor.
 ## Example Usage
 
 ```terraform
-data "minio_kms_keys" "all" {}
+data "silo_kms_keys" "all" {}
 
-data "minio_kms_keys" "terraform_managed" {
+data "silo_kms_keys" "terraform_managed" {
   pattern = "terraform-*"
 }
 
 output "key_names" {
-  value = [for key in data.minio_kms_keys.all.keys : key.name]
+  value = [for key in data.silo_kms_keys.all.keys : key.name]
 }
 
 output "terraform_managed_count" {
-  value = length(data.minio_kms_keys.terraform_managed.keys)
+  value = length(data.silo_kms_keys.terraform_managed.keys)
 }
 ```
 

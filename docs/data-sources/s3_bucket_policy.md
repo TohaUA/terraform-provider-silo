@@ -1,23 +1,23 @@
 ---
-page_title: "minio_s3_bucket_policy Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_policy Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Reads the bucket policy document for an existing S3 bucket.
 ---
 
-# minio_s3_bucket_policy (Data Source)
+# silo_s3_bucket_policy (Data Source)
 
 Reads the bucket policy document for an existing S3 bucket.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_policy" "my_bucket" {
+data "silo_s3_bucket_policy" "my_bucket" {
   bucket = "my-bucket"
 }
 
 output "policy_json" {
-  value = data.minio_s3_bucket_policy.my_bucket.policy
+  value = data.silo_s3_bucket_policy.my_bucket.policy
 }
 ```
 

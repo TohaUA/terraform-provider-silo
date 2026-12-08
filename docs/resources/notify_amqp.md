@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_amqp Resource - terraform-provider-minio"
+page_title: "silo_notify_amqp Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages an AMQP/RabbitMQ notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_amqp (Resource)
+# silo_notify_amqp (Resource)
 
 Manages an AMQP/RabbitMQ notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages an AMQP/RabbitMQ notification target for MinIO bucket event notification
 ## Example Usage
 
 ```terraform
-resource "minio_notify_amqp" "events" {
+resource "silo_notify_amqp" "events" {
   name          = "rabbitmq"
   url           = "amqp://user:password@rabbitmq.example.com:5672"
   exchange      = "minio-events"
@@ -61,7 +61,7 @@ resource "minio_notify_amqp" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_amqp.example target-name
+terraform import silo_notify_amqp.example target-name
 ```
 
 Note: The import reads `url` back from the server, so it is in state after the import, even though it is marked sensitive.

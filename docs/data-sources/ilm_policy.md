@@ -1,18 +1,18 @@
 ---
-page_title: "minio_ilm_policy Data Source - terraform-provider-minio"
+page_title: "silo_ilm_policy Data Source - terraform-provider-silo"
 subcategory: "ILM"
 description: |-
   Reads the ILM lifecycle rules configured on an existing S3 bucket.
 ---
 
-# minio_ilm_policy (Data Source)
+# silo_ilm_policy (Data Source)
 
 Reads the ILM lifecycle rules configured on an existing S3 bucket.
 
 ## Example Usage
 
 ```terraform
-data "minio_ilm_policy" "example" {
+data "silo_ilm_policy" "example" {
   bucket = "my-bucket"
 }
 ```

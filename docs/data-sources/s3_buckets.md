@@ -1,21 +1,21 @@
 ---
-page_title: "minio_s3_buckets Data Source - terraform-provider-minio"
+page_title: "silo_s3_buckets Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Lists all S3 buckets with optional name prefix filtering.
 ---
 
-# minio_s3_buckets (Data Source)
+# silo_s3_buckets (Data Source)
 
 Lists all S3 buckets with optional name prefix filtering.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_buckets" "all" {}
+data "silo_s3_buckets" "all" {}
 
 output "bucket_names" {
-  value = data.minio_s3_buckets.all.buckets[*].name
+  value = data.silo_s3_buckets.all.buckets[*].name
 }
 ```
 

@@ -64,8 +64,10 @@ func TestMuxServerServesEphemeralResources(t *testing.T) {
 		t.Fatalf("reading the provider schema: %s", err)
 	}
 
-	if _, ok := resp.EphemeralResourceSchemas["minio_sts_credentials"]; !ok {
-		t.Fatalf("minio_sts_credentials is not served; the mux advertises %d ephemeral resources", len(resp.EphemeralResourceSchemas))
+	for _, name := range []string{"silo_sts_credentials", "minio_sts_credentials"} {
+		if _, ok := resp.EphemeralResourceSchemas[name]; !ok {
+			t.Fatalf("%s is not served; the mux advertises %d ephemeral resources", name, len(resp.EphemeralResourceSchemas))
+		}
 	}
 }
 

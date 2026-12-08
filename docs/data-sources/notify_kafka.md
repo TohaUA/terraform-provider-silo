@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_kafka Data Source - terraform-provider-minio"
+page_title: "silo_notify_kafka Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_kafka (Data Source)
+# silo_notify_kafka (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_kafka" "example" {
+data "silo_notify_kafka" "example" {
   name = "my-kafka"
 }
 
 output "kafka_brokers" {
-  value = data.minio_notify_kafka.example.brokers
+  value = data.silo_notify_kafka.example.brokers
 }
 ```
 

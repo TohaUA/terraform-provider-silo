@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_postgres Resource - terraform-provider-minio"
+page_title: "silo_notify_postgres Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages a PostgreSQL notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_postgres (Resource)
+# silo_notify_postgres (Resource)
 
 Manages a PostgreSQL notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages a PostgreSQL notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_postgres" "events" {
+resource "silo_notify_postgres" "events" {
   name              = "primary"
   connection_string = "host=postgres.example.com port=5432 dbname=minio_events user=minio password=secret sslmode=disable"
   table             = "bucket_events"
@@ -52,7 +52,7 @@ resource "minio_notify_postgres" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_postgres.example target-name
+terraform import silo_notify_postgres.example target-name
 ```
 
 Note: The import reads `connection_string` back from the server, so it is in state after the import, even though it is marked sensitive.

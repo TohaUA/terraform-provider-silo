@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_server_side_encryption Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_server_side_encryption Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Manages server-side encryption configuration for an S3 bucket. Supports SSE-S3 (AES256) and SSE-KMS (aws:kms) encryption types.
 ---
 
-# minio_s3_bucket_server_side_encryption (Resource)
+# silo_s3_bucket_server_side_encryption (Resource)
 
 Manages server-side encryption configuration for an S3 bucket. Supports SSE-S3 (AES256) and SSE-KMS (aws:kms) encryption types.
 
@@ -13,14 +13,14 @@ Manages server-side encryption configuration for an S3 bucket. Supports SSE-S3 (
 
 ```terraform
 # SSE-S3 encryption (AES256)
-resource "minio_s3_bucket_server_side_encryption" "sse_s3" {
+resource "silo_s3_bucket_server_side_encryption" "sse_s3" {
   bucket = "my-bucket"
 
   encryption_type = "AES256"
 }
 
 # SSE-KMS encryption
-resource "minio_s3_bucket_server_side_encryption" "sse_kms" {
+resource "silo_s3_bucket_server_side_encryption" "sse_kms" {
   bucket = "my-kms-bucket"
 
   encryption_type = "aws:kms"

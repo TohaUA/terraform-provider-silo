@@ -1,18 +1,18 @@
 ---
-page_title: "minio_s3_object_retention Resource - terraform-provider-minio"
+page_title: "silo_s3_object_retention Resource - terraform-provider-silo"
 subcategory: "S3 Objects"
 description: |-
   Manages retention policy for individual S3 objects. The bucket must have object locking enabled.
 ---
 
-# minio_s3_object_retention (Resource)
+# silo_s3_object_retention (Resource)
 
 Manages retention policy for individual S3 objects. The bucket must have object locking enabled.
 
 ## Example Usage
 
 ```terraform
-resource "minio_s3_object_retention" "compliance" {
+resource "silo_s3_object_retention" "compliance" {
   bucket            = "locked-bucket"
   key               = "important-doc.pdf"
   mode              = "COMPLIANCE"

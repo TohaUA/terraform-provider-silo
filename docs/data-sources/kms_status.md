@@ -1,25 +1,25 @@
 ---
-page_title: "minio_kms_status Data Source - terraform-provider-minio"
+page_title: "silo_kms_status Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Reports status and connectivity information about the KMS configured on the MinIO server. version exposes the KMS server version (from the version endpoint); the server-side runtime snapshot in state[0] carries its own version reported by the status endpoint — they may differ.
 ---
 
-# minio_kms_status (Data Source)
+# silo_kms_status (Data Source)
 
 Reports status and connectivity information about the KMS configured on the MinIO server. `version` exposes the KMS server version (from the version endpoint); the server-side runtime snapshot in `state[0]` carries its own `version` reported by the status endpoint — they may differ.
 
 ## Example Usage
 
 ```terraform
-data "minio_kms_status" "current" {}
+data "silo_kms_status" "current" {}
 
 output "kms_reachable" {
-  value = data.minio_kms_status.current.state[0].key_store_reachable
+  value = data.silo_kms_status.current.state[0].key_store_reachable
 }
 
 output "kms_default_key" {
-  value = data.minio_kms_status.current.default_key_id
+  value = data.silo_kms_status.current.default_key_id
 }
 ```
 

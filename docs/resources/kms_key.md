@@ -1,11 +1,11 @@
 ---
-page_title: "minio_kms_key Resource - terraform-provider-minio"
+page_title: "silo_kms_key Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   
 ---
 
-# minio_kms_key (Resource)
+# silo_kms_key (Resource)
 
 
 
@@ -13,7 +13,7 @@ description: |-
 
 ```terraform
 # Create a KMS encryption key
-resource "minio_kms_key" "example" {
+resource "silo_kms_key" "example" {
   key_id = "my-encryption-key"
 }
 ```

@@ -1,11 +1,11 @@
 ---
-page_title: "minio_bucket_metadata_import Resource - terraform-provider-minio"
+page_title: "silo_bucket_metadata_import Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Imports a base64-encoded zip stream of bucket metadata produced by minio_bucket_metadata_export. Destroying this resource only removes Terraform state; the imported metadata remains on the bucket. Use the triggers map to force a re-import.
 ---
 
-# minio_bucket_metadata_import (Resource)
+# silo_bucket_metadata_import (Resource)
 
 Imports a base64-encoded zip stream of bucket metadata produced by `minio_bucket_metadata_export`. Destroying this resource only removes Terraform state; the imported metadata remains on the bucket. Use the `triggers` map to force a re-import.
 
@@ -14,13 +14,13 @@ Imports a base64-encoded zip stream of bucket metadata produced by `minio_bucket
 ## Example Usage
 
 ```terraform
-data "minio_bucket_metadata_export" "source" {
+data "silo_bucket_metadata_export" "source" {
   bucket = "source-bucket"
 }
 
-resource "minio_bucket_metadata_import" "example" {
+resource "silo_bucket_metadata_import" "example" {
   bucket   = "target-bucket"
-  metadata = data.minio_bucket_metadata_export.source.metadata
+  metadata = data.silo_bucket_metadata_export.source.metadata
 }
 ```
 

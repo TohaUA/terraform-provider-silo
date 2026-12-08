@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_redis Resource - terraform-provider-minio"
+page_title: "silo_notify_redis Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages a Redis notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_redis (Resource)
+# silo_notify_redis (Resource)
 
 Manages a Redis notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages a Redis notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_redis" "events" {
+resource "silo_notify_redis" "events" {
   name     = "primary"
   address  = "redis.example.com:6379"
   key      = "minio-events"
@@ -54,7 +54,7 @@ resource "minio_notify_redis" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_redis.example target-name
+terraform import silo_notify_redis.example target-name
 ```
 
 Note: Sensitive fields are not returned by the MinIO API. After import, these values will be empty in state until the next apply.

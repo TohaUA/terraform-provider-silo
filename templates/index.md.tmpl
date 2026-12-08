@@ -11,6 +11,6 @@ Manage S3 buckets, objects, IAM policies, users, and service accounts on [PGSTY 
 
 {{tffile "examples/provider/provider.tf"}}
 
-Supply the endpoint as a host and port. Set `silo_ssl = true` for HTTPS. The provider reads `SILO_ENDPOINT`, `SILO_USER`, and `SILO_PASSWORD` when the corresponding arguments are omitted. The previous `MINIO_*` environment variable names are also supported.
+Supply the endpoint as a host and port. Set `minio_ssl = true` for HTTPS. The provider reads `SILO_ENDPOINT`, `SILO_USER`, and `SILO_PASSWORD` when the corresponding arguments are omitted. The previous `MINIO_*` environment variable names are also supported.
 
 {{ .SchemaMarkdown | trimspace }}

@@ -1,18 +1,18 @@
 ---
-page_title: "minio_server_config_browser Resource - terraform-provider-minio"
+page_title: "silo_server_config_browser Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages the security headers of the MinIO console. The browser subsystem controls the Content-Security-Policy, Strict-Transport-Security and Referrer-Policy headers served with console responses.
 ---
 
-# minio_server_config_browser (Resource)
+# silo_server_config_browser (Resource)
 
 Manages the security headers of the MinIO console. The browser subsystem controls the Content-Security-Policy, Strict-Transport-Security and Referrer-Policy headers served with console responses.
 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_browser" "main" {
+resource "silo_server_config_browser" "main" {
   csp_policy              = "default-src 'self' https://console.example.com"
   hsts_seconds            = 31536000
   hsts_include_subdomains = true
@@ -40,5 +40,5 @@ resource "minio_server_config_browser" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_browser.example browser
+terraform import silo_server_config_browser.example browser
 ```

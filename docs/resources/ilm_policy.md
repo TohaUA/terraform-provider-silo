@@ -1,23 +1,23 @@
 ---
-page_title: "minio_ilm_policy Resource - terraform-provider-minio"
+page_title: "silo_ilm_policy Resource - terraform-provider-silo"
 subcategory: "ILM"
 description: |-
   minio_ilm_policy handles lifecycle settings for a given minio_s3_bucket.
 ---
 
-# minio_ilm_policy (Resource)
+# silo_ilm_policy (Resource)
 
 `minio_ilm_policy` handles lifecycle settings for a given `minio_s3_bucket`.
 
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket" "bucket" {
+resource "silo_s3_bucket" "bucket" {
   bucket = "bucket"
 }
 
-resource "minio_ilm_policy" "test_policy" {
-  bucket = minio_s3_bucket.bucket.bucket
+resource "silo_ilm_policy" "test_policy" {
+  bucket = silo_s3_bucket.bucket.bucket
 
   rule {
     id     = "rule1"

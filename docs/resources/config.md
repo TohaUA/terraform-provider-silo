@@ -1,11 +1,11 @@
 ---
-page_title: "minio_config Resource - terraform-provider-minio"
+page_title: "silo_config Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   
 ---
 
-# minio_config (Resource)
+# silo_config (Resource)
 
 
 
@@ -25,13 +25,13 @@ resource manages. Manage a subsystem with its typed resource or with
 
 ```terraform
 # Configure server region
-resource "minio_config" "region" {
+resource "silo_config" "region" {
   key   = "region"
   value = "name=us-west-1"
 }
 
 # Configure API request limits
-resource "minio_config" "api_settings" {
+resource "silo_config" "api_settings" {
   key   = "api"
   value = "requests_max=1000 requests_deadline=10s"
 }

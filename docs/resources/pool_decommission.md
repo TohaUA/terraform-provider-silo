@@ -1,5 +1,5 @@
 ---
-page_title: "minio_pool_decommission Resource - terraform-provider-minio"
+page_title: "silo_pool_decommission Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Decommissions a storage pool from a MinIO cluster. WARNING: this is a destructive and irreversible operation — once decommission completes, MinIO removes the pool and the data on it cannot be recovered via Terraform. Ensure all data has been migrated before applying.
@@ -7,7 +7,7 @@ description: |-
   Destroying the resource cancels an in-progress decommission (no-op once the pool has already been removed).
 ---
 
-# minio_pool_decommission (Resource)
+# silo_pool_decommission (Resource)
 
 Decommissions a storage pool from a MinIO cluster. WARNING: this is a destructive and irreversible operation — once decommission completes, MinIO removes the pool and the data on it cannot be recovered via Terraform. Ensure all data has been migrated before applying.
 
@@ -20,7 +20,7 @@ Destroying the resource cancels an in-progress decommission (no-op once the pool
 ## Example Usage
 
 ```terraform
-resource "minio_pool_decommission" "example" {
+resource "silo_pool_decommission" "example" {
   pool_index = 1
 }
 ```

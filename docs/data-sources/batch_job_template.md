@@ -1,24 +1,24 @@
 ---
-page_title: "minio_batch_job_template Data Source - terraform-provider-minio"
+page_title: "silo_batch_job_template Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Returns a starter YAML template for a given MinIO batch job type. Calls GenerateBatchJobV2 (EOS-only API) and falls back to the SDK's bundled static template when the server does not advertise the endpoint.
 ---
 
-# minio_batch_job_template (Data Source)
+# silo_batch_job_template (Data Source)
 
 Returns a starter YAML template for a given MinIO batch job type. Calls `GenerateBatchJobV2` (EOS-only API) and falls back to the SDK's bundled static template when the server does not advertise the endpoint.
 
 ## Example Usage
 
 ```terraform
-data "minio_batch_job_template" "replicate" {
+data "silo_batch_job_template" "replicate" {
   job_type = "replicate"
 }
 
-resource "minio_batch_job" "migrate" {
+resource "silo_batch_job" "migrate" {
   job_type = "replicate"
-  job_yaml = data.minio_batch_job_template.replicate.yaml
+  job_yaml = data.silo_batch_job_template.replicate.yaml
 }
 ```
 

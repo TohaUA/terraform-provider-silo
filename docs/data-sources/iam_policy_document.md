@@ -1,11 +1,11 @@
 ---
-page_title: "Data Source minio_iam_policy_document - terraform-provider-minio"
+page_title: "Data Source silo_iam_policy_document - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Generates an IAM policy document in JSON format for use with IAM policies.
 ---
 
-# Data Source: minio_iam_policy_document
+# Data Source: silo_iam_policy_document
 
 Generates an IAM policy document in JSON format for use with IAM policies.
 
@@ -16,7 +16,7 @@ This data source is similar to the AWS `aws_iam_policy_document` data source and
 ## Example Usage
 
 ```terraform
-data "minio_iam_policy_document" "example" {
+data "silo_iam_policy_document" "example" {
   statement {
     sid = "1"
     actions = [
@@ -57,7 +57,7 @@ data "minio_iam_policy_document" "example" {
 }
 
 # Example using not_resources to allow access to all buckets except secrets
-data "minio_iam_policy_document" "allow_all_except_secrets" {
+data "silo_iam_policy_document" "allow_all_except_secrets" {
   statement {
     sid    = "AllowAllExceptSecrets"
     effect = "Allow"
@@ -75,14 +75,14 @@ data "minio_iam_policy_document" "allow_all_except_secrets" {
   }
 }
 
-resource "minio_iam_policy" "test_policy" {
+resource "silo_iam_policy" "test_policy" {
   name      = "state-terraform-s3"
-  policy    = data.minio_iam_policy_document.example.json
+  policy    = data.silo_iam_policy_document.example.json
 }
 
-resource "minio_iam_policy" "allow_all_except_secrets_policy" {
+resource "silo_iam_policy" "allow_all_except_secrets_policy" {
   name      = "allow-all-except-secrets"
-  policy    = data.minio_iam_policy_document.allow_all_except_secrets.json
+  policy    = data.silo_iam_policy_document.allow_all_except_secrets.json
 }
 ```
 

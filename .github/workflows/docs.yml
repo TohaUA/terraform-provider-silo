@@ -26,20 +26,20 @@ jobs:
           MISSING=0
 
           # Extract resource and data source names from ResourcesMap and DataSourcesMap only
-          # Uses sed to isolate the map blocks, then greps for "minio_*" keys
-          RESOURCES=$(sed -n '/ResourcesMap:/,/^[[:space:]]*},$/p' silo/provider.go | grep -oP '"minio_\K[^"]+')
-          DATASOURCES=$(sed -n '/DataSourcesMap:/,/^[[:space:]]*},$/p' silo/provider.go | grep -oP '"minio_\K[^"]+')
+          # Uses sed to isolate the map blocks, then greps for "silo_*" keys
+          RESOURCES=$(sed -n '/ResourcesMap:/,/^[[:space:]]*},$/p' silo/provider.go | grep -oP '"silo_\K[^"]+')
+          DATASOURCES=$(sed -n '/DataSourcesMap:/,/^[[:space:]]*},$/p' silo/provider.go | grep -oP '"silo_\K[^"]+')
 
           for name in $RESOURCES; do
             if [ ! -f "templates/resources/${name}.md.tmpl" ]; then
-              echo "::error::Missing doc template for resource 'minio_${name}'. Create templates/resources/${name}.md.tmpl"
+              echo "::error::Missing doc template for resource 'silo_${name}'. Create templates/resources/${name}.md.tmpl"
               MISSING=$((MISSING + 1))
             fi
           done
 
           for name in $DATASOURCES; do
             if [ ! -f "templates/data-sources/${name}.md.tmpl" ]; then
-              echo "::error::Missing doc template for data source 'minio_${name}'. Create templates/data-sources/${name}.md.tmpl"
+              echo "::error::Missing doc template for data source 'silo_${name}'. Create templates/data-sources/${name}.md.tmpl"
               MISSING=$((MISSING + 1))
             fi
           done
@@ -48,7 +48,7 @@ jobs:
 
           for name in $EPHEMERAL; do
             if [ ! -f "templates/ephemeral-resources/${name}.md.tmpl" ]; then
-              echo "::error::Missing doc template for ephemeral resource 'minio_${name}'. Create templates/ephemeral-resources/${name}.md.tmpl"
+              echo "::error::Missing doc template for ephemeral resource 'silo_${name}'. Create templates/ephemeral-resources/${name}.md.tmpl"
               MISSING=$((MISSING + 1))
             fi
           done
@@ -86,7 +86,7 @@ jobs:
           cache: true
 
       - name: Generate docs
-        run: go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate --tf-version 1.15.7 --provider-name terraform-provider-silo
+        run: go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate --tf-version 1.15.7 --provider-name terraform-provider-silo --ignore-deprecated
 
       - name: Open PR with updated docs
         env:

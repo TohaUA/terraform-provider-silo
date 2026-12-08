@@ -1,18 +1,18 @@
 ---
-page_title: "minio_s3_bucket_quota Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_quota Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Reads the quota configuration of an existing S3 bucket.
 ---
 
-# minio_s3_bucket_quota (Data Source)
+# silo_s3_bucket_quota (Data Source)
 
 Reads the quota configuration of an existing S3 bucket.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_quota" "example" {
+data "silo_s3_bucket_quota" "example" {
   bucket = "my-bucket"
 }
 ```

@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_webhook Resource - terraform-provider-minio"
+page_title: "silo_notify_webhook Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages a webhook notification target for MinIO bucket event notifications. Webhook targets receive bucket events (object created, deleted, etc.) via HTTP POST requests.
 ---
 
-# minio_notify_webhook (Resource)
+# silo_notify_webhook (Resource)
 
 Manages a webhook notification target for MinIO bucket event notifications. Webhook targets receive bucket events (object created, deleted, etc.) via HTTP POST requests.
 
@@ -23,7 +23,7 @@ See the [MinIO Webhook Notification documentation](https://min.io/docs/minio/lin
 
 ```terraform
 # Primary webhook target for bucket event notifications
-resource "minio_notify_webhook" "primary" {
+resource "silo_notify_webhook" "primary" {
   name       = "primary"
   endpoint   = "https://webhook.example.com/minio-events"
   auth_token = var.webhook_token
@@ -31,7 +31,7 @@ resource "minio_notify_webhook" "primary" {
 }
 
 # Backup target with persistent queue for offline resilience
-resource "minio_notify_webhook" "backup" {
+resource "silo_notify_webhook" "backup" {
   name       = "backup"
   endpoint   = "https://backup.example.com/events"
   queue_dir  = "/opt/minio/events/backup"
@@ -39,7 +39,7 @@ resource "minio_notify_webhook" "backup" {
 }
 
 # Use the target in a bucket notification
-resource "minio_s3_bucket_notification" "events" {
+resource "silo_s3_bucket_notification" "events" {
   bucket = "my-bucket"
 
   queue {
@@ -47,7 +47,7 @@ resource "minio_s3_bucket_notification" "events" {
     events    = ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
   }
 
-  depends_on = [minio_notify_webhook.primary]
+  depends_on = [silo_notify_webhook.primary]
 }
 ```
 

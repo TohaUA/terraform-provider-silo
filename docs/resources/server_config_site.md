@@ -1,11 +1,11 @@
 ---
-page_title: "minio_server_config_site Resource - terraform-provider-minio"
+page_title: "silo_server_config_site Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by minio_server_config_region; when region is set here it takes precedence over the legacy region for the region MinIO reports.
 ---
 
-# minio_server_config_site (Resource)
+# silo_server_config_site (Resource)
 
 Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by `minio_server_config_region`; when `region` is set here it takes precedence over the legacy region for the region MinIO reports.
 
@@ -16,7 +16,7 @@ Manages the MinIO site configuration (site name and region). The site subsystem 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_site" "main" {
+resource "silo_server_config_site" "main" {
   name    = "dc1-rack2"
   region  = "us-east-1"
   comment = "Primary datacenter"
@@ -43,5 +43,5 @@ resource "minio_server_config_site" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_site.example site
+terraform import silo_server_config_site.example site
 ```

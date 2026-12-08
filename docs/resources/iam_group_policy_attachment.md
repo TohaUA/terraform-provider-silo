@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_group_policy_attachment Resource - terraform-provider-minio"
+page_title: "silo_iam_group_policy_attachment Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   
 ---
 
-# minio_iam_group_policy_attachment (Resource)
+# silo_iam_group_policy_attachment (Resource)
 
 
 
@@ -16,11 +16,11 @@ since both manage attachment of that policy to the group.
 ## Example Usage
 
 ```terraform
-resource "minio_iam_group" "developer" {
+resource "silo_iam_group" "developer" {
   name = "developer"
 }
 
-resource "minio_iam_policy" "test_policy" {
+resource "silo_iam_policy" "test_policy" {
   name   = "state-terraform-s3"
   policy = <<EOF
 {
@@ -38,21 +38,21 @@ resource "minio_iam_policy" "test_policy" {
 EOF
 }
 
-resource "minio_iam_group_policy_attachment" "developer" {
-  group_name  = minio_iam_group.developer.name
-  policy_name = minio_iam_policy.test_policy.id
+resource "silo_iam_group_policy_attachment" "developer" {
+  group_name  = silo_iam_group.developer.name
+  policy_name = silo_iam_policy.test_policy.id
 }
 
 output "minio_name" {
-  value = minio_iam_group_policy_attachment.developer.id
+  value = silo_iam_group_policy_attachment.developer.id
 }
 
 output "minio_group" {
-  value = minio_iam_group_policy_attachment.developer.group_name
+  value = silo_iam_group_policy_attachment.developer.group_name
 }
 
 output "minio_policy" {
-  value = minio_iam_group_policy_attachment.developer.policy_name
+  value = silo_iam_group_policy_attachment.developer.policy_name
 }
 ```
 

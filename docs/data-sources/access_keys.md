@@ -1,11 +1,11 @@
 ---
-page_title: "minio_access_keys Data Source - terraform-provider-minio"
+page_title: "silo_access_keys Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Lists the access keys a MinIO server holds, grouped by the identity provider each one comes from. Use it to audit keys that Terraform does not manage, such as those minted through OpenID or LDAP logins. Only identifiers and metadata are returned: the MinIO APIs behind this data source never return secret material.
 ---
 
-# minio_access_keys (Data Source)
+# silo_access_keys (Data Source)
 
 Lists the access keys a MinIO server holds, grouped by the identity provider each one comes from. Use it to audit keys that Terraform does not manage, such as those minted through OpenID or LDAP logins. Only identifiers and metadata are returned: the MinIO APIs behind this data source never return secret material.
 
@@ -21,19 +21,19 @@ that do not have it.
 ## Example Usage
 
 ```terraform
-data "minio_access_keys" "builtin" {}
+data "silo_access_keys" "builtin" {}
 
-data "minio_access_keys" "everywhere" {
+data "silo_access_keys" "everywhere" {
   identity_providers = ["builtin", "ldap", "openid"]
 }
 
-data "minio_access_keys" "one_user" {
+data "silo_access_keys" "one_user" {
   users = ["ci-deployer"]
 }
 
 output "keys_that_never_expire" {
   value = [
-    for key in data.minio_access_keys.builtin.builtin : {
+    for key in data.silo_access_keys.builtin.builtin : {
       access_key = key.access_key
       user       = key.parent_user
     }
@@ -43,14 +43,14 @@ output "keys_that_never_expire" {
 
 output "disabled_keys" {
   value = [
-    for key in data.minio_access_keys.builtin.builtin : key.access_key
+    for key in data.silo_access_keys.builtin.builtin : key.access_key
     if key.status != "on"
   ]
 }
 
 output "openid_login_credentials" {
   value = [
-    for key in data.minio_access_keys.everywhere.openid : {
+    for key in data.silo_access_keys.everywhere.openid : {
       access_key = key.access_key
       user       = key.readable_name
       config     = key.config_name

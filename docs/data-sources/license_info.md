@@ -1,21 +1,21 @@
 ---
-page_title: "minio_license_info Data Source - terraform-provider-minio"
+page_title: "silo_license_info Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Retrieves MinIO license information.
 ---
 
-# minio_license_info (Data Source)
+# silo_license_info (Data Source)
 
 Retrieves MinIO license information.
 
 ## Example Usage
 
 ```terraform
-data "minio_license_info" "current" {}
+data "silo_license_info" "current" {}
 
 output "license_plan" {
-  value = data.minio_license_info.current.plan
+  value = data.silo_license_info.current.plan
 }
 ```
 

@@ -1,11 +1,11 @@
 ---
-page_title: "minio_notify_nats Resource - terraform-provider-minio"
+page_title: "silo_notify_nats Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages a NATS notification target for MinIO bucket event notifications.
 ---
 
-# minio_notify_nats (Resource)
+# silo_notify_nats (Resource)
 
 Manages a NATS notification target for MinIO bucket event notifications.
 
@@ -16,7 +16,7 @@ Manages a NATS notification target for MinIO bucket event notifications.
 ## Example Usage
 
 ```terraform
-resource "minio_notify_nats" "events" {
+resource "silo_notify_nats" "events" {
   name    = "primary"
   address = "nats.example.com:4222"
   subject = "minio.events"
@@ -68,7 +68,7 @@ resource "minio_notify_nats" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_nats.example target-name
+terraform import silo_notify_nats.example target-name
 ```
 
 Note: `password` and `token` are not returned by the MinIO API. After import, these values will be empty in state until the next apply.

@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_cors Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_cors Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   
 ---
 
-# minio_s3_bucket_cors (Resource)
+# silo_s3_bucket_cors (Resource)
 
 
 
@@ -13,8 +13,8 @@ description: |-
 
 ```terraform
 # Basic CORS configuration for web application
-resource "minio_s3_bucket_cors" "webapp" {
-  bucket = minio_s3_bucket.uploads.id
+resource "silo_s3_bucket_cors" "webapp" {
+  bucket = silo_s3_bucket.uploads.id
 
   cors_rule {
     allowed_origins = ["https://app.example.com", "https://www.example.com"]
@@ -26,8 +26,8 @@ resource "minio_s3_bucket_cors" "webapp" {
 }
 
 # Multiple CORS rules for different applications
-resource "minio_s3_bucket_cors" "multi_app" {
-  bucket = minio_s3_bucket.shared.id
+resource "silo_s3_bucket_cors" "multi_app" {
+  bucket = silo_s3_bucket.shared.id
 
   cors_rule {
     id              = "allow-webapp"
@@ -48,8 +48,8 @@ resource "minio_s3_bucket_cors" "multi_app" {
 }
 
 # CORS configuration for direct browser uploads
-resource "minio_s3_bucket_cors" "direct_upload" {
-  bucket = minio_s3_bucket.user_uploads.id
+resource "silo_s3_bucket_cors" "direct_upload" {
+  bucket = silo_s3_bucket.user_uploads.id
 
   cors_rule {
     allowed_origins = ["https://app.example.com"]
@@ -65,8 +65,8 @@ resource "minio_s3_bucket_cors" "direct_upload" {
 }
 
 # Permissive CORS configuration for development
-resource "minio_s3_bucket_cors" "dev" {
-  bucket = minio_s3_bucket.dev_bucket.id
+resource "silo_s3_bucket_cors" "dev" {
+  bucket = silo_s3_bucket.dev_bucket.id
 
   cors_rule {
     allowed_origins = ["*"]

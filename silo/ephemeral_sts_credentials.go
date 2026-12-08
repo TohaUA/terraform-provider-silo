@@ -19,13 +19,25 @@ func NewSTSCredentialsEphemeralResource() ephemeral.EphemeralResource {
 	return &stsCredentialsEphemeralResource{}
 }
 
+func NewMinioSTSCredentialsEphemeralResource() ephemeral.EphemeralResource {
+	return &stsCredentialsEphemeralResource{
+		typeNameOverride: "minio_sts_credentials",
+		deprecation:      "Use silo_sts_credentials instead.",
+	}
+}
+
 func (r *stsCredentialsEphemeralResource) Metadata(_ context.Context, req ephemeral.MetadataRequest, resp *ephemeral.MetadataResponse) {
+	if r.typeNameOverride != "" {
+		resp.TypeName = r.typeNameOverride
+		return
+	}
 	resp.TypeName = req.ProviderTypeName + "_sts_credentials"
 }
 
 func (r *stsCredentialsEphemeralResource) Schema(_ context.Context, _ ephemeral.SchemaRequest, resp *ephemeral.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Obtains temporary MinIO credentials through STS AssumeRole. The credentials are never written to Terraform state: use them to configure another provider or to feed a write-only attribute.",
+		Description:        "Obtains temporary MinIO credentials through STS AssumeRole. The credentials are never written to Terraform state: use them to configure another provider or to feed a write-only attribute.",
+		DeprecationMessage: r.deprecation,
 		Attributes: map[string]schema.Attribute{
 			"role_arn": schema.StringAttribute{
 				Optional:    true,

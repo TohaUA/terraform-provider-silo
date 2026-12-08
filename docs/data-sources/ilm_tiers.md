@@ -1,21 +1,21 @@
 ---
-page_title: "minio_ilm_tiers Data Source - terraform-provider-minio"
+page_title: "silo_ilm_tiers Data Source - terraform-provider-silo"
 subcategory: "ILM"
 description: |-
   Lists all configured ILM remote storage tiers.
 ---
 
-# minio_ilm_tiers (Data Source)
+# silo_ilm_tiers (Data Source)
 
 Lists all configured ILM remote storage tiers.
 
 ## Example Usage
 
 ```terraform
-data "minio_ilm_tiers" "available" {}
+data "silo_ilm_tiers" "available" {}
 
 output "tier_names" {
-  value = data.minio_ilm_tiers.available.tiers[*].name
+  value = data.silo_ilm_tiers.available.tiers[*].name
 }
 ```
 

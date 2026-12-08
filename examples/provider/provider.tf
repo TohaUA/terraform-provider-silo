@@ -1,4 +1,4 @@
-provider minio {
+provider "silo" {
   // required
   minio_server   = "..."
   minio_user     = "..."

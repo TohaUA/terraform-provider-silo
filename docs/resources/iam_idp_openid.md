@@ -1,11 +1,11 @@
 ---
-page_title: "minio_iam_idp_openid Resource - terraform-provider-minio"
+page_title: "silo_iam_idp_openid Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Manages an OpenID Connect (OIDC) identity provider configuration for MinIO SSO.
 ---
 
-# minio_iam_idp_openid (Resource)
+# silo_iam_idp_openid (Resource)
 
 Manages an OpenID Connect (OIDC) identity provider configuration for MinIO SSO.
 
@@ -18,7 +18,7 @@ MinIO supports multiple named OIDC configurations. The `name` attribute identifi
 ## Example Usage
 
 ```terraform
-resource "minio_iam_idp_openid" "default" {
+resource "silo_iam_idp_openid" "default" {
   config_url    = "https://accounts.example.com/.well-known/openid-configuration"
   client_id     = "my-minio-client"
   client_secret = var.oidc_client_secret
@@ -28,7 +28,7 @@ resource "minio_iam_idp_openid" "default" {
 }
 
 # Named OIDC configuration (supports multiple providers)
-resource "minio_iam_idp_openid" "keycloak" {
+resource "silo_iam_idp_openid" "keycloak" {
   name          = "keycloak"
   config_url    = "https://keycloak.example.com/realms/myrealm/.well-known/openid-configuration"
   client_id     = "minio"
@@ -50,7 +50,7 @@ ephemeral "vault_kv_secret_v2" "keycloak_oidc_secret" {
 }
 
 # Write-only default (primary) OIDC configuration
-resource "minio_iam_idp_openid" "default_write_only" {
+resource "silo_iam_idp_openid" "default_write_only" {
   config_url               = "https://accounts.example.com/.well-known/openid-configuration"
   client_id                = "my-minio-client"
   client_secret_wo         = tostring(ephemeral.vault_kv_secret_v2.default_oidc_secret.data.client_secret)
@@ -61,7 +61,7 @@ resource "minio_iam_idp_openid" "default_write_only" {
 }
 
 # Write-only named OIDC configuration (supports multiple providers)
-resource "minio_iam_idp_openid" "keycloak_write_only" {
+resource "silo_iam_idp_openid" "keycloak_write_only" {
   name                     = "keycloak"
   config_url               = "https://keycloak.example.com/realms/myrealm/.well-known/openid-configuration"
   client_id                = "minio"

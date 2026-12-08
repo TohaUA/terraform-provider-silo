@@ -1,5 +1,5 @@
 ---
-page_title: "minio_prometheus_bearer_token Resource - terraform-provider-minio"
+page_title: "silo_prometheus_bearer_token Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages MinIO Prometheus bearer tokens for metrics authentication.
@@ -11,7 +11,7 @@ description: |-
   duration from creation time.
 ---
 
-# minio_prometheus_bearer_token (Resource)
+# silo_prometheus_bearer_token (Resource)
 
 Manages MinIO Prometheus bearer tokens for metrics authentication.
 
@@ -27,26 +27,26 @@ duration from creation time.
 
 ```terraform
 # Create a bearer token for cluster metrics
-resource "minio_prometheus_bearer_token" "cluster" {
+resource "silo_prometheus_bearer_token" "cluster" {
   metric_type = "cluster"
   expires_in  = "24h"
 }
 
 # Create a bearer token for node metrics with custom expiry
-resource "minio_prometheus_bearer_token" "node" {
+resource "silo_prometheus_bearer_token" "node" {
   metric_type = "node"
   expires_in  = "168h" # 1 week
 }
 
 # Create a bearer token for bucket metrics with limit
-resource "minio_prometheus_bearer_token" "bucket" {
+resource "silo_prometheus_bearer_token" "bucket" {
   metric_type = "bucket"
   expires_in  = "720h" # 30 days
   limit       = 2160   # 90 days limit
 }
 
 # Create a bearer token for resource metrics
-resource "minio_prometheus_bearer_token" "resource" {
+resource "silo_prometheus_bearer_token" "resource" {
   metric_type = "resource"
   expires_in  = "87600h" # 10 years (default)
 }
@@ -56,19 +56,19 @@ resource "minio_prometheus_bearer_token" "resource" {
 
 ```terraform
 # Generate bearer token
-resource "minio_prometheus_bearer_token" "cluster_metrics" {
+resource "silo_prometheus_bearer_token" "cluster_metrics" {
   metric_type = "cluster"
   expires_in  = "24h"
 }
 
 # Generate scrape configuration with bearer token
-data "minio_prometheus_scrape_config" "cluster" {
+data "silo_prometheus_scrape_config" "cluster" {
   metric_type  = "cluster"
-  bearer_token = minio_prometheus_bearer_token.cluster_metrics.token
+  bearer_token = silo_prometheus_bearer_token.cluster_metrics.token
 }
 
 output "prometheus_scrape_config" {
-  value     = data.minio_prometheus_scrape_config.cluster.scrape_config
+  value     = data.silo_prometheus_scrape_config.cluster.scrape_config
   sensitive = true
 }
 ```

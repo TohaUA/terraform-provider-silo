@@ -1,11 +1,11 @@
 ---
-page_title: "Data Source minio_health_status - terraform-provider-minio"
+page_title: "Data Source silo_health_status - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Checks MinIO cluster health using unauthenticated health endpoints.
 ---
 
-# Data Source: minio_health_status
+# Data Source: silo_health_status
 
 Checks MinIO cluster health using unauthenticated health endpoints.
 
@@ -28,35 +28,35 @@ All endpoints return HTTP 200 (healthy) or 503/412 (unhealthy/unsafe).
 ```terraform
 terraform {
   required_providers {
-    minio = {
-      source = "aminueza/minio"
+    silo = {
+      source = "tohaua/silo"
     }
   }
 }
 
-provider "minio" {
+provider "silo" {
   minio_server   = "localhost:9000"
   minio_user     = "minioadmin"
   minio_password = "minioadmin"
   minio_ssl      = false
 }
 
-data "minio_health_status" "cluster" {}
+data "silo_health_status" "cluster" {}
 
 output "cluster_health" {
   value = {
-    healthy              = data.minio_health_status.cluster.healthy
-    live                 = data.minio_health_status.cluster.live
-    ready                = data.minio_health_status.cluster.ready
-    write_quorum         = data.minio_health_status.cluster.write_quorum
-    read_quorum          = data.minio_health_status.cluster.read_quorum
-    safe_for_maintenance = data.minio_health_status.cluster.safe_for_maintenance
+    healthy              = data.silo_health_status.cluster.healthy
+    live                 = data.silo_health_status.cluster.live
+    ready                = data.silo_health_status.cluster.ready
+    write_quorum         = data.silo_health_status.cluster.write_quorum
+    read_quorum          = data.silo_health_status.cluster.read_quorum
+    safe_for_maintenance = data.silo_health_status.cluster.safe_for_maintenance
   }
 }
 
 # Example: Conditional resource creation based on health
-resource "minio_s3_bucket" "example" {
-  count  = data.minio_health_status.cluster.healthy ? 1 : 0
+resource "silo_s3_bucket" "example" {
+  count  = data.silo_health_status.cluster.healthy ? 1 : 0
   bucket = "my-bucket"
 }
 ```

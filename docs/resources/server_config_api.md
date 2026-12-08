@@ -1,18 +1,18 @@
 ---
-page_title: "minio_server_config_api Resource - terraform-provider-minio"
+page_title: "silo_server_config_api Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages MinIO API server configuration including request throttling, CORS, transition workers, stale upload cleanup, delete cleanup, list quorum, object version limits, and replication tuning. Removing an attribute from the configuration leaves the server's last value; only destroying the resource resets the subsystem to MinIO's defaults.
 ---
 
-# minio_server_config_api (Resource)
+# silo_server_config_api (Resource)
 
 Manages MinIO API server configuration including request throttling, CORS, transition workers, stale upload cleanup, delete cleanup, list quorum, object version limits, and replication tuning. Removing an attribute from the configuration leaves the server's last value; only destroying the resource resets the subsystem to MinIO's defaults.
 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_api" "main" {
+resource "silo_server_config_api" "main" {
   stale_uploads_expiry             = "12h"
   stale_uploads_cleanup_interval   = "6h"
   cors_allow_origin                = "https://app.example.com,https://admin.example.com"
@@ -52,5 +52,5 @@ resource "minio_server_config_api" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_api.example api
+terraform import silo_server_config_api.example api
 ```

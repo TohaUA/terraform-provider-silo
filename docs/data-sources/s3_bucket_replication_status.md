@@ -1,23 +1,23 @@
 ---
-page_title: "minio_s3_bucket_replication_status Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_replication_status Data Source - terraform-provider-silo"
 subcategory: "Replication"
 description: |-
   Reads replication status and metrics for a bucket including rule count, replicated/pending sizes, and error counts.
 ---
 
-# minio_s3_bucket_replication_status (Data Source)
+# silo_s3_bucket_replication_status (Data Source)
 
 Reads replication status and metrics for a bucket including rule count, replicated/pending sizes, and error counts.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_replication_status" "source" {
+data "silo_s3_bucket_replication_status" "source" {
   bucket = "my-replicated-bucket"
 }
 
 output "replication_rules" {
-  value = data.minio_s3_bucket_replication_status.source.rules
+  value = data.silo_s3_bucket_replication_status.source.rules
 }
 ```
 

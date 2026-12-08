@@ -1,11 +1,11 @@
 ---
-page_title: "minio_audit_webhook Resource - terraform-provider-minio"
+page_title: "silo_audit_webhook Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages an audit webhook target for MinIO audit logging. Audit webhooks send detailed API audit events to HTTP endpoints for compliance, SIEM integration, and security monitoring.
 ---
 
-# minio_audit_webhook (Resource)
+# silo_audit_webhook (Resource)
 
 Manages an audit webhook target for MinIO audit logging. Audit webhooks send detailed API audit events to HTTP endpoints for compliance, SIEM integration, and security monitoring.
 
@@ -19,7 +19,7 @@ Multiple audit webhook targets can be configured simultaneously to send audit ev
 
 ```terraform
 # Send audit events to Splunk HEC
-resource "minio_audit_webhook" "splunk" {
+resource "silo_audit_webhook" "splunk" {
   name       = "splunk"
   endpoint   = "https://splunk.example.com:8088/services/collector"
   auth_token = var.splunk_hec_token
@@ -28,7 +28,7 @@ resource "minio_audit_webhook" "splunk" {
 }
 
 # Send audit events to a secondary target (disabled initially)
-resource "minio_audit_webhook" "backup" {
+resource "silo_audit_webhook" "backup" {
   name     = "backup"
   endpoint = "https://audit-backup.example.com/ingest"
   enable   = false

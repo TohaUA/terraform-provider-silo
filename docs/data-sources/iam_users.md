@@ -1,11 +1,11 @@
 ---
-page_title: "Data Source minio_iam_users - terraform-provider-minio"
+page_title: "Data Source silo_iam_users - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Lists IAM users with optional filtering by name prefix and status.
 ---
 
-# Data Source: minio_iam_users
+# Data Source: silo_iam_users
 
 Lists IAM users with optional filtering by name prefix and status.
 
@@ -16,38 +16,38 @@ Lists IAM users with optional filtering by name prefix and status. This is usefu
 ## Example Usage
 
 ```terraform
-data "minio_iam_users" "all_enabled" {
+data "silo_iam_users" "all_enabled" {
   status = "enabled"
 }
 
 output "enabled_user_count" {
-  value = length(data.minio_iam_users.all_enabled.users)
+  value = length(data.silo_iam_users.all_enabled.users)
 }
 
 output "enabled_user_names" {
-  value = [for user in data.minio_iam_users.all_enabled.users : user.name]
+  value = [for user in data.silo_iam_users.all_enabled.users : user.name]
 }
 
-data "minio_iam_users" "team" {
+data "silo_iam_users" "team" {
   name_prefix = "team-"
   status      = "enabled"
 }
 
 output "team_users" {
-  value = data.minio_iam_users.team.users
+  value = data.silo_iam_users.team.users
 }
 
-data "minio_iam_users" "all" {
+data "silo_iam_users" "all" {
   status = "all"
 }
 
 output "total_users" {
-  value = length(data.minio_iam_users.all.users)
+  value = length(data.silo_iam_users.all.users)
 }
 
-resource "minio_iam_user_policy_attachment" "readonly_for_all" {
+resource "silo_iam_user_policy_attachment" "readonly_for_all" {
   for_each = {
-    for user in data.minio_iam_users.all_enabled.users :
+    for user in data.silo_iam_users.all_enabled.users :
     user.name => user
   }
 

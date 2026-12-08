@@ -1,44 +1,44 @@
 ---
-page_title: "minio_s3_bucket_replication Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_replication Resource - terraform-provider-silo"
 subcategory: "Replication"
 description: |-
   
 ---
 
-# minio_s3_bucket_replication (Resource)
+# silo_s3_bucket_replication (Resource)
 
 
 
 ## Example Usage
 
 ```terraform
-resource "minio_s3_bucket" "my_bucket_in_a" {
+resource "silo_s3_bucket" "my_bucket_in_a" {
   bucket = "my-bucket"
 }
 
-resource "minio_s3_bucket" "my_bucket_in_b" {
-  provider = minio.deployment_b
+resource "silo_s3_bucket" "my_bucket_in_b" {
+  provider = silo.deployment_b
   bucket = "my-bucket"
 }
 
-resource "minio_s3_bucket_versioning" "my_bucket_in_a" {
-  bucket     = minio_s3_bucket.my_bucket_in_a.bucket
+resource "silo_s3_bucket_versioning" "my_bucket_in_a" {
+  bucket     = silo_s3_bucket.my_bucket_in_a.bucket
 
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-resource "minio_s3_bucket_versioning" "my_bucket_in_b" {
-  provider = minio.deployment_b
-  bucket     = minio_s3_bucket.my_bucket_in_b.bucket
+resource "silo_s3_bucket_versioning" "my_bucket_in_b" {
+  provider = silo.deployment_b
+  bucket     = silo_s3_bucket.my_bucket_in_b.bucket
 
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-data "minio_iam_policy_document" "replication_policy" {
+data "silo_iam_policy_document" "replication_policy" {
   statement {
     sid       = "ReadBuckets"
     effect    = "Allow"
@@ -89,35 +89,35 @@ data "minio_iam_policy_document" "replication_policy" {
 }
 
 # One-Way replication (A -> B)
-resource "minio_iam_policy" "replication_in_b" {
-  provider = minio.deployment_b
+resource "silo_iam_policy" "replication_in_b" {
+  provider = silo.deployment_b
   name   = "ReplicationToMyBucketPolicy"
-  policy = data.minio_iam_policy_document.replication_policy.json
+  policy = data.silo_iam_policy_document.replication_policy.json
 }
 
-resource "minio_iam_user" "replication_in_b" {
-  provider = minio.deployment_b
+resource "silo_iam_user" "replication_in_b" {
+  provider = silo.deployment_b
   name = "my-user"
   force_destroy = true
 } 
 
-resource "minio_iam_user_policy_attachment" "replication_in_b" {
-  provider = minio.deployment_b
-  user_name   = minio_iam_user.replication_in_b.name
-  policy_name = minio_iam_policy.replication_in_b.id
+resource "silo_iam_user_policy_attachment" "replication_in_b" {
+  provider = silo.deployment_b
+  user_name   = silo_iam_user.replication_in_b.name
+  policy_name = silo_iam_policy.replication_in_b.id
 }
 
-resource "minio_iam_service_account" "replication_in_b" {
-  provider = minio.deployment_b
-  target_user = minio_iam_user.replication_in_b.name
+resource "silo_iam_service_account" "replication_in_b" {
+  provider = silo.deployment_b
+  target_user = silo_iam_user.replication_in_b.name
 
   depends_on = [
-    minio_iam_user_policy_attachment.replication_in_b
+    silo_iam_user_policy_attachment.replication_in_b
   ]
 }
 
-resource "minio_s3_bucket_replication" "replication_in_b" {
-  bucket     = minio_s3_bucket.my_bucket_in_a.bucket
+resource "silo_s3_bucket_replication" "replication_in_b" {
+  bucket     = silo_s3_bucket.my_bucket_in_a.bucket
 
   rule {
     delete_replication = true
@@ -126,48 +126,48 @@ resource "minio_s3_bucket_replication" "replication_in_b" {
     metadata_sync = true # Must be true for two-way
 
     target {
-      bucket = minio_s3_bucket.my_bucket_in_b.bucket
+      bucket = silo_s3_bucket.my_bucket_in_b.bucket
       secure = false
       host = var.minio_server_b
       bandwidth_limit = "100M"
-      access_key = minio_iam_service_account.replication_in_b.access_key
-      secret_key = minio_iam_service_account.replication_in_b.secret_key
+      access_key = silo_iam_service_account.replication_in_b.access_key
+      secret_key = silo_iam_service_account.replication_in_b.secret_key
     }
   }
 
   depends_on = [
-    minio_s3_bucket_versioning.my_bucket_in_a,
-    minio_s3_bucket_versioning.my_bucket_in_b
+    silo_s3_bucket_versioning.my_bucket_in_a,
+    silo_s3_bucket_versioning.my_bucket_in_b
   ]
 }
 
 # Two-Way replication (A <-> B)
-resource "minio_iam_policy" "replication_in_a" {
+resource "silo_iam_policy" "replication_in_a" {
   name   = "ReplicationToMyBucketPolicy"
-  policy = data.minio_iam_policy_document.replication_policy.json
+  policy = data.silo_iam_policy_document.replication_policy.json
 }
 
-resource "minio_iam_user" "replication_in_a" {
+resource "silo_iam_user" "replication_in_a" {
   name = "my-user"
   force_destroy = true
 } 
 
-resource "minio_iam_user_policy_attachment" "replication_in_a" {
-  user_name   = minio_iam_user.replication_in_a.name
-  policy_name = minio_iam_policy.replication_in_a.id
+resource "silo_iam_user_policy_attachment" "replication_in_a" {
+  user_name   = silo_iam_user.replication_in_a.name
+  policy_name = silo_iam_policy.replication_in_a.id
 }
 
-resource "minio_iam_service_account" "replication_in_a" {
-  target_user = minio_iam_user.replication_in_a.name
+resource "silo_iam_service_account" "replication_in_a" {
+  target_user = silo_iam_user.replication_in_a.name
 
   depends_on = [
-    minio_iam_user_policy_attachment.replication_in_b
+    silo_iam_user_policy_attachment.replication_in_b
   ]
 }
 
-resource "minio_s3_bucket_replication" "replication_in_a" {
-  bucket     = minio_s3_bucket.my_bucket_in_b.bucket
-  provider = minio.deployment_b
+resource "silo_s3_bucket_replication" "replication_in_a" {
+  bucket     = silo_s3_bucket.my_bucket_in_b.bucket
+  provider = silo.deployment_b
 
   rule {
     delete_replication = true
@@ -176,19 +176,19 @@ resource "minio_s3_bucket_replication" "replication_in_a" {
     metadata_sync = true
 
     target {
-      bucket = minio_s3_bucket.my_bucket_in_a.bucket
+      bucket = silo_s3_bucket.my_bucket_in_a.bucket
       host = var.minio_server_a
       secure = false
       bandwidth_limit = "800M"
       health_check_period = "2m"
-      access_key = minio_iam_service_account.replication_in_a.access_key
-      secret_key = minio_iam_service_account.replication_in_a.secret_key
+      access_key = silo_iam_service_account.replication_in_a.access_key
+      secret_key = silo_iam_service_account.replication_in_a.secret_key
     }
   }
 
   depends_on = [
-    minio_s3_bucket_versioning.my_bucket_in_a,
-    minio_s3_bucket_versioning.my_bucket_in_b,
+    silo_s3_bucket_versioning.my_bucket_in_a,
+    silo_s3_bucket_versioning.my_bucket_in_b,
   ]
 }
 ```

@@ -1,5 +1,5 @@
 ---
-page_title: "Resource minio_s3_bucket_object_lock_configuration - terraform-provider-minio"
+page_title: "Resource silo_s3_bucket_object_lock_configuration - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Configures object lock (WORM) retention policies at the bucket level. Sets default retention that applies to all new objects automatically.
@@ -7,7 +7,7 @@ description: |-
   Useful for compliance: SEC17a-4(f), FINRA 4511(C), CFTC 1.31(c)-(d)
 ---
 
-# Resource: minio_s3_bucket_object_lock_configuration
+# Resource: silo_s3_bucket_object_lock_configuration
 
 Configures object lock (WORM) retention policies at the bucket level. Sets default retention that applies to all new objects automatically.
 
@@ -47,14 +47,14 @@ resource "minio_s3_bucket" "example" {
 
 ```terraform
 # Create a bucket with object locking enabled
-resource "minio_s3_bucket" "compliance_bucket" {
+resource "silo_s3_bucket" "compliance_bucket" {
   bucket         = "compliance-data"
   object_locking = true
 }
 
 # Configure default retention policy with days
-resource "minio_s3_bucket_object_lock_configuration" "compliance" {
-  bucket              = minio_s3_bucket.compliance_bucket.bucket
+resource "silo_s3_bucket_object_lock_configuration" "compliance" {
+  bucket              = silo_s3_bucket.compliance_bucket.bucket
   object_lock_enabled = "Enabled"
 
   rule {
@@ -66,13 +66,13 @@ resource "minio_s3_bucket_object_lock_configuration" "compliance" {
 }
 
 # Example with years for financial records
-resource "minio_s3_bucket" "financial_records" {
+resource "silo_s3_bucket" "financial_records" {
   bucket         = "financial-records"
   object_locking = true
 }
 
-resource "minio_s3_bucket_object_lock_configuration" "financial" {
-  bucket = minio_s3_bucket.financial_records.bucket
+resource "silo_s3_bucket_object_lock_configuration" "financial" {
+  bucket = silo_s3_bucket.financial_records.bucket
 
   rule {
     default_retention {
@@ -83,13 +83,13 @@ resource "minio_s3_bucket_object_lock_configuration" "financial" {
 }
 
 # Example with GOVERNANCE mode for backups
-resource "minio_s3_bucket" "backup_bucket" {
+resource "silo_s3_bucket" "backup_bucket" {
   bucket         = "daily-backups"
   object_locking = true
 }
 
-resource "minio_s3_bucket_object_lock_configuration" "backups" {
-  bucket = minio_s3_bucket.backup_bucket.bucket
+resource "silo_s3_bucket_object_lock_configuration" "backups" {
+  bucket = silo_s3_bucket.backup_bucket.bucket
 
   rule {
     default_retention {

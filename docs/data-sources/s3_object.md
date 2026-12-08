@@ -1,11 +1,11 @@
 ---
-page_title: "Data Source minio_s3_object - terraform-provider-minio"
+page_title: "Data Source silo_s3_object - terraform-provider-silo"
 subcategory: "S3 Objects"
 description: |-
   Reads an object from a MinIO bucket including its content and metadata.
 ---
 
-# Data Source: minio_s3_object
+# Data Source: silo_s3_object
 
 Reads an object from a MinIO bucket including its content and metadata.
 
@@ -14,7 +14,7 @@ Reads an object from a MinIO bucket. This is useful for reading configuration fi
 ## Example Usage
 
 ```terraform
-data "minio_s3_object" "document" {
+data "silo_s3_object" "document" {
   object_name = "document.txt"
   bucket_name = "documents-bucket"
 }

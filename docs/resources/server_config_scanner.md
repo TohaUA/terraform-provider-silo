@@ -1,18 +1,18 @@
 ---
-page_title: "minio_server_config_scanner Resource - terraform-provider-minio"
+page_title: "silo_server_config_scanner Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages MinIO object scanner configuration. The scanner handles background tasks like lifecycle expiration, healing, and versioning cleanup.
 ---
 
-# minio_server_config_scanner (Resource)
+# silo_server_config_scanner (Resource)
 
 Manages MinIO object scanner configuration. The scanner handles background tasks like lifecycle expiration, healing, and versioning cleanup.
 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_scanner" "main" {
+resource "silo_server_config_scanner" "main" {
   speed = "slow"
 }
 ```
@@ -37,5 +37,5 @@ resource "minio_server_config_scanner" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_scanner.example scanner
+terraform import silo_server_config_scanner.example scanner
 ```

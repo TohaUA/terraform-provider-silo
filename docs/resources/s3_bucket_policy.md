@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_policy Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_policy Resource - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   
 ---
 
-# minio_s3_bucket_policy (Resource)
+# silo_s3_bucket_policy (Resource)
 
 
 
@@ -20,7 +20,7 @@ policy.
 
 ```terraform
 # Attach a bucket policy
-resource "minio_s3_bucket_policy" "example" {
+resource "silo_s3_bucket_policy" "example" {
   bucket = "my-bucket"
 
   policy = jsonencode({

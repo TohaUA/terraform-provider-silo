@@ -1,23 +1,23 @@
 ---
-page_title: "minio_notify_webhook Data Source - terraform-provider-minio"
+page_title: "silo_notify_webhook Data Source - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   
 ---
 
-# minio_notify_webhook (Data Source)
+# silo_notify_webhook (Data Source)
 
 
 
 ## Example Usage
 
 ```terraform
-data "minio_notify_webhook" "example" {
+data "silo_notify_webhook" "example" {
   name = "my-webhook"
 }
 
 output "webhook_endpoint" {
-  value = data.minio_notify_webhook.example.endpoint
+  value = data.silo_notify_webhook.example.endpoint
 }
 ```
 

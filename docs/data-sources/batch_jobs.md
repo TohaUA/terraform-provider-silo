@@ -1,20 +1,20 @@
 ---
-page_title: "minio_batch_jobs Data Source - terraform-provider-minio"
+page_title: "silo_batch_jobs Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Lists active MinIO batch jobs, optionally filtered by job type and status.
 ---
 
-# minio_batch_jobs (Data Source)
+# silo_batch_jobs (Data Source)
 
 Lists active MinIO batch jobs, optionally filtered by job type and status.
 
 ## Example Usage
 
 ```terraform
-data "minio_batch_jobs" "all" {}
+data "silo_batch_jobs" "all" {}
 
-data "minio_batch_jobs" "expire" {
+data "silo_batch_jobs" "expire" {
   job_type = "expire"
 }
 ```

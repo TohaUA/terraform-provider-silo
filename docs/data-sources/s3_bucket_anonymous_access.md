@@ -1,27 +1,27 @@
 ---
-page_title: "minio_s3_bucket_anonymous_access Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_anonymous_access Data Source - terraform-provider-silo"
 subcategory: "S3 Buckets"
 description: |-
   Reads the anonymous access policy for an existing MinIO bucket, returning the raw policy JSON and the derived canned access type when the policy matches one of the known canned forms.
 ---
 
-# minio_s3_bucket_anonymous_access (Data Source)
+# silo_s3_bucket_anonymous_access (Data Source)
 
 Reads the anonymous access policy for an existing MinIO bucket, returning the raw policy JSON and the derived canned access type when the policy matches one of the known canned forms.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_anonymous_access" "example" {
+data "silo_s3_bucket_anonymous_access" "example" {
   bucket = "public-assets"
 }
 
 output "policy" {
-  value = data.minio_s3_bucket_anonymous_access.example.policy
+  value = data.silo_s3_bucket_anonymous_access.example.policy
 }
 
 output "access_type" {
-  value = data.minio_s3_bucket_anonymous_access.example.access_type
+  value = data.silo_s3_bucket_anonymous_access.example.access_type
 }
 ```
 

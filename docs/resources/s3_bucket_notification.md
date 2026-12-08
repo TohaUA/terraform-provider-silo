@@ -1,11 +1,11 @@
 ---
-page_title: "minio_s3_bucket_notification Resource - terraform-provider-minio"
+page_title: "silo_s3_bucket_notification Resource - terraform-provider-silo"
 subcategory: "Notifications"
 description: |-
   Manages event notification configuration for an S3 bucket. Sends bucket events to configured queue targets.
 ---
 
-# minio_s3_bucket_notification (Resource)
+# silo_s3_bucket_notification (Resource)
 
 Manages event notification configuration for an S3 bucket. Sends bucket events to configured queue targets.
 
@@ -13,7 +13,7 @@ Manages event notification configuration for an S3 bucket. Sends bucket events t
 
 ```terraform
 # Configure bucket notifications for events
-resource "minio_s3_bucket_notification" "example" {
+resource "silo_s3_bucket_notification" "example" {
   bucket = "my-bucket"
 
   queue {

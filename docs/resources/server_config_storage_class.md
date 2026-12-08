@@ -1,18 +1,18 @@
 ---
-page_title: "minio_server_config_storage_class Resource - terraform-provider-minio"
+page_title: "silo_server_config_storage_class Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages MinIO storage class configuration for erasure coding parity. Controls data protection levels for STANDARD and REDUCED_REDUNDANCY storage classes.
 ---
 
-# minio_server_config_storage_class (Resource)
+# silo_server_config_storage_class (Resource)
 
 Manages MinIO storage class configuration for erasure coding parity. Controls data protection levels for STANDARD and REDUCED_REDUNDANCY storage classes.
 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_storage_class" "main" {
+resource "silo_server_config_storage_class" "main" {
   standard = "EC:4"
   rrs      = "EC:2"
 }
@@ -35,5 +35,5 @@ resource "minio_server_config_storage_class" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_storage_class.example example-id
+terraform import silo_server_config_storage_class.example example-id
 ```

@@ -13,7 +13,7 @@
 # Usage: .github/scripts/validate-examples.sh [path-to-provider-binary]
 set -euo pipefail
 
-BINARY="${1:-terraform-provider-minio}"
+BINARY="${1:-terraform-provider-silo}"
 if [ ! -f "$BINARY" ]; then
   echo "provider binary $BINARY not found; run go build -o $BINARY . first" >&2
   exit 1
@@ -32,6 +32,11 @@ PLATFORM="$(go env GOOS)_$(go env GOARCH)"
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
 MIRROR="$WORKDIR/mirror"
+for ns in tohaua hashicorp; do
+  dir="$MIRROR/registry.terraform.io/$ns/silo"
+  mkdir -p "$dir/$VERSION/$PLATFORM"
+  cp "$BINARY" "$dir/$VERSION/$PLATFORM/terraform-provider-silo_v$VERSION"
+done
 for ns in aminueza hashicorp; do
   dir="$MIRROR/registry.terraform.io/$ns/minio"
   mkdir -p "$dir/$VERSION/$PLATFORM"
@@ -43,10 +48,10 @@ cat > "$CLI_CONFIG" <<EOF
 provider_installation {
   filesystem_mirror {
     path    = "$MIRROR"
-    include = ["registry.terraform.io/aminueza/minio", "registry.terraform.io/hashicorp/minio"]
+    include = ["registry.terraform.io/tohaua/silo", "registry.terraform.io/hashicorp/silo", "registry.terraform.io/aminueza/minio", "registry.terraform.io/hashicorp/minio"]
   }
   direct {
-    exclude = ["registry.terraform.io/aminueza/minio", "registry.terraform.io/hashicorp/minio"]
+    exclude = ["registry.terraform.io/tohaua/silo", "registry.terraform.io/hashicorp/silo", "registry.terraform.io/aminueza/minio", "registry.terraform.io/hashicorp/minio"]
   }
 }
 EOF

@@ -1,19 +1,19 @@
 ---
-page_title: "minio_s3_object_tags Resource - terraform-provider-minio"
+page_title: "silo_s3_object_tags Resource - terraform-provider-silo"
 subcategory: "S3 Objects"
 description: |-
   Manages tags for S3 objects in a MinIO bucket.
 ---
 
-# minio_s3_object_tags (Resource)
+# silo_s3_object_tags (Resource)
 
 Manages tags for S3 objects in a MinIO bucket.
 
 ## Example Usage
 
 ```terraform
-resource "minio_s3_object_tags" "config_file" {
-  bucket = minio_s3_bucket.data.id
+resource "silo_s3_object_tags" "config_file" {
+  bucket = silo_s3_bucket.data.id
   key    = "config/app.json"
 
   tags = {
@@ -23,8 +23,8 @@ resource "minio_s3_object_tags" "config_file" {
   }
 }
 
-resource "minio_s3_object_tags" "logs" {
-  bucket = minio_s3_bucket.logs.id
+resource "silo_s3_object_tags" "logs" {
+  bucket = silo_s3_bucket.logs.id
   key    = "application.log"
 
   tags = {

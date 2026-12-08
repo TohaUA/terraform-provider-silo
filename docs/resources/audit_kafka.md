@@ -1,18 +1,18 @@
 ---
-page_title: "minio_audit_kafka Resource - terraform-provider-minio"
+page_title: "silo_audit_kafka Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages a Kafka target for MinIO audit log forwarding. Audit events are published to the specified Kafka topic.
 ---
 
-# minio_audit_kafka (Resource)
+# silo_audit_kafka (Resource)
 
 Manages a Kafka target for MinIO audit log forwarding. Audit events are published to the specified Kafka topic.
 
 ## Example Usage
 
 ```terraform
-resource "minio_audit_kafka" "compliance" {
+resource "silo_audit_kafka" "compliance" {
   name           = "compliance"
   brokers        = "kafka1:9092,kafka2:9092"
   topic          = "minio-audit"
@@ -62,5 +62,5 @@ MinIO applies this target without a restart, so creating the resource fails when
 ## Import
 
 ```shell
-terraform import minio_audit_kafka.example example-id
+terraform import silo_audit_kafka.example example-id
 ```

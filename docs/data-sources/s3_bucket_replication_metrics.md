@@ -1,27 +1,27 @@
 ---
-page_title: "minio_s3_bucket_replication_metrics Data Source - terraform-provider-minio"
+page_title: "silo_s3_bucket_replication_metrics Data Source - terraform-provider-silo"
 subcategory: "Replication"
 description: |-
   Reads replication health metrics for a bucket: pending, failed, replicated and queued sizes and counts. Useful for monitoring replication lag. Counts and sizes are returned as strings to represent uint64 values safely.
 ---
 
-# minio_s3_bucket_replication_metrics (Data Source)
+# silo_s3_bucket_replication_metrics (Data Source)
 
 Reads replication health metrics for a bucket: pending, failed, replicated and queued sizes and counts. Useful for monitoring replication lag. Counts and sizes are returned as strings to represent uint64 values safely.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_bucket_replication_metrics" "source" {
+data "silo_s3_bucket_replication_metrics" "source" {
   bucket = "my-replicated-bucket"
 }
 
 output "replication_pending_bytes" {
-  value = data.minio_s3_bucket_replication_metrics.source.pending_size
+  value = data.silo_s3_bucket_replication_metrics.source.pending_size
 }
 
 output "replication_failed_count" {
-  value = data.minio_s3_bucket_replication_metrics.source.failed_count
+  value = data.silo_s3_bucket_replication_metrics.source.failed_count
 }
 ```
 

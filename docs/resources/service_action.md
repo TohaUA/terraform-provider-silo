@@ -1,11 +1,11 @@
 ---
-page_title: "minio_service_action Resource - terraform-provider-minio"
+page_title: "silo_service_action Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Performs a one-shot MinIO service control operation (restart, stop, freeze, or unfreeze). This resource is not stateful - taking it down does not undo the action.
 ---
 
-# minio_service_action (Resource)
+# silo_service_action (Resource)
 
 Performs a one-shot MinIO service control operation (restart, stop, freeze, or unfreeze). This resource is not stateful - taking it down does not undo the action.
 
@@ -14,7 +14,7 @@ Performs a one-shot MinIO service control operation (restart, stop, freeze, or u
 ## Example Usage
 
 ```terraform
-resource "minio_service_action" "restart" {
+resource "silo_service_action" "restart" {
   action = "restart"
   triggers = {
     when = "manual-trigger"

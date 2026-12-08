@@ -1,18 +1,18 @@
 ---
-page_title: "minio_server_config_compression Resource - terraform-provider-minio"
+page_title: "silo_server_config_compression Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Manages the MinIO object compression configuration. MinIO transparently compresses objects whose extension or mime type matches the configured lists.
 ---
 
-# minio_server_config_compression (Resource)
+# silo_server_config_compression (Resource)
 
 Manages the MinIO object compression configuration. MinIO transparently compresses objects whose extension or mime type matches the configured lists.
 
 ## Example Usage
 
 ```terraform
-resource "minio_server_config_compression" "main" {
+resource "silo_server_config_compression" "main" {
   enable             = true
   allow_encryption   = false
   extensions         = [".txt", ".log", ".csv"]
@@ -40,5 +40,5 @@ resource "minio_server_config_compression" "main" {
 ## Import
 
 ```shell
-terraform import minio_server_config_compression.example compression
+terraform import silo_server_config_compression.example compression
 ```

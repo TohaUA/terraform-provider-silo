@@ -1,36 +1,36 @@
 ---
-page_title: "minio_s3_objects Data Source - terraform-provider-minio"
+page_title: "silo_s3_objects Data Source - terraform-provider-silo"
 subcategory: "S3 Objects"
 description: |-
   Lists objects in an S3 bucket with optional prefix, delimiter, and max keys filtering.
 ---
 
-# minio_s3_objects (Data Source)
+# silo_s3_objects (Data Source)
 
 Lists objects in an S3 bucket with optional prefix, delimiter, and max keys filtering.
 
 ## Example Usage
 
 ```terraform
-data "minio_s3_objects" "logs" {
+data "silo_s3_objects" "logs" {
   bucket    = "my-bucket"
   prefix    = "logs/2026/"
   max_keys  = 100
 }
 
 output "log_files" {
-  value = data.minio_s3_objects.logs.keys
+  value = data.silo_s3_objects.logs.keys
 }
 
 # Browse like a filesystem with delimiter
-data "minio_s3_objects" "dirs" {
+data "silo_s3_objects" "dirs" {
   bucket    = "my-bucket"
   prefix    = ""
   delimiter = "/"
 }
 
 output "top_level_dirs" {
-  value = data.minio_s3_objects.dirs.common_prefixes
+  value = data.silo_s3_objects.dirs.common_prefixes
 }
 ```
 

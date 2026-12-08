@@ -1,23 +1,23 @@
 ---
-page_title: "minio_iam_policy Data Source - terraform-provider-minio"
+page_title: "silo_iam_policy Data Source - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
   Retrieves an existing IAM policy by name.
 ---
 
-# minio_iam_policy (Data Source)
+# silo_iam_policy (Data Source)
 
 Retrieves an existing IAM policy by name.
 
 ## Example Usage
 
 ```terraform
-data "minio_iam_policy" "readonly" {
+data "silo_iam_policy" "readonly" {
   name = "readonly"
 }
 
 output "policy_json" {
-  value = data.minio_iam_policy.readonly.policy
+  value = data.silo_iam_policy.readonly.policy
 }
 ```
 
