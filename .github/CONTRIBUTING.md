@@ -470,9 +470,7 @@ For VS Code users, recommended extensions:
 
 If you have questions about contributing:
 
-1. Check existing [GitHub Discussions](https://github.com/TohaUA/terraform-provider-silo/discussions)
-2. Search existing [Issues](https://github.com/TohaUA/terraform-provider-silo/issues)
-3. Create a new Discussion for general questions
-4. Open an Issue for specific problems or feature requests
+1. Search existing [Issues](https://github.com/TohaUA/terraform-provider-silo/issues)
+2. Open an Issue for specific problems or feature requests
 
 Thank you for contributing to the Terraform Provider for Silo! 🎉

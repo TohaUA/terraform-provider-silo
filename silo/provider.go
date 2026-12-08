@@ -28,7 +28,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Required:    true,
 				Description: "MinIO server endpoint in the format host:port",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_ENDPOINT", "MINIO_ENDPOINT",
+					prefix + "SILO_ENDPOINT", prefix + "MINIO_ENDPOINT",
 				}, nil),
 			},
 			"minio_region": {
@@ -40,7 +40,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 					"require a specific region (e.g. Versity Gateway, Hetzner Object Storage). " +
 					"Can be sourced from `MINIO_REGION`.",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_REGION", "MINIO_REGION",
+					prefix + "SILO_REGION", prefix + "MINIO_REGION",
 				}, "us-east-1"),
 			},
 			"minio_user": {
@@ -48,7 +48,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "MinIO user (or access key) for authentication",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_USER", "MINIO_USER",
+					prefix + "SILO_USER", prefix + "MINIO_USER",
 				}, nil),
 				ConflictsWith: []string{"minio_access_key"},
 			},
@@ -58,7 +58,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Sensitive:   true,
 				Description: "MinIO password (or secret key) for authentication",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_PASSWORD", "MINIO_PASSWORD",
+					prefix + "SILO_PASSWORD", prefix + "MINIO_PASSWORD",
 				}, nil),
 				ConflictsWith: []string{"minio_secret_key"},
 			},
@@ -67,7 +67,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "MinIO access key (deprecated: use minio_user instead)",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_ACCESS_KEY", "MINIO_ACCESS_KEY",
+					prefix + "SILO_ACCESS_KEY", prefix + "MINIO_ACCESS_KEY",
 				}, nil),
 				Deprecated: "use minio_user instead",
 			},
@@ -77,7 +77,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Sensitive:   true,
 				Description: "MinIO secret key (deprecated: use minio_password instead)",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_SECRET_KEY", "MINIO_SECRET_KEY",
+					prefix + "SILO_SECRET_KEY", prefix + "MINIO_SECRET_KEY",
 				}, nil),
 				Deprecated: "use minio_password instead",
 			},
@@ -87,7 +87,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Sensitive:   true,
 				Description: "MinIO session token for temporary credentials",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_SESSION_TOKEN", "MINIO_SESSION_TOKEN",
+					prefix + "SILO_SESSION_TOKEN", prefix + "MINIO_SESSION_TOKEN",
 				}, ""),
 			},
 			"minio_api_version": {
@@ -102,7 +102,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Enable SSL/TLS for MinIO connection",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_ENABLE_HTTPS", "MINIO_ENABLE_HTTPS",
+					prefix + "SILO_ENABLE_HTTPS", prefix + "MINIO_ENABLE_HTTPS",
 				}, false),
 			},
 			"minio_insecure": {
@@ -110,7 +110,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Skip SSL certificate verification (not recommended for production)",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_INSECURE", "MINIO_INSECURE",
+					prefix + "SILO_INSECURE", prefix + "MINIO_INSECURE",
 				}, false),
 			},
 			"minio_cacert_file": {
@@ -118,7 +118,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Path to CA certificate file for SSL verification",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_CACERT_FILE", "MINIO_CACERT_FILE",
+					prefix + "SILO_CACERT_FILE", prefix + "MINIO_CACERT_FILE",
 				}, nil),
 			},
 			"minio_cert_file": {
@@ -126,7 +126,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Path to client certificate file for SSL authentication",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_CERT_FILE", "MINIO_CERT_FILE",
+					prefix + "SILO_CERT_FILE", prefix + "MINIO_CERT_FILE",
 				}, nil),
 			},
 			"minio_key_file": {
@@ -135,7 +135,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Sensitive:   true,
 				Description: "Path to client private key file for SSL authentication",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_KEY_FILE", "MINIO_KEY_FILE",
+					prefix + "SILO_KEY_FILE", prefix + "MINIO_KEY_FILE",
 				}, nil),
 			},
 			"minio_debug": {
@@ -143,7 +143,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Enable debug logging for API requests",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_DEBUG", "MINIO_DEBUG",
+					prefix + "SILO_DEBUG", prefix + "MINIO_DEBUG",
 				}, false),
 			},
 			"skip_bucket_tagging": {
@@ -167,7 +167,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Override the auto-detected MinIO edition (e.g. `AIStor` to force AIStor-shaped behaviors). Leave empty to auto-detect from `ServerInfo`. Set this only when the provider misclassifies your server — for example an AIStor build whose `ServerInfo` response does not surface the `edition` field.",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "SILO_EDITION", "MINIO_EDITION",
+					prefix + "SILO_EDITION", prefix + "MINIO_EDITION",
 				}, ""),
 			},
 			"request_timeout_seconds": {
