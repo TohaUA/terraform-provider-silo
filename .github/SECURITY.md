@@ -8,13 +8,13 @@
 
 ## Reporting a Vulnerability
 
-The Terraform Provider for MinIO team takes security vulnerabilities seriously. We appreciate your efforts to responsibly disclose your findings.
+The Terraform Provider for Silo team takes security vulnerabilities seriously. We appreciate your efforts to responsibly disclose your findings.
 
 If you discover a security vulnerability, please **DO NOT** open a public issue.
 
 ### How to Report
 
-Use GitHub's [Private Vulnerability Reporting](https://github.com/aminueza/terraform-provider-minio/security/advisories/new). Your report stays private between you and the maintainers until an advisory is published.
+Use GitHub's [Private Vulnerability Reporting](https://github.com/TohaUA/terraform-provider-silo/security/advisories/new). Your report stays private between you and the maintainers until an advisory is published.
 
 ### What to Include
 
@@ -38,14 +38,14 @@ Please include the following information in your report:
 Security fixes are included in regular releases. We recommend:
 
 1. Using the latest version of the provider
-2. Monitoring our [GitHub releases](https://github.com/aminueza/terraform-provider-minio/releases)
+2. Monitoring our [GitHub releases](https://github.com/TohaUA/terraform-provider-silo/releases)
 3. Subscribing to security advisories on GitHub
 
 ## Threat Model
 
 ### Project Scope
 
-The Terraform Provider for MinIO is infrastructure as code software that:
+The Terraform Provider for Silo is infrastructure as code software that:
 - Manages MinIO object storage resources (buckets, objects, IAM policies)
 - Interacts with MinIO servers via S3-compatible APIs
 - Runs in user environments with their credentials

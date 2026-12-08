@@ -5,12 +5,12 @@ import (
 	"flag"
 	"log"
 
-	"github.com/aminueza/terraform-provider-minio/v3/minio"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
+	"github.com/tohaua/terraform-provider-silo/v3/silo"
 )
 
-const providerAddr = "registry.terraform.io/aminueza/minio"
+const providerAddr = "registry.terraform.io/tohaua/silo"
 
 func main() {
 	var debugMode bool
@@ -20,7 +20,7 @@ func main() {
 
 	ctx := context.Background()
 
-	muxServer, err := minio.MuxProviderServer(ctx)
+	muxServer, err := silo.MuxProviderServer(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -1,7 +1,8 @@
-# GoReleaser configuration for terraform-provider-minio
+# GoReleaser configuration for terraform-provider-silo
 # Documentation: https://goreleaser.com
 
 version: 2
+project_name: terraform-provider-silo
 
 before:
   hooks:
@@ -56,15 +57,15 @@ release:
   # Use GitHub's auto-generated release notes
   mode: replace
   header: |
-    ## Terraform Provider MinIO {{ .Tag }}
+    ## Terraform Provider Silo {{ .Tag }}
     
     To install this provider, copy and paste this code into your Terraform configuration:
     
     ```hcl
     terraform {
       required_providers {
-        minio = {
-          source  = "aminueza/minio"
+        silo = {
+          source  = "tohaua/silo"
           version = "{{ .Version }}"
         }
       }

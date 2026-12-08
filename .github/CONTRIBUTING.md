@@ -17,7 +17,7 @@ Thank you for considering contributing to the Terraform Provider for MinIO! This
 
 ### Prerequisites
 
-- [Go](https://golang.org/doc/install) 1.26.4 or later (see `go.mod`)
+- [Go](https://golang.org/doc/install) 1.27.4 or later (see `go.mod`)
 - [Docker](https://www.docker.com/get-started) and Docker Compose
 - [Task](https://taskfile.dev/docs/installation) (recommended) or Make
 - [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
@@ -28,14 +28,14 @@ Thank you for considering contributing to the Terraform Provider for MinIO! This
 
    ```bash
    # Fork on GitHub, then clone your fork
-   git clone https://github.com/YOUR_USERNAME/terraform-provider-minio.git
-   cd terraform-provider-minio
+   git clone https://github.com/YOUR_USERNAME/terraform-provider-silo.git
+   cd terraform-provider-silo
    ```
 
 2. **Add Upstream Remote**
 
    ```bash
-   git remote add upstream https://github.com/aminueza/terraform-provider-minio.git
+   git remote add upstream https://github.com/TohaUA/terraform-provider-silo.git
    ```
 
 3. **Install Dependencies**
@@ -52,7 +52,7 @@ Thank you for considering contributing to the Terraform Provider for MinIO! This
 task build
 
 # Or using go directly
-go build -o terraform-provider-minio
+go build -o terraform-provider-silo
 ```
 
 ### Local Development
@@ -461,7 +461,6 @@ For VS Code users, recommended extensions:
 
 ## Resources
 
-- [Project Vision](./VISION.md)
 - [Security Policy](./SECURITY.md)
 - [Terraform Plugin SDK](https://developer.hashicorp.com/terraform/plugin/sdkv2)
 - [MinIO Documentation](https://min.io/docs/minio/linux/index.html)
@@ -471,9 +470,7 @@ For VS Code users, recommended extensions:
 
 If you have questions about contributing:
 
-1. Check existing [GitHub Discussions](https://github.com/aminueza/terraform-provider-minio/discussions)
-2. Search existing [Issues](https://github.com/aminueza/terraform-provider-minio/issues)
-3. Create a new Discussion for general questions
-4. Open an Issue for specific problems or feature requests
+1. Search existing [Issues](https://github.com/TohaUA/terraform-provider-silo/issues)
+2. Open an Issue for specific problems or feature requests
 
-Thank you for contributing to the Terraform Provider for MinIO! 🎉
+Thank you for contributing to the Terraform Provider for Silo! 🎉

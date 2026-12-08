@@ -10,7 +10,7 @@ updates:
       time: "06:00"
       timezone: "UTC"
     reviewers:
-      - "aminueza"
+      - "TohaUA"
     commit-message:
       prefix: "ci(deps):"
     open-pull-requests-limit: 10
@@ -29,7 +29,7 @@ updates:
       time: "06:00"
       timezone: "UTC"
     reviewers:
-      - "aminueza"
+      - "TohaUA"
     commit-message:
       prefix: "deps:"
     open-pull-requests-limit: 10
@@ -43,7 +43,7 @@ updates:
       time: "06:00"
       timezone: "UTC"
     reviewers:
-      - "aminueza"
+      - "TohaUA"
     commit-message:
       prefix: "docker(deps):"
     open-pull-requests-limit: 5

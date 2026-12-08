@@ -30,7 +30,7 @@ services:
       retries: 12
       start_period: 5s
   test-garage:
-    image: golang:1.26.11
+    image: golang:1.27.4
     volumes:
       - .:/app
       - go-modules:/go/pkg/mod
@@ -58,7 +58,7 @@ services:
         # -skip comes from GOFLAGS so the flag only reaches the test binary:
         # go mod download above must not see a test-only flag.
         GOFLAGS="$${GOFLAGS:-}$${TEST_SKIP:+ -skip=$$TEST_SKIP}" \
-          go test -v -failfast -timeout 30m ./minio $${TEST_PATTERN:+-run "$$TEST_PATTERN"}
+          go test -v -failfast -timeout 30m ./silo $${TEST_PATTERN:+-run "$$TEST_PATTERN"}
     environment:
       TF_ACC: "1"
       # Admin API version for madmin-go/v4, same default as the MinIO test

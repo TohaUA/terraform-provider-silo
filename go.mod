@@ -1,8 +1,6 @@
-module github.com/aminueza/terraform-provider-minio/v3
+module github.com/tohaua/terraform-provider-silo/v3
 
-go 1.26.9
-
-toolchain go1.26.11
+go 1.27.4
 
 require (
 	github.com/dustin/go-humanize v1.1.0

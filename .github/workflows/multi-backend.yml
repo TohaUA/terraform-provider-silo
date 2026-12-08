@@ -39,7 +39,7 @@ jobs:
           echo "TEST_PATTERN=$TEST_PATTERN"
           echo "TEST_SKIP entries: $(echo "$TEST_SKIP" | tr '|' '\n' | wc -l)"
           # Verify pattern matches at least one test before running
-          MATCH_COUNT=$(go test -list "$TEST_PATTERN" ./minio 2>/dev/null | grep -c "^TestAcc" || true)
+          MATCH_COUNT=$(go test -list "$TEST_PATTERN" ./silo 2>/dev/null | grep -c "^TestAcc" || true)
           if [ "$MATCH_COUNT" -eq 0 ]; then
             echo "ERROR: TEST_PATTERN '$TEST_PATTERN' matches zero tests"
             exit 1

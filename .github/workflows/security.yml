@@ -36,12 +36,8 @@ jobs:
 
       - name: Run Gosec Security Scanner
         id: gosec
-        uses: securego/gosec@5eb1d104ef85ff2c905c877eb600e8c1dee33a22 # v2.30.0
         continue-on-error: true
-        env:
-          GOTOOLCHAIN: auto
-        with:
-          args: "-fmt sarif -out gosec.sarif -exclude-dir=vendor -tests=false -exclude=G101 ./..."
+        run: go run github.com/securego/gosec/v2/cmd/gosec@latest -fmt sarif -out gosec.sarif -exclude-dir=vendor -tests=false -exclude=G101 ./...
 
       - name: Upload Gosec SARIF file
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -119,7 +115,7 @@ jobs:
       # job, and no allowlist is needed. A reachable one must fail it.
       - name: Run govulncheck
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
           set -o pipefail
           govulncheck ./... | tee govulncheck.txt
 
