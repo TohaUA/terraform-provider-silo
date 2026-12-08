@@ -82,5 +82,5 @@ jobs:
             --body 'Automated weekly toolchain bump via `go get toolchain@patch`.' \
             --head "${BRANCH}" \
             --base main \
-            --reviewer aminueza \
+            --reviewer TohaUA \
             --label "dependencies"

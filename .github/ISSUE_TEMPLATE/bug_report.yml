@@ -58,20 +58,20 @@ body:
       placeholder: |
         terraform {
           required_providers {
-            minio = {
-              source = "aminueza/minio"
+            silo = {
+              source = "tohaua/silo"
               version = "x.x.x"
             }
           }
         }
 
-        provider "minio" {
-          minio_server   = "localhost:9000"
-          minio_user     = "minioadmin"
-          minio_password = "minioadmin"
+        provider "silo" {
+          silo_server   = "localhost:9000"
+          silo_user     = "minioadmin"
+          silo_password = "minioadmin"
         }
 
-        resource "minio_s3_bucket" "test" {
+        resource "silo_s3_bucket" "test" {
           bucket = "test-bucket"
         }
     validations:
@@ -86,7 +86,7 @@ body:
       placeholder: |
         Error: ...
         
-        on main.tf line X, in resource "minio_s3_bucket" "test":
+        on main.tf line X, in resource "silo_s3_bucket" "test":
           X:   bucket = "test-bucket"
     validations:
       required: false
@@ -95,7 +95,7 @@ body:
     id: provider-version
     attributes:
       label: Provider Version
-      description: Version of the terraform-provider-minio
+      description: Version of the terraform-provider-silo
       placeholder: "3.1.0"
     validations:
       required: true

@@ -1,6 +1,6 @@
 # Terraform provider for Silo
 
-Manage buckets, objects, replication and IAM on [PGSTY Silo](https://github.com/pgsty/silo). This provider continues the [aminueza/minio](https://github.com/aminueza/terraform-provider-minio) provider under the Terraform address `tohaua/silo`.
+Manage buckets, objects, replication and IAM on [PGSTY Silo](https://github.com/pgsty/silo). This repository is a modified fork (2026) of [aminueza/terraform-provider-minio](https://github.com/aminueza/terraform-provider-minio), published under the Terraform address `tohaua/silo`.
 
 ```hcl
 terraform {
@@ -56,4 +56,4 @@ The first Silo console listens on port 9001. The server image includes the `mcli
 
 ## License
 
-[AGPL-3.0](LICENSE).
+[AGPL-3.0](LICENSE) — modified fork of [aminueza/terraform-provider-minio](https://github.com/aminueza/terraform-provider-minio) (2026).

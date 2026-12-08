@@ -1,8 +1,7 @@
 ## Pull Request Checklist
 
 ### General Requirements
-- [ ] I have read the [Contributing Guidelines](https://github.com/aminueza/terraform-provider-minio/blob/main/.github/CONTRIBUTING.md)
-- [ ] I have read the [Project Vision](https://github.com/aminueza/terraform-provider-minio/blob/main/.github/VISION.md) and understand the scope
+- [ ] I have read the [Contributing Guidelines](https://github.com/TohaUA/terraform-provider-silo/blob/main/.github/CONTRIBUTING.md)
 - [ ] My code follows the project's coding standards
 - [ ] I have performed a self-review of my own code
 
@@ -68,21 +67,21 @@ For Terraform resources, include example HCL configuration.
 # Add example Terraform configuration here
 terraform {
   required_providers {
-    minio = {
-      source = "aminueza/minio"
+    silo = {
+      source = "tohaua/silo"
       version = ">= 3.0.0"
     }
   }
 }
 
-provider "minio" {
-  minio_server   = var.minio_server
-  minio_user     = var.minio_user
-  minio_password = var.minio_password
+provider "silo" {
+  silo_server   = var.silo_server
+  silo_user     = var.silo_user
+  silo_password = var.silo_password
 }
 
 # Example resource usage
-resource "minio_s3_bucket" "example" {
+resource "silo_s3_bucket" "example" {
   bucket = "example-bucket"
   # ... other configuration
 }
@@ -91,17 +90,17 @@ resource "minio_s3_bucket" "example" {
 ## Checklist for Specific Changes
 
 ### For New Resources
-- [ ] Resource file created: `minio/resource_minio_<name>.go`
-- [ ] Acceptance tests created: `minio/resource_minio_<name>_test.go`
-- [ ] Resource registered in `minio/provider.go`
+- [ ] Resource file created: `silo/resource_silo_<name>.go`
+- [ ] Acceptance tests created: `silo/resource_silo_<name>_test.go`
+- [ ] Resource registered in `silo/provider.go`
 - [ ] Documentation template created in `templates/`
 - [ ] Example configuration added to `examples/resources/<name>/`
 - [ ] Import functionality implemented and tested
 
 ### For New Data Sources
-- [ ] Data source file created: `minio/data_source_minio_<name>.go`
-- [ ] Acceptance tests created: `minio/data_source_minio_<name>_test.go`
-- [ ] Data source registered in `minio/provider.go`
+- [ ] Data source file created: `silo/data_source_silo_<name>.go`
+- [ ] Acceptance tests created: `silo/data_source_silo_<name>_test.go`
+- [ ] Data source registered in `silo/provider.go`
 - [ ] Documentation template created in `templates/`
 - [ ] Example configuration added to `examples/data-sources/<name>/`
 
@@ -182,4 +181,4 @@ Any additional information that reviewers should know:
 
 ---
 
-Thank you for contributing to the Terraform Provider for MinIO! 🎉
+Thank you for contributing to the Terraform Provider for Silo! 🎉
