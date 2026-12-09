@@ -2,7 +2,7 @@ terraform {
   required_providers {
     silo = {
       source  = "tohaua/silo"
-      version = ">= 3.0.0"
+      version = ">= 0.1.0"
     }
   }
 }

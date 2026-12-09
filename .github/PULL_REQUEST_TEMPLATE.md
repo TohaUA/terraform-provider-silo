@@ -69,15 +69,15 @@ terraform {
   required_providers {
     silo = {
       source = "tohaua/silo"
-      version = ">= 3.0.0"
+      version = ">= 0.1.0"
     }
   }
 }
 
 provider "silo" {
-  silo_server   = var.silo_server
-  silo_user     = var.silo_user
-  silo_password = var.silo_password
+  minio_server   = var.minio_server
+  minio_user     = var.minio_user
+  minio_password = var.minio_password
 }
 
 # Example resource usage

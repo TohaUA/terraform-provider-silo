@@ -66,9 +66,9 @@ body:
         }
 
         provider "silo" {
-          silo_server   = "localhost:9000"
-          silo_user     = "minioadmin"
-          silo_password = "minioadmin"
+          minio_server   = "localhost:9000"
+          minio_user     = "minioadmin"
+          minio_password = "minioadmin"
         }
 
         resource "silo_s3_bucket" "test" {

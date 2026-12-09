@@ -23,8 +23,8 @@ cd "$(dirname "$0")/../.."
 
 VERSION=$(git ls-remote --tags --sort=-v:refname origin 'refs/tags/v*' | grep -E 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n 1p | sed 's|.*refs/tags/v||' || true)
 if [ -z "$VERSION" ]; then
-  echo "could not resolve the current release version from origin tags" >&2
-  exit 1
+  VERSION="0.1.0"
+  echo "no vX.Y.Z tags on origin; falling back to v$VERSION for local mirror"
 fi
 echo "serving provider v$VERSION from a local mirror"
 

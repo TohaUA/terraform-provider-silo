@@ -1,4 +1,4 @@
-module github.com/tohaua/terraform-provider-silo/v3
+module github.com/tohaua/terraform-provider-silo
 
 go 1.27.4
 

@@ -6,20 +6,21 @@ How to cut a release of the provider. The release is automated by `.github/workf
 
 `GITHUB_TOKEN` does not run CI on the pull requests it opens: before #1308 the release pull request was opened by `github-actions[bot]` and its four `pull_request` workflows either failed within seconds without running a job (#1301) or waited for someone to click "Approve workflows to run" (#1244). The workflow now opens it with a GitHub App token from `actions/create-github-app-token`, so the pull request has an author whose events do trigger workflows. There is no fallback to `GITHUB_TOKEN`: without the setup below, a release with changelog entries fails at the `Check the release pull request App secrets` step with an error naming the missing secret.
 
-The repository is owned by a personal account (`aminueza`), where only the owner can install Apps and manage Actions secrets, so the owner does this setup once, from the owner's account. The App must belong to the owner's account too, since a private App can only be installed on the account that created it.
+The repository is owned by a personal account (`TohaUA`), where only the owner can install Apps and manage Actions secrets, so the owner does this setup once, from the owner's account. The App must belong to the owner's account too, since a private App can only be installed on the account that created it.
 
-- Create a GitHub App at <https://github.com/settings/apps/new>. App names are unique across GitHub, so name it for the repository, for example `terraform-provider-minio-release-pr`; the name only shows up as the pull request author. The form requires a Homepage URL, where the repository URL (<https://github.com/aminueza/terraform-provider-minio>) works, and the Webhook "Active" checkbox stays unchecked: the App uses REST API permissions, not webhook events.
+- Create a GitHub App at <https://github.com/settings/apps/new>. App names are unique across GitHub, so name it for the repository, for example `terraform-provider-silo-release-pr`; the name only shows up as the pull request author. The form requires a Homepage URL, where the repository URL (<https://github.com/TohaUA/terraform-provider-silo>) works, and the Webhook "Active" checkbox stays unchecked: the App uses REST API permissions, not webhook events.
 - Repository permissions: **Contents: Read-only** and **Pull requests: Read and write**, nothing else. The workflow asks the token for exactly these two (`permission-contents: read` and `permission-pull-requests: write`), and the action fails when it asks for a permission the installation does not have. Contents is read-only because the release branch is pushed with `GITHUB_TOKEN`, not with the App token.
 - Generate a private key on the app's page and copy the **Client ID** from its General page.
-- Install the app on `aminueza/terraform-provider-minio`.
+- Install the app on `TohaUA/terraform-provider-silo`.
 - Add both values as repository secrets under Settings → Secrets and variables → Actions: `RELEASE_PR_APP_CLIENT_ID` with the Client ID, `RELEASE_PR_APP_PRIVATE_KEY` with the private key.
+- Also configure `GPG_PRIVATE_KEY` (and `PASSPHRASE` if the key has a passphrase) under repository Actions secrets so `.github/workflows/release.yml` can sign `SHA256SUMS` for the Terraform Registry, and register the matching GPG public key in your Terraform Registry account under User Settings → Signing Keys.
 
 The token is scoped to this repository, carries only those two permissions, and is revoked when the job ends.
 
 ## Before cutting a release
 
 - The last push to `main` is green: `gh run list --branch main --event push`.
-- `CHANGELOG.md` has the user-visible changes under `[Unreleased]`. A release with an empty `[Unreleased]` tags `main` without a pull request, so add the entries first.
+- `CHANGELOG.md` has the user-visible changes under `[Unreleased]`. `.github/scripts/promote_changelog.py` fails when `[Unreleased]` is empty (unless a section for the requested version already exists), so add the entries first.
 - Cut releases when the maintainers can answer reports. Provider regressions show up over days, not minutes, so a dispatch right before a conference or a weekend is a bad time.
 
 ## Cutting the release
@@ -27,10 +28,10 @@ The token is scoped to this repository, carries only those two permissions, and 
 Start it with one command:
 
 ```bash
-gh workflow run create-release-tag.yml --ref main -f version=3.46.4
+gh workflow run create-release-tag.yml --ref main -f version=0.1.0
 ```
 
-Leave `version` empty and pass `-f release_type=patch|minor|major` instead to compute the next version from the latest tag.
+Leave `version` empty and pass `-f release_type=patch|minor|major` instead to compute the next version from the latest tag. (Alternatively, without the GitHub App, you can promote `CHANGELOG.md` locally with `python3 .github/scripts/promote_changelog.py <version>`, commit to `main` with subject `chore: release v<version>`, or push an annotated tag `v<version>` directly.)
 
 The `prepare` job then runs `.github/scripts/promote_changelog.py`, which moves the `[Unreleased]` entries into a `[<version>] - YYYY-MM-DD` section and updates the compare links. With entries to move, the job pushes branch `release/v<version>` and opens the release pull request as the GitHub App's bot. Nothing is tagged yet.
 
@@ -46,10 +47,10 @@ The bot authors the pull request, so any maintainer's approval counts toward the
 ## After merging
 
 ```bash
-gh release view v3.46.4 --json tagName,isDraft,isPrerelease,publishedAt
+gh release view v0.1.0 --json tagName,isDraft,isPrerelease,publishedAt
 ```
 
-The release should not be a draft or a prerelease, and `publishedAt` should be set. For the registry, open <https://registry.terraform.io/publishers/aminueza/minio/versions> and check the version is listed. The whole chain, from dispatch to registry, took about 20 minutes for v3.46.4.
+The release should not be a draft or a prerelease, and `publishedAt` should be set. For the registry, open `https://registry.terraform.io/providers/tohaua/silo` and check the version is listed.
 
 ## CHANGELOG rules
 

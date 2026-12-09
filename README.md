@@ -12,7 +12,7 @@ terraform {
 }
 
 provider "silo" {
-  silo_server = "localhost:9000"
+  minio_server = "localhost:9000"
 }
 
 resource "silo_s3_bucket" "logs" {

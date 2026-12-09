@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-A contributor guide for the `terraform-provider-minio` Terraform provider.
+A contributor guide for the `terraform-provider-silo` Terraform provider.
 
 Terraform provider for MinIO object storage. Manages buckets, objects, IAM, ILM policies, encryption, replication, and related configuration using the MinIO S3 and Admin APIs. This file is the index; the detailed guides live in `docs/agents/` and are linked below.
 
@@ -29,12 +29,12 @@ For pure input validation messages with no underlying error (e.g., plan-time val
 config := ResourceNameConfig(d, meta)
 ```
 
-**Every type is declared in `minio/payload.go` (mandatory):**
+**Every type is declared in `silo/payload.go` (mandatory):**
 
 Methods stay in the file that holds the logic, since Go only requires the type
 and its methods to share a package. `task lint` and CI both run
 `.github/scripts/check-type-placement.sh`, which fails on a `type` declaration
-anywhere else under `minio/`.
+anywhere else under `silo/`.
 
 **Always check `d.Set` errors:**
 
@@ -74,7 +74,7 @@ if !ok {
 
 ```
 ├── main.go                 # Provider entry point
-├── minio/                  # Core provider code
+├── silo/                   # Core provider code
 │   ├── provider.go         # Provider definition and resource registration
 │   ├── resource_minio_*.go # Resource implementations
 │   ├── data_source_*.go    # Data source implementations
@@ -107,10 +107,10 @@ if !ok {
 TEST_PATTERN=TestAccMinioS3Bucket docker compose run --rm test
 
 # Run tests with go directly (requires TF_ACC=1)
-TF_ACC=1 go test -v ./minio -run TestAccMinioS3Bucket_basic
+TF_ACC=1 go test -v ./silo -run TestAccMinioS3Bucket_basic
 
 # Run package tests
-go test ./minio/...
+go test ./silo/...
 ```
 
 ## Coding Style
@@ -120,7 +120,7 @@ go test ./minio/...
 - **Imports:** Group standard library, third-party, then internal
 - **Naming:** Resources `resourceMinio<Name>()` in `resource_minio_<name>.go`, data sources `dataSourceMinio<Name>()` in `data_source_minio_<name>.go`, tests `TestAcc<Resource>_<scenario>`, payload structs `S3Minio<Name>`, extractors `<Name>Config`. Private functions camelCase, constants UPPER_SNAKE_CASE
 - **Types:** Use explicit types for all function parameters and return values
-- **Error handling:** Always `NewResourceError()` from `minio/error.go`
+- **Error handling:** Always `NewResourceError()` from `silo/error.go`
 
 ## Comment Hygiene
 
@@ -148,7 +148,7 @@ Comments are the exception, not the rule. A comment must explain *why*, never *w
 
 ## Reference Implementation & Questions
 
-See `minio/resource_minio_s3_bucket_object_lock_configuration.go` as the reference implementation that follows ALL conventions in this document. If unclear about any convention:
+See `silo/resource_minio_s3_bucket_object_lock_configuration.go` as the reference implementation that follows ALL conventions in this document. If unclear about any convention:
 
 1. Check existing resources for patterns
 2. Refer to `resource_minio_s3_bucket_object_lock_configuration.go` (newest, follows all conventions)
