@@ -21,7 +21,7 @@ fi
 BINARY="$(cd "$(dirname "$BINARY")" && pwd)/$(basename "$BINARY")"
 cd "$(dirname "$0")/../.."
 
-VERSION=$(git ls-remote --tags --sort=-v:refname origin 'refs/tags/v*' | grep -E 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n 1p | sed 's|.*refs/tags/v||' || true)
+VERSION=$(git ls-remote --tags --sort=-v:refname origin 'refs/tags/v*' | grep -E 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v 'refs/tags/v0\.0\.0$' | sed -n 1p | sed 's|.*refs/tags/v||' || true)
 if [ -z "$VERSION" ]; then
   VERSION="0.1.0"
   echo "no vX.Y.Z tags on origin; falling back to v$VERSION for local mirror"

@@ -1,34 +1,8 @@
 # Changelog
 
-All notable, user-visible changes to this provider are documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
 Releases `3.48.1` and earlier are from upstream `aminueza/terraform-provider-minio`.
 History older than 3.39.0 lives in the
 [GitHub Releases](https://github.com/aminueza/terraform-provider-minio/releases) pages.
-
-## [Unreleased]
-
-### Added
-
-- `terraform-registry-manifest.json` declaring Terraform plugin protocol `6.0`
-  for Terraform/OpenTofu Registry compatibility.
-- `silo_*` resource, data source, and ephemeral resource types alongside
-  deprecated `minio_*` aliases for backward-compatible state migration.
-- `SILO_*` environment variable support with `MINIO_*` fallback.
-
-### Changed
-
-- Forked and migrated provider identity from `aminueza/terraform-provider-minio`
-  to `tohaua/silo` (`github.com/tohaua/terraform-provider-silo`), resetting to a
-  fresh release series.
-
-### Fixed
-
-- Prevented concurrent `SetConfigKV`/`DelConfigKV` races on MinIO
-  `config.json` in `silo_audit_webhook` and notification target resources.
 
 ## [3.48.1] - 2026-12-04
 
@@ -1150,7 +1124,6 @@ History older than 3.39.0 lives in the
   the `MADMIN_API_VERSION=v3` environment variable on the machine running
   Terraform to skip the fallback entirely.
 
-[Unreleased]: https://github.com/TohaUA/terraform-provider-silo/compare/184cd1f...HEAD
 [3.48.1]: https://github.com/aminueza/terraform-provider-minio/compare/v3.48.0...v3.48.1
 [3.48.0]: https://github.com/aminueza/terraform-provider-minio/compare/v3.47.0...v3.48.0
 [3.47.0]: https://github.com/aminueza/terraform-provider-minio/compare/v3.46.4...v3.47.0

@@ -1,58 +1,42 @@
 # Release Process
 
-How to cut a release of the provider. The release is automated by `.github/workflows/create-release-tag.yml`; the human side is one dispatch, one pull request review, and a few checks afterwards, plus a one-time GitHub App setup described next.
+Releases are fully automated by [`.github/workflows/release.yml`](../../.github/workflows/release.yml), modeled on `TohaUA/terraform-provider-routeros`. Versioning, release notes, `CHANGELOG.md`, and git tags are managed by `semantic-release` (configured in `.releaserc`) from Conventional Commits; binaries, checksums, protocol manifests, GPG signatures, and GitHub Releases are built and published by GoReleaser (configured in `.github/goreleaser.yml`).
 
-## One-time setup: the release pull request App
+## One-time setup
 
-`GITHUB_TOKEN` does not run CI on the pull requests it opens: before #1308 the release pull request was opened by `github-actions[bot]` and its four `pull_request` workflows either failed within seconds without running a job (#1301) or waited for someone to click "Approve workflows to run" (#1244). The workflow now opens it with a GitHub App token from `actions/create-github-app-token`, so the pull request has an author whose events do trigger workflows. There is no fallback to `GITHUB_TOKEN`: without the setup below, a release with changelog entries fails at the `Check the release pull request App secrets` step with an error naming the missing secret.
+Add the GPG signing secrets to `TohaUA/terraform-provider-silo` under **Settings → Secrets and variables → Actions**:
 
-The repository is owned by a personal account (`TohaUA`), where only the owner can install Apps and manage Actions secrets, so the owner does this setup once, from the owner's account. The App must belong to the owner's account too, since a private App can only be installed on the account that created it.
+- `TERRAFORM_GPG_SIGNING_KEY` — ASCII-armored private GPG key used to sign `SHA256SUMS`.
+- `TERRAFORM_GPG_SIGN_KEY_PW` — passphrase for that key (if passphrase-protected).
 
-- Create a GitHub App at <https://github.com/settings/apps/new>. App names are unique across GitHub, so name it for the repository, for example `terraform-provider-silo-release-pr`; the name only shows up as the pull request author. The form requires a Homepage URL, where the repository URL (<https://github.com/TohaUA/terraform-provider-silo>) works, and the Webhook "Active" checkbox stays unchecked: the App uses REST API permissions, not webhook events.
-- Repository permissions: **Contents: Read-only** and **Pull requests: Read and write**, nothing else. The workflow asks the token for exactly these two (`permission-contents: read` and `permission-pull-requests: write`), and the action fails when it asks for a permission the installation does not have. Contents is read-only because the release branch is pushed with `GITHUB_TOKEN`, not with the App token.
-- Generate a private key on the app's page and copy the **Client ID** from its General page.
-- Install the app on `TohaUA/terraform-provider-silo`.
-- Add both values as repository secrets under Settings → Secrets and variables → Actions: `RELEASE_PR_APP_CLIENT_ID` with the Client ID, `RELEASE_PR_APP_PRIVATE_KEY` with the private key.
-- Also configure `GPG_PRIVATE_KEY` (and `PASSPHRASE` if the key has a passphrase) under repository Actions secrets so `.github/workflows/release.yml` can sign `SHA256SUMS` for the Terraform Registry, and register the matching GPG public key in your Terraform Registry account under User Settings → Signing Keys.
+No GitHub App or personal access token is required: both jobs use the workflow's built-in `GITHUB_TOKEN`.
 
-The token is scoped to this repository, carries only those two permissions, and is revoked when the job ends.
+To publish to the Terraform Registry (`registry.terraform.io/tohaua/silo`), also add the matching GPG public key under **User Settings → Signing Keys** in your Terraform Registry account.
 
-## Before cutting a release
+## How releases work
 
-- The last push to `main` is green: `gh run list --branch main --event push`.
-- `CHANGELOG.md` has the user-visible changes under `[Unreleased]`. `.github/scripts/promote_changelog.py` fails when `[Unreleased]` is empty (unless a section for the requested version already exists), so add the entries first.
-- Cut releases when the maintainers can answer reports. Provider regressions show up over days, not minutes, so a dispatch right before a conference or a weekend is a bad time.
+1. **Trigger:** Pushing to `main` (stable releases) or `devel` (prereleases), or running **Release** (`release.yml`) manually via `workflow_dispatch`.
+2. **`semantic-release` job (no GPG key loaded):**
+   - Runs in an isolated job with `permissions: contents: write` and no GPG secrets in scope, so npm-installed plugins never run with a signing key in `gpg-agent`.
+   - Analyzes Conventional Commits since the last tag (`feat:` bumps minor, `fix:` bumps patch, `feat!:` / `BREAKING CHANGE:` bumps major; commits with scope `(no-release)` are skipped). Tag `v0.0.0` at fork base `184cd1f` anchors `semantic-release` so upstream `aminueza/terraform-provider-minio` history is not re-emitted (first `feat:` releases `v0.1.0`; `feat!:` / `BREAKING CHANGE:` releases `v1.0.0`).
+   - Regenerates `docs/` via `tfplugindocs`, updates `CHANGELOG.md`, commits `chore(release): <version>`, and pushes the `v<version>` tag using `GITHUB_TOKEN` (which does not re-trigger the workflow).
+   - Exposes `new_release_published`, `new_release_git_tag`, and `new_release_notes` as job outputs.
+3. **`goreleaser` job (runs only when a tag was published):**
+   - Checks out the created tag (`refs/tags/<tag>`), imports `TERRAFORM_GPG_SIGNING_KEY`, writes the release notes from `semantic-release`, and runs GoReleaser.
+   - GoReleaser compiles the cross-platform archives, includes `terraform-registry-manifest.json` (Protocol `6.0`) as `terraform-provider-silo_<version>_manifest.json`, generates `SHA256SUMS`, signs it as `SHA256SUMS.sig`, and creates + publishes the GitHub release atomically (compatible with GitHub Immutable Releases; no `@semantic-release/github` or post-publish asset upload steps are used).
 
-## Cutting the release
+## After a release
 
-Start it with one command:
-
-```bash
-gh workflow run create-release-tag.yml --ref main -f version=0.1.0
-```
-
-Leave `version` empty and pass `-f release_type=patch|minor|major` instead to compute the next version from the latest tag. (Alternatively, without the GitHub App, you can promote `CHANGELOG.md` locally with `python3 .github/scripts/promote_changelog.py <version>`, commit to `main` with subject `chore: release v<version>`, or push an annotated tag `v<version>` directly.)
-
-The `prepare` job then runs `.github/scripts/promote_changelog.py`, which moves the `[Unreleased]` entries into a `[<version>] - YYYY-MM-DD` section and updates the compare links. With entries to move, the job pushes branch `release/v<version>` and opens the release pull request as the GitHub App's bot. Nothing is tagged yet.
-
-A maintainer reviews that pull request and squash-merges it. Two things to check first:
-
-- The diff touches `CHANGELOG.md` only.
-- The promoted section holds exactly the entries that were under `[Unreleased]`.
-
-With the App token in place, the release pull request should get the same checks as any other pull request: `Terraform Provider CI`, `Docs CI`, `Security Scan` and `Multi-Backend S3 Subset` are expected to start shortly after it opens, and all four should be green before the merge. If no runs start, check the Actions tab for runs on that pull request, and check the pull request author is the App's bot, not `github-actions[bot]` (#1308).
-
-The bot authors the pull request, so any maintainer's approval counts toward the required review. The squash commit subject `chore: release v<version>` is what triggers the rest: the push to `main` runs `tag-merged-release`, which creates the annotated tag (it refuses when `CHANGELOG.md` has no section for that version), and then the reusable `release.yml` builds and publishes through goreleaser: the GitHub release with the per-platform zips, `SHA256SUMS` and its signature, and the SBOM. The Terraform Registry picks up the tag on its own, a few minutes after the release goes public.
-
-## After merging
+Verify the published GitHub release:
 
 ```bash
-gh release view v0.1.0 --json tagName,isDraft,isPrerelease,publishedAt
+gh release view v1.0.0 --json tagName,isDraft,isPrerelease,publishedAt
 ```
 
-The release should not be a draft or a prerelease, and `publishedAt` should be set. For the registry, open `https://registry.terraform.io/providers/tohaua/silo` and check the version is listed.
+The release should not be a draft, `publishedAt` should be set, and assets should include the platform `.zip` archives, `_manifest.json`, `_SHA256SUMS`, and `_SHA256SUMS.sig`. Once registered on the Terraform Registry, `https://registry.terraform.io/providers/tohaua/silo` picks up new tags automatically within a few minutes.
 
-## CHANGELOG rules
+## Commit conventions for releases
 
-- Every user-visible pull request adds its entry under `[Unreleased]` while it is open, not at release time. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and `Fixed` sits before `Security`.
-- Concurrent pull requests all edit the top of the same section, so they conflict with each other as they merge. Resolve by merging `main` into the pull request branch and keeping both entries. Do not rebase: the branch belongs to a contributor's fork, and a rebase needs a force push.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `ci:`, `test:`).
+- Use `(no-release)` as the commit scope (for example `feat(no-release): ...`) when a commit that would otherwise trigger a release should wait for a later batch.
+- Keep `CHANGELOG.md` managed by `semantic-release`; do not add a manual `[Unreleased]` section.
