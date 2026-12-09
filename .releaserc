@@ -23,7 +23,13 @@
         "preset": "conventionalcommits"
       }
     ],
-    "@semantic-release/changelog",
+    [
+      "@semantic-release/changelog",
+      {
+        "changelogFile": "CHANGELOG.md",
+        "changelogTitle": "# Changelog"
+      }
+    ],
     [
       "@semantic-release/exec",
       {

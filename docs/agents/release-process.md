@@ -7,7 +7,7 @@ Releases are fully automated by [`.github/workflows/release.yml`](../../.github/
 Add the GPG signing secrets to `TohaUA/terraform-provider-silo` under **Settings → Secrets and variables → Actions**:
 
 - `TERRAFORM_GPG_SIGNING_KEY` — ASCII-armored private GPG key used to sign `SHA256SUMS`.
-- `TERRAFORM_GPG_SIGNING_KEY_PW` — passphrase for that key (if passphrase-protected).
+- `TERRAFORM_GPG_SIGN_KEY_PW` — passphrase for that key (if passphrase-protected).
 
 No GitHub App or personal access token is required: both jobs use the workflow's built-in `GITHUB_TOKEN`.
 
@@ -18,7 +18,7 @@ To publish to the Terraform Registry (`registry.terraform.io/tohaua/silo`), also
 1. **Trigger:** Pushing to `main` (stable releases) or `devel` (prereleases), or running **Release** (`release.yml`) manually via `workflow_dispatch`.
 2. **`semantic-release` job (no GPG key loaded):**
    - Runs in an isolated job with `permissions: contents: write` and no GPG secrets in scope, so npm-installed plugins never run with a signing key in `gpg-agent`.
-   - Analyzes Conventional Commits since the last tag (`feat:` bumps minor, `fix:` bumps patch, `feat!:` / `BREAKING CHANGE:` bumps major; commits with scope `(no-release)` are skipped).
+   - Analyzes Conventional Commits since the last tag (`feat:` bumps minor, `fix:` bumps patch, `feat!:` / `BREAKING CHANGE:` bumps major; commits with scope `(no-release)` are skipped). Tag `v0.0.0` at fork base `184cd1f` anchors `semantic-release` so upstream `aminueza/terraform-provider-minio` history is not re-emitted (first `feat:` releases `v0.1.0`; `feat!:` / `BREAKING CHANGE:` releases `v1.0.0`).
    - Regenerates `docs/` via `tfplugindocs`, updates `CHANGELOG.md`, commits `chore(release): <version>`, and pushes the `v<version>` tag using `GITHUB_TOKEN` (which does not re-trigger the workflow).
    - Exposes `new_release_published`, `new_release_git_tag`, and `new_release_notes` as job outputs.
 3. **`goreleaser` job (runs only when a tag was published):**
