@@ -2,6 +2,8 @@ module github.com/tohaua/terraform-provider-silo
 
 go 1.27.4
 
+toolchain go1.27.5
+
 require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/google/go-cmp v0.7.0
