@@ -23,6 +23,9 @@ var testAccProviders = map[string]func() (*schema.Provider, error){
 	"minio": func() (*schema.Provider, error) {
 		return newProvider(), nil
 	},
+	"silo": func() (*schema.Provider, error) {
+		return newProvider(), nil
+	},
 	"secondminio": func() (*schema.Provider, error) {
 		return newProvider("SECOND_"), nil
 	},
@@ -240,4 +243,15 @@ func testAccEndpointURL(prefix string) string {
 		scheme = "https"
 	}
 	return scheme + "://" + testAccEndpoint(prefix)
+}
+
+// testResourceDataWithIdentity builds what schema.TestResourceDataRaw builds
+// for raw and id, on a ResourceData that also carries the resource's identity
+// schema: the reads of resources with an identity record it, and fail on a
+// ResourceData made from the attribute schema alone.
+func testResourceDataWithIdentity(t *testing.T, r *schema.Resource, raw map[string]interface{}, id string) *schema.ResourceData {
+	t.Helper()
+	planned := schema.TestResourceDataRaw(t, r.Schema, raw)
+	planned.SetId(id)
+	return r.Data(planned.State())
 }

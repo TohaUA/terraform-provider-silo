@@ -96,16 +96,7 @@ func minioServerConfigCompressionRead(ctx context.Context, d *schema.ResourceDat
 		return NewResourceError("reading compression configuration", serverConfigCompressionKey, err)
 	}
 
-	configStr := strings.TrimSpace(string(configData))
-	var valueStr string
-	if strings.HasPrefix(configStr, serverConfigCompressionKey+" ") {
-		parts := strings.SplitN(configStr, " ", 2)
-		if len(parts) == 2 {
-			valueStr = strings.TrimSpace(parts[1])
-		}
-	}
-
-	cfgMap := parseConfigParams(valueStr)
+	cfgMap, _ := notifyTargetConfigParams(string(configData), serverConfigCompressionKey)
 	d.SetId(serverConfigCompressionKey)
 
 	if len(cfgMap) > 0 {
@@ -113,7 +104,11 @@ func minioServerConfigCompressionRead(ctx context.Context, d *schema.ResourceDat
 		// so a response without it means compression is on. See issue #1317.
 		enabled := true
 		if v, ok := cfgMap["enable"]; ok {
-			enabled = v != "off"
+			parsed, parseErr := parseMinioBool(v)
+			if parseErr != nil {
+				return NewResourceError("parsing enable", serverConfigCompressionKey, parseErr)
+			}
+			enabled = parsed
 		}
 		if setErr := d.Set("enable", enabled); setErr != nil {
 			return NewResourceError("setting enable", serverConfigCompressionKey, setErr)
@@ -121,7 +116,11 @@ func minioServerConfigCompressionRead(ctx context.Context, d *schema.ResourceDat
 	}
 
 	if v, ok := cfgMap["allow_encryption"]; ok {
-		if setErr := d.Set("allow_encryption", v == "on"); setErr != nil {
+		allowEncryption, parseErr := parseMinioBool(v)
+		if parseErr != nil {
+			return NewResourceError("parsing allow_encryption", serverConfigCompressionKey, parseErr)
+		}
+		if setErr := d.Set("allow_encryption", allowEncryption); setErr != nil {
 			return NewResourceError("setting allow_encryption", serverConfigCompressionKey, setErr)
 		}
 	}
