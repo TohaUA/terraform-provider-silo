@@ -4,10 +4,6 @@
 version: 2
 project_name: terraform-provider-silo
 
-before:
-  hooks:
-    - go mod tidy
-
 builds:
   - env:
       - CGO_ENABLED=0
@@ -57,27 +53,7 @@ signs:
       - "${artifact}"
 
 release:
+  prerelease: auto
   extra_files:
     - glob: terraform-registry-manifest.json
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
-  # Use GitHub's auto-generated release notes
-  mode: replace
-  header: |
-    ## Terraform Provider Silo {{ .Tag }}
-    
-    To install this provider, copy and paste this code into your Terraform configuration:
-    
-    ```hcl
-    terraform {
-      required_providers {
-        silo = {
-          source  = "tohaua/silo"
-          version = "{{ .Version }}"
-        }
-      }
-    }
-    ```
-
-# Use GitHub's native release notes generation
-changelog:
-  use: github-native
