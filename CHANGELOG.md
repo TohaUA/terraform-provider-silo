@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.0.0...v0.1.0) (2026-12-16)
+
+### Features
+
+* first tohaua/silo release ([bda3679](https://github.com/TohaUA/terraform-provider-silo/commit/bda3679a977d84b48a66a71bcab1a8abd509c942)), closes [#2](https://github.com/TohaUA/terraform-provider-silo/issues/2)
+
 Releases `3.48.1` and earlier are from upstream `aminueza/terraform-provider-minio`.
 History older than 3.39.0 lives in the
 [GitHub Releases](https://github.com/aminueza/terraform-provider-minio/releases) pages.
