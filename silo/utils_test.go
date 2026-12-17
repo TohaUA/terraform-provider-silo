@@ -257,3 +257,23 @@ func TestParseMinioBool(t *testing.T) {
 		}
 	}
 }
+
+func TestParseMinioBoolOr(t *testing.T) {
+	for _, empty := range []bool{true, false} {
+		got, err := parseMinioBoolOr("", empty)
+		if err != nil {
+			t.Errorf("empty value with default %v: unexpected error: %v", empty, err)
+		} else if got != empty {
+			t.Errorf("empty value: got %v, want the default %v", got, empty)
+		}
+	}
+	if got, err := parseMinioBoolOr("off", true); err != nil || got {
+		t.Errorf(`"off" with default true: got %v, %v; want false, nil`, got, err)
+	}
+	if got, err := parseMinioBoolOr("on", false); err != nil || !got {
+		t.Errorf(`"on" with default false: got %v, %v; want true, nil`, got, err)
+	}
+	if _, err := parseMinioBoolOr("yes", false); err == nil {
+		t.Error(`"yes": expected an error`)
+	}
+}

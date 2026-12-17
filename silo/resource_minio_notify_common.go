@@ -550,7 +550,7 @@ func notifyReadEnable(cfgMap map[string]string, d *schema.ResourceData) diag.Dia
 	// so a response without it means the target is on.
 	enabled := true
 	if v, ok := cfgMap["enable"]; ok {
-		parsed, err := parseMinioBool(v)
+		parsed, err := parseMinioBoolOr(v, false)
 		if err != nil {
 			return NewResourceError("parsing enable", d.Id(), err)
 		}

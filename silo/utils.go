@@ -436,3 +436,13 @@ func parseMinioBool(v string) (bool, error) {
 	}
 	return false, fmt.Errorf("unrecognized boolean value %q", v)
 }
+
+// parseMinioBoolOr is parseMinioBool for a key the server may print with no
+// value, as it does for an enable key left at its default. The empty value
+// reads as empty, the reading the caller had before it parsed booleans.
+func parseMinioBoolOr(v string, empty bool) (bool, error) {
+	if v == "" {
+		return empty, nil
+	}
+	return parseMinioBool(v)
+}
