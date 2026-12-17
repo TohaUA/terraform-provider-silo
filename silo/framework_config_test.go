@@ -41,6 +41,20 @@ func nullFrameworkModel() frameworkProviderModel {
 	}
 }
 
+// clearSiloEnv blanks the SILO_* variables both provider halves read ahead
+// of MINIO_*, so a test that sets MINIO_* is not overridden by the SILO_*
+// values `task test` and utils/silo_acc_env.sh export.
+func clearSiloEnv(t *testing.T) {
+	t.Helper()
+	for _, key := range []string{
+		"SILO_ENDPOINT", "SILO_REGION", "SILO_USER", "SILO_PASSWORD", "SILO_ACCESS_KEY",
+		"SILO_SECRET_KEY", "SILO_SESSION_TOKEN", "SILO_ENABLE_HTTPS", "SILO_INSECURE",
+		"SILO_CACERT_FILE", "SILO_CERT_FILE", "SILO_KEY_FILE", "SILO_DEBUG", "SILO_EDITION",
+	} {
+		t.Setenv(key, "")
+	}
+}
+
 func TestFrameworkConfigDefaults(t *testing.T) {
 	for _, key := range []string{
 		"MINIO_ENDPOINT", "MINIO_USER", "MINIO_PASSWORD", "MINIO_ACCESS_KEY", "MINIO_SECRET_KEY",
@@ -82,6 +96,7 @@ func TestFrameworkConfigDefaults(t *testing.T) {
 }
 
 func TestFrameworkConfigReadsEnvironment(t *testing.T) {
+	clearSiloEnv(t)
 	t.Setenv("MINIO_ENDPOINT", "env-host:9000")
 	t.Setenv("MINIO_USER", "env-user")
 	t.Setenv("MINIO_PASSWORD", "env-password")
@@ -234,6 +249,7 @@ func TestFrameworkConfigConfigurationWinsOverEnvironment(t *testing.T) {
 }
 
 func TestFrameworkConfigFallsBackToLegacyCredentialFields(t *testing.T) {
+	clearSiloEnv(t)
 	t.Setenv("MINIO_USER", "")
 	t.Setenv("MINIO_PASSWORD", "")
 	t.Setenv("MINIO_ACCESS_KEY", "legacy-access")
@@ -626,6 +642,7 @@ func TestFrameworkProviderConfigureStopsOnAnInvalidEnvironment(t *testing.T) {
 }
 
 func TestRegionComesFromMinioRegionInBothProviderHalves(t *testing.T) {
+	clearSiloEnv(t)
 	cases := []struct {
 		name string
 		env  string

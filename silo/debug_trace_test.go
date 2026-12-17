@@ -142,6 +142,7 @@ func TestNewClient_DebugTracesRequestsWithoutSecrets(t *testing.T) {
 }
 
 func TestNewConfigReadsMinioDebug(t *testing.T) {
+	clearSiloEnv(t)
 	t.Setenv("MINIO_DEBUG", "")
 	if NewConfig(schema.TestResourceDataRaw(t, Provider().Schema, map[string]interface{}{})).Debug {
 		t.Errorf("Debug is true without minio_debug")
@@ -157,6 +158,7 @@ func TestNewConfigReadsMinioDebug(t *testing.T) {
 }
 
 func TestFrameworkConfigReadsMinioDebug(t *testing.T) {
+	clearSiloEnv(t)
 	for _, tc := range []struct {
 		name  string
 		env   string
