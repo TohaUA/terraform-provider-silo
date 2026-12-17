@@ -41,7 +41,7 @@ Supply the endpoint as a host and port. Set `minio_ssl = true` for HTTPS. The pr
 - `minio_api_version` (String) MinIO API Version (v2 or v4)
 - `minio_cacert_file` (String) Path to CA certificate file for SSL verification
 - `minio_cert_file` (String) Path to client certificate file for SSL authentication
-- `minio_debug` (Boolean) Enable debug logging for API requests
+- `minio_debug` (Boolean) Log the headers of every S3 and admin API request and response at the DEBUG level (TF_LOG=DEBUG). Signatures, session tokens and SSE-C keys are redacted.
 - `minio_edition` (String) Override the auto-detected MinIO edition (e.g. `AIStor` to force AIStor-shaped behaviors). Leave empty to auto-detect from `ServerInfo`. Set this only when the provider misclassifies your server — for example an AIStor build whose `ServerInfo` response does not surface the `edition` field.
 - `minio_insecure` (Boolean) Skip SSL certificate verification (not recommended for production)
 - `minio_key_file` (String, Sensitive) Path to client private key file for SSL authentication

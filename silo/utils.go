@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
+	"github.com/minio/madmin-go/v4"
 	"github.com/minio/minio-go/v7"
 )
 
@@ -401,4 +402,47 @@ func isNotifyTargetMissingError(err error) bool {
 	return strings.Contains(errMsg, "not found") ||
 		strings.Contains(errMsg, "does not exist") ||
 		strings.Contains(errMsg, "there is no target")
+}
+
+// serverConfigSubsystemParams reads a single-target config subsystem with
+// get-config-kv and returns its key=value pairs. The server prints the
+// subsystem name first ("ilm transition_workers=100 ..."), followed by every
+// key of the subsystem, defaults included; a "# MINIO_...=" comment line may
+// come before it when an environment variable is set, so the subsystem line
+// is located the way the notify targets read theirs (issue #1537).
+func serverConfigSubsystemParams(ctx context.Context, admin *madmin.AdminClient, subsystem string) (map[string]string, error) {
+	data, err := admin.GetConfigKV(ctx, subsystem)
+	if err != nil {
+		return nil, err
+	}
+	cfgMap, _ := notifyTargetConfigParams(string(data), subsystem)
+	return cfgMap, nil
+}
+
+// parseMinioBool accepts the spellings MinIO's config.ParseBool accepts, since
+// set-config-kv stores a value as written. Unknown text is an error, not false.
+func parseMinioBool(v string) (bool, error) {
+	switch v {
+	case "1", "t", "T", "true", "TRUE", "True", "on", "ON", "On":
+		return true, nil
+	case "0", "f", "F", "false", "FALSE", "False", "off", "OFF", "Off":
+		return false, nil
+	}
+	if strings.EqualFold(v, "enabled") {
+		return true, nil
+	}
+	if strings.EqualFold(v, "disabled") {
+		return false, nil
+	}
+	return false, fmt.Errorf("unrecognized boolean value %q", v)
+}
+
+// parseMinioBoolOr is parseMinioBool for a key the server may print with no
+// value, as it does for an enable key left at its default. The empty value
+// reads as empty, the reading the caller had before it parsed booleans.
+func parseMinioBoolOr(v string, empty bool) (bool, error) {
+	if v == "" {
+		return empty, nil
+	}
+	return parseMinioBool(v)
 }

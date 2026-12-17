@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
@@ -87,7 +88,7 @@ func (p *frameworkProvider) Schema(_ context.Context, _ provider.SchemaRequest, 
 			},
 			"minio_debug": schema.BoolAttribute{
 				Optional:    true,
-				Description: "Enable debug logging for API requests",
+				Description: "Log the headers of every S3 and admin API request and response at the DEBUG level (TF_LOG=DEBUG). Signatures, session tokens and SSE-C keys are redacted.",
 			},
 			"skip_bucket_tagging": schema.BoolAttribute{
 				Optional:    true,
@@ -179,6 +180,7 @@ func (p *frameworkProvider) Configure(ctx context.Context, req provider.Configur
 	}
 
 	resp.EphemeralResourceData = config
+	resp.ActionData = config
 	resp.ResourceData = config
 	resp.DataSourceData = config
 }
@@ -195,6 +197,15 @@ func (p *frameworkProvider) EphemeralResources(_ context.Context) []func() ephem
 	return []func() ephemeral.EphemeralResource{
 		NewSTSCredentialsEphemeralResource,
 		NewMinioSTSCredentialsEphemeralResource,
+	}
+}
+
+func (p *frameworkProvider) Actions(_ context.Context) []func() action.Action {
+	return []func() action.Action{
+		NewServiceRestartAction,
+		NewAbortIncompleteUploadsAction,
+		NewPoolRebalanceStartAction,
+		NewPoolDecommissionStartAction,
 	}
 }
 

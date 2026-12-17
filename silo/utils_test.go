@@ -235,3 +235,45 @@ func TestObjectVersionImportHint(t *testing.T) {
 		t.Errorf("hinted error does not name the fix: %v", hinted)
 	}
 }
+
+func TestParseMinioBool(t *testing.T) {
+	accepted := map[string]bool{
+		"1": true, "t": true, "T": true, "true": true, "TRUE": true, "True": true,
+		"on": true, "ON": true, "On": true, "enabled": true, "ENABLED": true, "Enabled": true, "eNaBlEd": true,
+		"0": false, "f": false, "F": false, "false": false, "FALSE": false, "False": false,
+		"off": false, "OFF": false, "Off": false, "disabled": false, "DISABLED": false, "Disabled": false, "dIsAbLeD": false,
+	}
+	for raw, want := range accepted {
+		got, err := parseMinioBool(raw)
+		if err != nil {
+			t.Errorf("%q: unexpected error: %v", raw, err)
+		} else if got != want {
+			t.Errorf("%q: got %v, want %v", raw, got, want)
+		}
+	}
+	for _, raw := range []string{"", "yes", "no", "tRuE", " on", "enable"} {
+		if _, err := parseMinioBool(raw); err == nil {
+			t.Errorf("%q: expected an error", raw)
+		}
+	}
+}
+
+func TestParseMinioBoolOr(t *testing.T) {
+	for _, empty := range []bool{true, false} {
+		got, err := parseMinioBoolOr("", empty)
+		if err != nil {
+			t.Errorf("empty value with default %v: unexpected error: %v", empty, err)
+		} else if got != empty {
+			t.Errorf("empty value: got %v, want the default %v", got, empty)
+		}
+	}
+	if got, err := parseMinioBoolOr("off", true); err != nil || got {
+		t.Errorf(`"off" with default true: got %v, %v; want false, nil`, got, err)
+	}
+	if got, err := parseMinioBoolOr("on", false); err != nil || !got {
+		t.Errorf(`"on" with default false: got %v, %v; want true, nil`, got, err)
+	}
+	if _, err := parseMinioBoolOr("yes", false); err == nil {
+		t.Error(`"yes": expected an error`)
+	}
+}

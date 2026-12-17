@@ -141,7 +141,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 			"minio_debug": {
 				Type:        schema.TypeBool,
 				Optional:    true,
-				Description: "Enable debug logging for API requests",
+				Description: "Log the headers of every S3 and admin API request and response at the DEBUG level (TF_LOG=DEBUG). Signatures, session tokens and SSE-C keys are redacted.",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
 					prefix + "SILO_DEBUG", prefix + "MINIO_DEBUG",
 				}, false),
@@ -442,6 +442,8 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 			"silo_iam_idp_openid":  resourceMinioIAMIdpOpenId(),
 			"minio_iam_idp_openid": deprecatedMinioAlias(resourceMinioIAMIdpOpenId(), "silo_iam_idp_openid"),
 			"silo_iam_idp_ldap":    resourceMinioIAMIdpLdap(),
+			"silo_iam_idp_tls":     resourceMinioIAMIdpTLS(),
+			"silo_iam_idp_plugin":  resourceMinioIAMIdpPlugin(),
 			"minio_iam_idp_ldap":   deprecatedMinioAlias(resourceMinioIAMIdpLdap(), "silo_iam_idp_ldap"),
 
 			"silo_ilm_policy":  resourceMinioILMPolicy(),
@@ -480,6 +482,10 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 			"minio_server_config_storage_class": deprecatedMinioAlias(resourceMinioServerConfigStorageClass(), "silo_server_config_storage_class"),
 			"silo_server_config_etcd":           resourceMinioServerConfigEtcd(),
 			"minio_server_config_etcd":          deprecatedMinioAlias(resourceMinioServerConfigEtcd(), "silo_server_config_etcd"),
+			"silo_server_config_ilm":            resourceMinioServerConfigILM(),
+			"silo_server_config_batch":          resourceMinioServerConfigBatch(),
+			"silo_server_config_drive":          resourceMinioServerConfigDrive(),
+			"silo_lambda_webhook":               resourceMinioLambdaWebhook(),
 			"silo_logger_webhook":               resourceMinioLoggerWebhook(),
 			"minio_logger_webhook":              deprecatedMinioAlias(resourceMinioLoggerWebhook(), "silo_logger_webhook"),
 			"silo_audit_kafka":                  resourceMinioAuditKafka(),

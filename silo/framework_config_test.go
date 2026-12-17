@@ -41,12 +41,29 @@ func nullFrameworkModel() frameworkProviderModel {
 	}
 }
 
+// clearSiloEnv blanks the SILO_* variables both provider halves read ahead
+// of MINIO_*, so a test that sets MINIO_* is not overridden by the SILO_*
+// values `task test` and utils/silo_acc_env.sh export.
+func clearSiloEnv(t *testing.T) {
+	t.Helper()
+	for _, key := range []string{
+		"SILO_ENDPOINT", "SILO_REGION", "SILO_USER", "SILO_PASSWORD", "SILO_ACCESS_KEY",
+		"SILO_SECRET_KEY", "SILO_SESSION_TOKEN", "SILO_ENABLE_HTTPS", "SILO_INSECURE",
+		"SILO_CACERT_FILE", "SILO_CERT_FILE", "SILO_KEY_FILE", "SILO_DEBUG", "SILO_EDITION",
+	} {
+		t.Setenv(key, "")
+	}
+}
+
 func TestFrameworkConfigDefaults(t *testing.T) {
 	for _, key := range []string{
 		"MINIO_ENDPOINT", "MINIO_USER", "MINIO_PASSWORD", "MINIO_ACCESS_KEY", "MINIO_SECRET_KEY",
 		"MINIO_SESSION_TOKEN", "MINIO_ENABLE_HTTPS", "MINIO_INSECURE", "MINIO_CACERT_FILE",
 		"MINIO_CERT_FILE", "MINIO_KEY_FILE", "MINIO_SKIP_BUCKET_TAGGING", "MINIO_S3_COMPAT_MODE",
 		"MINIO_EDITION", "MINIO_REQUEST_TIMEOUT_SECONDS", "MINIO_MAX_RETRIES", "MINIO_RETRY_DELAY_MS",
+		"SILO_ENDPOINT", "SILO_REGION", "SILO_USER", "SILO_PASSWORD", "SILO_ACCESS_KEY", "SILO_SECRET_KEY",
+		"SILO_SESSION_TOKEN", "SILO_ENABLE_HTTPS", "SILO_INSECURE", "SILO_CACERT_FILE",
+		"SILO_CERT_FILE", "SILO_KEY_FILE", "SILO_EDITION", "SILO_DEBUG", "MINIO_REGION", "MINIO_DEBUG",
 	} {
 		t.Setenv(key, "")
 	}
@@ -79,6 +96,7 @@ func TestFrameworkConfigDefaults(t *testing.T) {
 }
 
 func TestFrameworkConfigReadsEnvironment(t *testing.T) {
+	clearSiloEnv(t)
 	t.Setenv("MINIO_ENDPOINT", "env-host:9000")
 	t.Setenv("MINIO_USER", "env-user")
 	t.Setenv("MINIO_PASSWORD", "env-password")
@@ -123,6 +141,86 @@ func TestFrameworkConfigReadsEnvironment(t *testing.T) {
 	}
 }
 
+// The SDKv2 provider reads SILO_* before MINIO_* (provider.go), and the
+// framework half serves the actions and ephemeral resources, so it must
+// resolve the same environment or they reach a different server.
+func TestFrameworkConfigReadsSiloEnvironmentBeforeMinio(t *testing.T) {
+	pairs := []struct{ silo, minio string }{
+		{"SILO_ENDPOINT", "MINIO_ENDPOINT"},
+		{"SILO_REGION", "MINIO_REGION"},
+		{"SILO_USER", "MINIO_USER"},
+		{"SILO_PASSWORD", "MINIO_PASSWORD"},
+		{"SILO_SESSION_TOKEN", "MINIO_SESSION_TOKEN"},
+		{"SILO_CACERT_FILE", "MINIO_CACERT_FILE"},
+		{"SILO_CERT_FILE", "MINIO_CERT_FILE"},
+		{"SILO_KEY_FILE", "MINIO_KEY_FILE"},
+		{"SILO_EDITION", "MINIO_EDITION"},
+	}
+	for _, p := range pairs {
+		t.Setenv(p.silo, "silo-"+p.silo)
+		t.Setenv(p.minio, "minio-"+p.minio)
+	}
+	t.Setenv("SILO_ENABLE_HTTPS", "true")
+	t.Setenv("MINIO_ENABLE_HTTPS", "false")
+	t.Setenv("SILO_INSECURE", "true")
+	t.Setenv("MINIO_INSECURE", "false")
+	t.Setenv("SILO_DEBUG", "true")
+	t.Setenv("MINIO_DEBUG", "false")
+
+	var diags diag.Diagnostics
+	config := frameworkConfig(context.Background(), nullFrameworkModel(), &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	checks := []struct {
+		name string
+		got  interface{}
+		want interface{}
+	}{
+		{"S3HostPort", config.S3HostPort, "silo-SILO_ENDPOINT"},
+		{"S3Region", config.S3Region, "silo-SILO_REGION"},
+		{"S3UserAccess", config.S3UserAccess, "silo-SILO_USER"},
+		{"S3UserSecret", config.S3UserSecret, "silo-SILO_PASSWORD"},
+		{"S3SessionToken", config.S3SessionToken, "silo-SILO_SESSION_TOKEN"},
+		{"S3SSLCACertFile", config.S3SSLCACertFile, "silo-SILO_CACERT_FILE"},
+		{"S3SSLCertFile", config.S3SSLCertFile, "silo-SILO_CERT_FILE"},
+		{"S3SSLKeyFile", config.S3SSLKeyFile, "silo-SILO_KEY_FILE"},
+		{"Edition", config.Edition, "silo-SILO_EDITION"},
+		{"S3SSL", config.S3SSL, true},
+		{"S3SSLSkipVerify", config.S3SSLSkipVerify, true},
+		{"Debug", config.Debug, true},
+	}
+	for _, check := range checks {
+		if check.got != check.want {
+			t.Errorf("%s = %v, want %v", check.name, check.got, check.want)
+		}
+	}
+}
+
+func TestFrameworkConfigReadsSiloLegacyCredentials(t *testing.T) {
+	t.Setenv("SILO_USER", "")
+	t.Setenv("MINIO_USER", "")
+	t.Setenv("SILO_PASSWORD", "")
+	t.Setenv("MINIO_PASSWORD", "")
+	t.Setenv("SILO_ACCESS_KEY", "silo-access")
+	t.Setenv("MINIO_ACCESS_KEY", "minio-access")
+	t.Setenv("SILO_SECRET_KEY", "silo-secret")
+	t.Setenv("MINIO_SECRET_KEY", "minio-secret")
+
+	var diags diag.Diagnostics
+	config := frameworkConfig(context.Background(), nullFrameworkModel(), &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if config.S3UserAccess != "silo-access" {
+		t.Errorf("S3UserAccess = %q, want %q", config.S3UserAccess, "silo-access")
+	}
+	if config.S3UserSecret != "silo-secret" {
+		t.Errorf("S3UserSecret = %q, want %q", config.S3UserSecret, "silo-secret")
+	}
+}
+
 func TestFrameworkConfigConfigurationWinsOverEnvironment(t *testing.T) {
 	t.Setenv("MINIO_ENDPOINT", "env-host:9000")
 	t.Setenv("MINIO_USER", "env-user")
@@ -151,6 +249,7 @@ func TestFrameworkConfigConfigurationWinsOverEnvironment(t *testing.T) {
 }
 
 func TestFrameworkConfigFallsBackToLegacyCredentialFields(t *testing.T) {
+	clearSiloEnv(t)
 	t.Setenv("MINIO_USER", "")
 	t.Setenv("MINIO_PASSWORD", "")
 	t.Setenv("MINIO_ACCESS_KEY", "legacy-access")
@@ -543,6 +642,7 @@ func TestFrameworkProviderConfigureStopsOnAnInvalidEnvironment(t *testing.T) {
 }
 
 func TestRegionComesFromMinioRegionInBothProviderHalves(t *testing.T) {
+	clearSiloEnv(t)
 	cases := []struct {
 		name string
 		env  string

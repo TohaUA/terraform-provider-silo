@@ -53,6 +53,7 @@ func resourceMinioBucket() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: resourceMinioS3BucketImportState,
 		},
+		Identity: stringResourceIdentity("bucket", "Name of the bucket"),
 
 		SchemaVersion: 0,
 
@@ -221,6 +222,9 @@ func minioCreateBucket(ctx context.Context, d *schema.ResourceData, meta interfa
 		return diags
 	}
 	d.SetId(bucket)
+	if diags := setStringResourceIdentity(d, "bucket", bucket); diags != nil {
+		return diags
+	}
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 	waitTimeout := timeout - 30*time.Second
@@ -324,6 +328,10 @@ func minioReadBucket(ctx context.Context, d *schema.ResourceData, meta interface
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("Bucket [%s] exists!", d.Id()))
+
+	if diags := setStringResourceIdentity(d, "bucket", d.Id()); diags != nil {
+		return diags
+	}
 
 	if _, ok := d.GetOk("bucket"); !ok {
 		if diags := setResourceField(d, "bucket", d.Id(), d.Id()); diags != nil {
@@ -813,8 +821,23 @@ func minioSetBucketACL(ctx context.Context, bucketConfig *S3MinioBucket) diag.Di
 	return nil
 }
 
+// isPolicyDeletedWithSuccessStatus reports whether an error from
+// SetBucketPolicy(bucket, "") is in fact a successful delete. minio-go sends
+// DELETE ?policy and accepts only 204, so a backend that answers 200 OK with
+// an empty body (Ceph RADOS Gateway) comes back as an ErrorResponse whose
+// StatusCode is 200 and whose Code is the status line "200 OK". See issue
+// #1503.
+func isPolicyDeletedWithSuccessStatus(err error) bool {
+	statusCode := minio.ToErrorResponse(err).StatusCode
+	return statusCode >= http.StatusOK && statusCode < http.StatusMultipleChoices
+}
+
 func removeBucketPolicy(ctx context.Context, bucketConfig *S3MinioBucket) diag.Diagnostics {
 	if err := bucketConfig.MinioClient.SetBucketPolicy(ctx, bucketConfig.MinioBucket, ""); err != nil {
+		if isPolicyDeletedWithSuccessStatus(err) {
+			return nil
+		}
+
 		errResp := minio.ToErrorResponse(err)
 
 		if errResp.Code == "NoSuchBucketPolicy" || errResp.StatusCode == http.StatusNotFound {

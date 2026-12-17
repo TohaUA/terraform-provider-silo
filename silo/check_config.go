@@ -145,6 +145,7 @@ func NewConfig(d *schema.ResourceData) *S3MinioConfig {
 		S3SSLSkipVerify:       getOptionalField(d, "minio_insecure", false).(bool),
 		SkipBucketTagging:     getOptionalField(d, "skip_bucket_tagging", false).(bool),
 		S3CompatMode:          getOptionalField(d, "s3_compat_mode", false).(bool),
+		Debug:                 getOptionalField(d, "minio_debug", false).(bool),
 		Edition:               getOptionalField(d, "minio_edition", "").(string),
 		RequestTimeoutSeconds: getOptionalField(d, "request_timeout_seconds", 30).(int),
 		MaxRetries:            getOptionalField(d, "max_retries", 6).(int),
@@ -331,6 +332,29 @@ func PrometheusScrapeConfig(d *schema.ResourceData, meta interface{}) *S3MinioPr
 	return payload
 }
 
+func IdpTLSConfig(d *schema.ResourceData, meta interface{}) *S3MinioIdpTLS {
+	m := meta.(*S3MinioClient)
+
+	return &S3MinioIdpTLS{
+		MinioAdmin: m.S3Admin,
+		SkipVerify: d.Get("skip_verify").(bool),
+		Comment:    getOptionalField(d, "comment", "").(string),
+	}
+}
+
+func IdpPluginConfig(d *schema.ResourceData, meta interface{}) *S3MinioIdpPlugin {
+	m := meta.(*S3MinioClient)
+
+	return &S3MinioIdpPlugin{
+		MinioAdmin: m.S3Admin,
+		URL:        d.Get("url").(string),
+		AuthToken:  getOptionalField(d, "auth_token", "").(string),
+		RolePolicy: d.Get("role_policy").(string),
+		RoleID:     getOptionalField(d, "role_id", "").(string),
+		Comment:    getOptionalField(d, "comment", "").(string),
+	}
+}
+
 func IdpLdapConfig(d *schema.ResourceData, meta interface{}) *S3MinioIdpLdap {
 	m := meta.(*S3MinioClient)
 
@@ -460,6 +484,36 @@ func ServerConfigBrowserConfig(d *schema.ResourceData, meta interface{}) *S3Mini
 		HstsIncludeSubdomains: d.Get("hsts_include_subdomains").(bool),
 		HstsPreload:           d.Get("hsts_preload").(bool),
 		ReferrerPolicy:        d.Get("referrer_policy").(string),
+	}
+}
+
+func ServerConfigILMConfig(d *schema.ResourceData, meta interface{}) *S3MinioServerConfigILM {
+	m := meta.(*S3MinioClient)
+
+	return &S3MinioServerConfigILM{
+		MinioAdmin:        m.S3Admin,
+		TransitionWorkers: d.Get("transition_workers").(int),
+		ExpirationWorkers: d.Get("expiration_workers").(int),
+	}
+}
+
+func ServerConfigBatchConfig(d *schema.ResourceData, meta interface{}) *S3MinioServerConfigBatch {
+	m := meta.(*S3MinioClient)
+
+	return &S3MinioServerConfigBatch{
+		MinioAdmin:             m.S3Admin,
+		ReplicationWorkersWait: d.Get("replication_workers_wait").(string),
+		KeyRotationWorkersWait: d.Get("keyrotation_workers_wait").(string),
+		ExpirationWorkersWait:  d.Get("expiration_workers_wait").(string),
+	}
+}
+
+func ServerConfigDriveConfig(d *schema.ResourceData, meta interface{}) *S3MinioServerConfigDrive {
+	m := meta.(*S3MinioClient)
+
+	return &S3MinioServerConfigDrive{
+		MinioAdmin: m.S3Admin,
+		MaxTimeout: d.Get("max_timeout").(string),
 	}
 }
 

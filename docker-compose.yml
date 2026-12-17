@@ -170,7 +170,7 @@ services:
       retries: 6
       start_period: 10s
   test:
-    image: golang:1.27.4
+    image: golang:1.27.5
     volumes:
       - .:/app
       - go-modules:/go/pkg/mod
@@ -180,7 +180,7 @@ services:
       - bash
       - -c
       - |
-        TERRAFORM_VERSION=1.11.4
+        TERRAFORM_VERSION=1.15.7
         TERRAFORM_BIN=/usr/local/terraform/terraform
         if [ -f "$$TERRAFORM_BIN" ] && $$TERRAFORM_BIN version | grep -q "$$TERRAFORM_VERSION"; then
           echo "Using cached Terraform $$TERRAFORM_VERSION"
@@ -195,7 +195,9 @@ services:
         go mod download
         go mod verify
         echo 'Running tests...'
-        go test -v -failfast -timeout 30m -coverprofile=coverage.out -covermode=atomic ./silo $${TEST_PATTERN:+-run $$TEST_PATTERN}
+        # -p 1 runs the silo and silo/identitytest packages one after the
+        # other: both use the same MinIO, and tests in silo restart it.
+        go test -v -failfast -p 1 -timeout 30m -coverprofile=coverage.out -covermode=atomic ./silo/... $${TEST_PATTERN:+-run $$TEST_PATTERN}
     environment:
       TF_ACC: "1"
       # Admin API version for madmin-go/v4. The pinned MinIO image only speaks

@@ -309,7 +309,9 @@ func notifyRead(nrc notifyResourceConfig) schema.ReadContextFunc {
 // notifyTargetConfigParams extracts the target's own key=value pairs from a
 // get-config-kv response. Any single-line response counts as the target's
 // own value, as the read always did; among several lines the target's line
-// is matched by its "key " prefix.
+// is matched by its "key " prefix, so the "# MINIO_...=" comment lines the
+// server prints first when an environment variable is set are skipped (issue
+// #1537).
 func notifyTargetConfigParams(response, configKey string) (cfgMap map[string]string, ok bool) {
 	configStr := strings.TrimSpace(response)
 	for _, line := range strings.Split(configStr, "\n") {
@@ -543,14 +545,22 @@ func mergeSchemas(common, specific map[string]*schema.Schema) map[string]*schema
 	return result
 }
 
-func notifyReadCommonFields(cfgMap map[string]string, d *schema.ResourceData) diag.Diagnostics {
+func notifyReadEnable(cfgMap map[string]string, d *schema.ResourceData) diag.Diagnostics {
 	// The server prints enable only when it is off (SubsysInfo.WriteTo),
 	// so a response without it means the target is on.
 	enabled := true
 	if v, ok := cfgMap["enable"]; ok {
-		enabled = v == "on"
+		parsed, err := parseMinioBoolOr(v, false)
+		if err != nil {
+			return NewResourceError("parsing enable", d.Id(), err)
+		}
+		enabled = parsed
 	}
-	if diags := setResourceField(d, "enable", enabled, d.Id()); diags != nil {
+	return setResourceField(d, "enable", enabled, d.Id())
+}
+
+func notifyReadCommonFields(cfgMap map[string]string, d *schema.ResourceData) diag.Diagnostics {
+	if diags := notifyReadEnable(cfgMap, d); diags != nil {
 		return diags
 	}
 	if diags := notifySetInt(d, cfgMap, "queue_limit", "queue_limit"); diags != nil {

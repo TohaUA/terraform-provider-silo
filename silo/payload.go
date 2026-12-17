@@ -1,6 +1,7 @@
 package silo
 
 import (
+	"context"
 	"net/http"
 	"sync"
 	"time"
@@ -17,6 +18,11 @@ import (
 	"github.com/minio/minio-go/v7/pkg/sse"
 )
 
+type debugTraceWriter struct {
+	ctx     context.Context
+	secrets []string
+}
+
 type S3MinioConfig struct {
 	S3HostPort        string
 	S3UserAccess      string
@@ -32,6 +38,7 @@ type S3MinioConfig struct {
 	SkipBucketTagging bool
 	S3CompatMode      bool
 	Edition           string
+	Debug             bool
 
 	AssumeRoleARN         string
 	AssumeRoleSessionName string
@@ -379,6 +386,21 @@ type S3MinioIdpLdap struct {
 	Enable             bool
 }
 
+type S3MinioIdpTLS struct {
+	MinioAdmin *madmin.AdminClient
+	SkipVerify bool
+	Comment    string
+}
+
+type S3MinioIdpPlugin struct {
+	MinioAdmin *madmin.AdminClient
+	URL        string
+	AuthToken  string
+	RolePolicy string
+	RoleID     string
+	Comment    string
+}
+
 type S3MinioIdpOpenId struct {
 	MinioAdmin   *madmin.AdminClient
 	Name         string
@@ -498,6 +520,56 @@ type stsRequest struct {
 
 type frameworkProvider struct{}
 
+// serviceRestartAction is the minio_service_restart action. settleDelay and
+// pollInterval are fields so the unit tests can run the wait without
+// sleeping. See issue #1523.
+type serviceRestartAction struct {
+	config       *S3MinioConfig
+	settleDelay  time.Duration
+	pollInterval time.Duration
+}
+
+type serviceRestartActionModel struct {
+	WaitForReady types.Bool   `tfsdk:"wait_for_ready"`
+	Timeout      types.String `tfsdk:"timeout"`
+}
+
+type abortIncompleteUploadsAction struct {
+	config *S3MinioConfig
+}
+
+type abortIncompleteUploadsActionModel struct {
+	Bucket types.String `tfsdk:"bucket"`
+	Prefix types.String `tfsdk:"prefix"`
+}
+
+// poolRebalanceStartAction is the minio_pool_rebalance_start action.
+// pollInterval is a field so the unit tests can follow a rebalance without
+// sleeping. See issue #1523.
+type poolRebalanceStartAction struct {
+	config       *S3MinioConfig
+	pollInterval time.Duration
+}
+
+type poolRebalanceStartActionModel struct {
+	WaitForCompletion types.Bool   `tfsdk:"wait_for_completion"`
+	Timeout           types.String `tfsdk:"timeout"`
+}
+
+// poolDecommissionStartAction is the minio_pool_decommission_start action.
+// pollInterval is a field so the unit tests can follow a decommission
+// without sleeping. See issue #1523.
+type poolDecommissionStartAction struct {
+	config       *S3MinioConfig
+	pollInterval time.Duration
+}
+
+type poolDecommissionStartActionModel struct {
+	Pool              types.String `tfsdk:"pool"`
+	WaitForCompletion types.Bool   `tfsdk:"wait_for_completion"`
+	Timeout           types.String `tfsdk:"timeout"`
+}
+
 type stsCredentialsEphemeralResource struct {
 	config           *S3MinioConfig
 	typeNameOverride string
@@ -575,6 +647,24 @@ type S3MinioServerConfigBrowser struct {
 	HstsIncludeSubdomains bool
 	HstsPreload           bool
 	ReferrerPolicy        string
+}
+
+type S3MinioServerConfigILM struct {
+	MinioAdmin        *madmin.AdminClient
+	TransitionWorkers int
+	ExpirationWorkers int
+}
+
+type S3MinioServerConfigBatch struct {
+	MinioAdmin             *madmin.AdminClient
+	ReplicationWorkersWait string
+	KeyRotationWorkersWait string
+	ExpirationWorkersWait  string
+}
+
+type S3MinioServerConfigDrive struct {
+	MinioAdmin *madmin.AdminClient
+	MaxTimeout string
 }
 
 type S3MinioServerConfigSite struct {
