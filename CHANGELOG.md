@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.1.0...v0.2.0) (2026-12-17)
+
+### Features
+
+* sync upstream aminueza/terraform-provider-minio (identity, IdP TLS/plugin, lambda webhook, server config ILM/batch/drive, actions) ([#3](https://github.com/TohaUA/terraform-provider-silo/issues/3)) ([10fc604](https://github.com/TohaUA/terraform-provider-silo/commit/10fc604c6e8e8d0596b6cc9734cd5523f1c481dd))
+
 ## [0.1.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.0.0...v0.1.0) (2026-12-16)
 
 ### Features
