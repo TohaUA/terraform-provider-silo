@@ -588,7 +588,6 @@ resource "minio_iam_group_policy" "test_policy" {
       "Sid":"ListAllBucket",
       "Effect": "Allow",
       "Action": ["s3:PutObject"],
-      "Principal":"*",
       "Resource": "arn:aws:s3:::%[3]s/*"
     }
   ]
