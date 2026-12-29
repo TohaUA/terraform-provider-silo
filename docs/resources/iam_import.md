@@ -2,12 +2,12 @@
 page_title: "silo_iam_import Resource - terraform-provider-silo"
 subcategory: "IAM"
 description: |-
-  Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with data.minio_iam_export for cross-cluster migration or backup/restore. MinIO's export embeds non-deterministic zip metadata, so chaining data.minio_iam_export -> minio_iam_import in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set lifecycle { ignore_changes = [iam_data] } once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual minio_iam_* resources or remove them out-of-band.
+  Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with data.silo_iam_export for cross-cluster migration or backup/restore. MinIO's export embeds non-deterministic zip metadata, so chaining data.silo_iam_export -> silo_iam_import in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set lifecycle { ignore_changes = [iam_data] } once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual silo_iam_* resources or remove them out-of-band.
 ---
 
 # silo_iam_import (Resource)
 
-Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with `data.minio_iam_export` for cross-cluster migration or backup/restore. MinIO's export embeds non-deterministic zip metadata, so chaining `data.minio_iam_export` -> `minio_iam_import` in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set `lifecycle { ignore_changes = [iam_data] }` once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual `minio_iam_*` resources or remove them out-of-band.
+Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with `data.silo_iam_export` for cross-cluster migration or backup/restore. MinIO's export embeds non-deterministic zip metadata, so chaining `data.silo_iam_export` -> `silo_iam_import` in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set `lifecycle { ignore_changes = [iam_data] }` once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual `silo_iam_*` resources or remove them out-of-band.
 
 ## Example Usage
 
@@ -56,7 +56,7 @@ output "imported_policies" {
 
 ### Required
 
-- `iam_data` (String, Sensitive) Base64-encoded zip archive produced by `data.minio_iam_export.iam_data`. Re-import is skipped when the decoded payload's SHA-256 matches the previously applied one.
+- `iam_data` (String, Sensitive) Base64-encoded zip archive produced by `data.silo_iam_export.iam_data`. Re-import is skipped when the decoded payload's SHA-256 matches the previously applied one.
 
 ### Read-Only
 

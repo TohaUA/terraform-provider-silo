@@ -2562,7 +2562,7 @@ func TestAccMinioS3Bucket_createFailsWhenExists(t *testing.T) {
 					})
 				},
 				Config:      testAccMinioS3BucketConfigWithBucket(bucketName),
-				ExpectError: regexp.MustCompile(`terraform import minio_s3_bucket`),
+				ExpectError: regexp.MustCompile(`terraform import silo_s3_bucket`),
 			},
 		},
 	})
@@ -2588,7 +2588,7 @@ resource "minio_s3_bucket" "second" {
   acl    = "private"
 }
 `, bucketName),
-				ExpectError: regexp.MustCompile(`terraform import minio_s3_bucket`),
+				ExpectError: regexp.MustCompile(`terraform import silo_s3_bucket`),
 			},
 		},
 	})

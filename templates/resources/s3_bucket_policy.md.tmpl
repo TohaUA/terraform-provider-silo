@@ -10,7 +10,7 @@ description: |-
 {{ .Description | trimspace }}
 
 The bucket policy is also written by a non-private `acl` on
-`minio_s3_bucket` and by `minio_s3_bucket_anonymous_access`, and setting
+`silo_s3_bucket` and by `silo_s3_bucket_anonymous_access`, and setting
 that `acl` back to `private` (or removing it) deletes the policy managed
 here; the next apply writes it back. Manage a bucket's policy with this
 resource or with one of those, not both, or they overwrite each other's
@@ -28,5 +28,5 @@ Import is supported using the following syntax:
 
 ```shell
 # S3 bucket policies can be imported using the bucket name
-terraform import minio_s3_bucket_policy.example bucket-name
+terraform import silo_s3_bucket_policy.example bucket-name
 ```

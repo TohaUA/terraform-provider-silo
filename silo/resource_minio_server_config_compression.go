@@ -71,7 +71,10 @@ func minioServerConfigCompressionSet(ctx context.Context, d *schema.ResourceData
 	tflog.Debug(ctx, "Setting compression configuration")
 
 	cfgData := buildServerConfigCompressionCfgData(d, config)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, serverConfigCompressionKey+" "+cfgData)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting compression configuration", serverConfigCompressionKey, err)
 	}
@@ -148,7 +151,10 @@ func minioServerConfigCompressionDelete(ctx context.Context, d *schema.ResourceD
 
 	tflog.Debug(ctx, "Deleting compression configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigCompressionKey)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

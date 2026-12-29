@@ -118,7 +118,7 @@ func minioCreateUser(ctx context.Context, d *schema.ResourceData, meta interface
 	_, err = iamUserConfig.MinioAdmin.GetUserInfo(ctx, accessKey)
 	if err == nil {
 		return NewResourceError("creating user", accessKey, fmt.Errorf(
-			"minio_iam_user %q already exists. To manage it with Terraform, import it: terraform import minio_iam_user.<name> %s",
+			"silo_iam_user %q already exists. To manage it with Terraform, import it: terraform import silo_iam_user.<name> %s",
 			accessKey, accessKey))
 	}
 	if !isNoSuchUserError(err) {

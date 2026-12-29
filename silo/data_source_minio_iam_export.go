@@ -21,7 +21,7 @@ func dataSourceMinioIAMExport() *schema.Resource {
 				Type:        schema.TypeString,
 				Computed:    true,
 				Sensitive:   true,
-				Description: "Base64-encoded zip archive containing the exported IAM data. Pass directly to `minio_iam_import.iam_data` to restore on another cluster.",
+				Description: "Base64-encoded zip archive containing the exported IAM data. Pass directly to `silo_iam_import.iam_data` to restore on another cluster.",
 			},
 			"sha256": {
 				Type:        schema.TypeString,

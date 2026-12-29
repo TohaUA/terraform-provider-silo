@@ -16,7 +16,7 @@ func resourceMinioServerConfigSite() *schema.Resource {
 	return &schema.Resource{
 		Description: "Manages the MinIO site configuration (site name and region). The site " +
 			"subsystem replaces the legacy region subsystem managed by " +
-			"`minio_server_config_region`; when `region` is set here it takes precedence " +
+			"`silo_server_config_region`; when `region` is set here it takes precedence " +
 			"over the legacy region for the region MinIO reports.",
 		CreateContext: minioServerConfigSiteSet,
 		ReadContext:   minioServerConfigSiteRead,
@@ -59,7 +59,10 @@ func minioServerConfigSiteSet(ctx context.Context, d *schema.ResourceData, meta 
 	tflog.Debug(ctx, "Setting site configuration")
 
 	cfgData := buildServerConfigSiteCfgData(config)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, serverConfigSiteKey+" "+cfgData)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting site configuration", serverConfigSiteKey, err)
 	}
@@ -126,7 +129,10 @@ func minioServerConfigSiteDelete(ctx context.Context, d *schema.ResourceData, me
 
 	tflog.Debug(ctx, "Deleting site configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigSiteKey)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

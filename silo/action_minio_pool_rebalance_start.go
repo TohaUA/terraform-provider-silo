@@ -21,7 +21,19 @@ func NewPoolRebalanceStartAction() action.Action {
 	return &poolRebalanceStartAction{pollInterval: poolRebalanceDefaultPollInterval}
 }
 
+func NewMinioPoolRebalanceStartAction() action.Action {
+	return &poolRebalanceStartAction{
+		pollInterval:     poolRebalanceDefaultPollInterval,
+		typeNameOverride: "minio_pool_rebalance_start",
+		deprecation:      "Use silo_pool_rebalance_start instead.",
+	}
+}
+
 func (a *poolRebalanceStartAction) Metadata(_ context.Context, req action.MetadataRequest, resp *action.MetadataResponse) {
+	if a.typeNameOverride != "" {
+		resp.TypeName = a.typeNameOverride
+		return
+	}
 	resp.TypeName = req.ProviderTypeName + "_pool_rebalance_start"
 }
 
@@ -29,6 +41,7 @@ func (a *poolRebalanceStartAction) Schema(_ context.Context, _ action.SchemaRequ
 	resp.Schema = schema.Schema{
 		Description: "Starts a rebalance of the server pools of a MinIO deployment, typically after a new pool is added. " +
 			"By default the action returns once the rebalance has started; the rebalance keeps running on the server.",
+		DeprecationMessage: a.deprecation,
 		Attributes: map[string]schema.Attribute{
 			"wait_for_completion": schema.BoolAttribute{
 				Optional: true,
@@ -76,7 +89,11 @@ func (a *poolRebalanceStartAction) Invoke(ctx context.Context, req action.Invoke
 	}
 	admin := client.S3Admin
 
-	if !requireMinioAdminAPI(ctx, admin, a.config.S3HostPort, "silo_pool_rebalance_start", "starts a pool rebalance", "No rebalance was started.", &resp.Diagnostics) {
+	actionName := "silo_pool_rebalance_start"
+	if a.typeNameOverride != "" {
+		actionName = a.typeNameOverride
+	}
+	if !requireMinioAdminAPI(ctx, admin, a.config.S3HostPort, actionName, "starts a pool rebalance", "No rebalance was started.", &resp.Diagnostics) {
 		return
 	}
 

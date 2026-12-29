@@ -11,7 +11,7 @@ description: |-
 
 Use this resource when you want to expose part (or all) of a bucket to anonymous clients. It builds on the standard bucket policy primitives while adding conveniences for canned policies and importable state.
 
-> **Important:** For a given bucket, manage anonymous access with either this resource _or_ `minio_s3_bucket_policy`—not both. They share the same underlying bucket policy and will constantly fight each other if applied simultaneously. A non-private `acl` on `minio_s3_bucket` writes the same bucket policy and fights these two the same way; setting that `acl` back to `private` (or removing it) deletes the policy managed here.
+> **Important:** For a given bucket, manage anonymous access with either this resource _or_ `silo_s3_bucket_policy`—not both. They share the same underlying bucket policy and will constantly fight each other if applied simultaneously. A non-private `acl` on `silo_s3_bucket` writes the same bucket policy and fights these two the same way; setting that `acl` back to `private` (or removing it) deletes the policy managed here.
 
 ## Example Usage
 
@@ -57,7 +57,7 @@ Each `access_type` writes the same policy the matching `mc anonymous set` comman
 | `public-read-write` | `public` | `public` | read and write objects |
 | `public` | `public` | `public` | read and write objects |
 
-MinIO has three anonymous policy shapes, not four, so `public-read-write` and `public` write the same policy and are interchangeable. Anything that has only the policy to go on reports that shared shape as `public`: importing this resource, or reading it through the `minio_s3_bucket_anonymous_access` data source. A configured `access_type` is kept as written.
+MinIO has three anonymous policy shapes, not four, so `public-read-write` and `public` write the same policy and are interchangeable. Anything that has only the policy to go on reports that shared shape as `public`: importing this resource, or reading it through the `silo_s3_bucket_anonymous_access` data source. A configured `access_type` is kept as written.
 
 ### What `public` grants
 
@@ -101,5 +101,5 @@ Import is supported using the following syntax:
 
 ```shell
 # Anonymous access is keyed by bucket name
-terraform import minio_s3_bucket_anonymous_access.example bucket-name
+terraform import silo_s3_bucket_anonymous_access.example bucket-name
 ```

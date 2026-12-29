@@ -52,7 +52,7 @@ task test
 docker compose down
 ```
 
-The first Silo console listens on port 9001. The server image includes the `mcli` client.
+The first Silo console listens on port 9001. The server image includes the `mc` client.
 
 ## Installing from GitHub Releases
 

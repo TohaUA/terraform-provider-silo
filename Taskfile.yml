@@ -3,7 +3,8 @@
 version: '3'
 
 vars:
-  PLUGIN_VERSION: 0.0.1
+  PLUGIN_VERSION:
+    sh: git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null | grep -v '^v0\.0\.0$' | sed 's/^v//' || echo 0.1.0
   OUTPUT_FILENAME: 'terraform-provider-silo_v{{.PLUGIN_VERSION}}'
 
 tasks:
@@ -19,6 +20,14 @@ tasks:
       - go build -o "terraform-provider-silo"
       - echo "Done!"
     silent: true
+
+  lint:
+    desc: Run linters and security checks
+    cmds:
+      - echo "Running linters..."
+      - .github/scripts/check-type-placement.sh
+      - golangci-lint run --config .github/golangci.yml
+      - echo "Linting completed!"
 
   generate-docs:
     desc: Generate the docs for the provider
@@ -50,28 +59,25 @@ tasks:
 
   test:
     desc: Run the package tests.
-    env: 
+    env:
       TF_ACC: "1"
+      MADMIN_API_VERSION: "v3"
       SILO_ENDPOINT: 127.0.0.1:9000
-      SILO_PEER_ENDPOINT: silo:9000
       SILO_USER: minio
       SILO_PASSWORD: minio123
-      SILO_ENABLE_HTTPS: false
+      SILO_ENABLE_HTTPS: "false"
       SECOND_SILO_ENDPOINT: 127.0.0.1:9002
-      SECOND_SILO_PEER_ENDPOINT: secondsilo:9000
       SECOND_SILO_USER: minio
       SECOND_SILO_PASSWORD: minio321
-      SECOND_SILO_ENABLE_HTTPS: false
+      SECOND_SILO_ENABLE_HTTPS: "false"
       THIRD_SILO_ENDPOINT: 127.0.0.1:9004
-      THIRD_SILO_PEER_ENDPOINT: thirdsilo:9000
       THIRD_SILO_USER: minio
       THIRD_SILO_PASSWORD: minio456
-      THIRD_SILO_ENABLE_HTTPS: false
+      THIRD_SILO_ENABLE_HTTPS: "false"
       FOURTH_SILO_ENDPOINT: 127.0.0.1:9006
-      FOURTH_SILO_PEER_ENDPOINT: fourthsilo:9000
       FOURTH_SILO_USER: minio
       FOURTH_SILO_PASSWORD: minio654
-      FOURTH_SILO_ENABLE_HTTPS: false
+      FOURTH_SILO_ENABLE_HTTPS: "false"
     cmds:
-      - go test -v -cover ./silo
+      - go test -v -p 1 -cover ./silo/...
     silent: true

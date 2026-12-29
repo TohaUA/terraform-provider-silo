@@ -2,12 +2,12 @@
 page_title: "silo_ilm_policy Resource - terraform-provider-silo"
 subcategory: "ILM"
 description: |-
-  minio_ilm_policy handles lifecycle settings for a given minio_s3_bucket.
+  silo_ilm_policy handles lifecycle settings for a given silo_s3_bucket.
 ---
 
 # silo_ilm_policy (Resource)
 
-`minio_ilm_policy` handles lifecycle settings for a given `minio_s3_bucket`.
+`silo_ilm_policy` handles lifecycle settings for a given `silo_s3_bucket`.
 
 ## Example Usage
 
@@ -102,14 +102,14 @@ resource "silo_ilm_policy" "test_policy" {
 
 ## Important: One Resource Per Bucket
 
-Each bucket must have exactly **one** `minio_ilm_policy` resource. All lifecycle rules for a bucket must be defined within a single resource. Creating multiple `minio_ilm_policy` resources for the same bucket will cause them to overwrite each other, leading to unexpected behavior.
+Each bucket must have exactly **one** `silo_ilm_policy` resource. All lifecycle rules for a bucket must be defined within a single resource. Creating multiple `silo_ilm_policy` resources for the same bucket will cause them to overwrite each other, leading to unexpected behavior.
 
-`minio_s3_bucket_lifecycle` manages the same lifecycle configuration of a bucket. Manage a bucket's lifecycle with this resource or with that one, not both.
+`silo_s3_bucket_lifecycle` manages the same lifecycle configuration of a bucket. Manage a bucket's lifecycle with this resource or with that one, not both.
 
 **Incorrect** (rules will overwrite each other):
 
 ```terraform
-resource "minio_ilm_policy" "daily_cleanup" {
+resource "silo_ilm_policy" "daily_cleanup" {
   bucket = "my-bucket"
   rule {
     id         = "daily_cleanup"
@@ -118,7 +118,7 @@ resource "minio_ilm_policy" "daily_cleanup" {
   }
 }
 
-resource "minio_ilm_policy" "weekly_cleanup" {
+resource "silo_ilm_policy" "weekly_cleanup" {
   bucket = "my-bucket"  # Same bucket - this will overwrite the above!
   rule {
     id         = "weekly_cleanup"
@@ -131,7 +131,7 @@ resource "minio_ilm_policy" "weekly_cleanup" {
 **Correct** (all rules in one resource):
 
 ```terraform
-resource "minio_ilm_policy" "my_bucket_lifecycle" {
+resource "silo_ilm_policy" "my_bucket_lifecycle" {
   bucket = "my-bucket"
 
   rule {
@@ -165,7 +165,7 @@ Abort-only lifecycle rules are not persisted by the MinIO server. If you configu
 The following policy expires objects after a year and purges the delete markers that expiration leaves behind on a versioned bucket. Its second rule uses `all_versions_expiration`, so it requires MinIO AIStor:
 
 ```terraform
-resource "minio_ilm_policy" "purge_delete_markers" {
+resource "silo_ilm_policy" "purge_delete_markers" {
   bucket = "versioned-bucket"
 
   rule {
@@ -291,5 +291,5 @@ Import is supported using the following syntax:
 
 ```shell
 # ILM policies can be imported using the bucket name
-terraform import minio_ilm_policy.example bucket-name
+terraform import silo_ilm_policy.example bucket-name
 ```

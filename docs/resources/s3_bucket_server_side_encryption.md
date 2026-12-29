@@ -50,5 +50,5 @@ Import is supported using the following syntax:
 
 ```shell
 # S3 bucket server-side encryption configurations can be imported using the bucket name
-terraform import minio_s3_bucket_server_side_encryption.example bucket-name
+terraform import silo_s3_bucket_server_side_encryption.example bucket-name
 ```

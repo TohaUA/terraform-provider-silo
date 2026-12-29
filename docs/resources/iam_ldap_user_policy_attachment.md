@@ -63,7 +63,7 @@ resource "silo_iam_ldap_user_policy_attachment" "admins" {
 Import uses the resource ID, formatted as `<dn>/<policy>`:
 
 ```shell
-terraform import minio_iam_ldap_user_policy_attachment.example "cn=john,ou=users,dc=example,dc=com/policy-name"
+terraform import silo_iam_ldap_user_policy_attachment.example "cn=john,ou=users,dc=example,dc=com/policy-name"
 ```
 
 The importer splits at the first `/` and therefore assumes the user DN itself

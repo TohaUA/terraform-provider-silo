@@ -37,6 +37,13 @@ func clearRetryTuningEnvironment(t *testing.T) {
 	for _, tc := range retryTuningAttributes {
 		t.Setenv(tc.envKey, "")
 	}
+	for _, key := range []string{
+		"SILO_REQUEST_TIMEOUT_SECONDS",
+		"SILO_MAX_RETRIES",
+		"SILO_RETRY_DELAY_MS",
+	} {
+		t.Setenv(key, "")
+	}
 }
 
 func TestNewConfigUsesTheBuiltInRetryDefaults(t *testing.T) {
@@ -125,6 +132,70 @@ func TestEnvDefaultIntReadsAWholeNumber(t *testing.T) {
 	if value != -3 {
 		t.Errorf("value = %v, want -3: the fallback for a non-positive value belongs to the consumer, not to the parser", value)
 	}
+}
+
+func TestMultiEnvDefaultIntPrecedenceAndErrors(t *testing.T) {
+	keys := []string{"SILO_PROBE_INT", "MINIO_PROBE_INT"}
+
+	t.Run("prefers first set key", func(t *testing.T) {
+		t.Setenv("SILO_PROBE_INT", "11")
+		t.Setenv("MINIO_PROBE_INT", "22")
+		value, err := multiEnvDefaultInt(keys, 7)()
+		if err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+		if value != 11 {
+			t.Errorf("value = %v, want 11", value)
+		}
+	})
+
+	t.Run("falls back to second key when first is empty", func(t *testing.T) {
+		t.Setenv("SILO_PROBE_INT", "")
+		t.Setenv("MINIO_PROBE_INT", "22")
+		value, err := multiEnvDefaultInt(keys, 7)()
+		if err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+		if value != 22 {
+			t.Errorf("value = %v, want 22", value)
+		}
+	})
+
+	t.Run("returns fallback when all keys are empty", func(t *testing.T) {
+		t.Setenv("SILO_PROBE_INT", "")
+		t.Setenv("MINIO_PROBE_INT", "")
+		value, err := multiEnvDefaultInt(keys, 7)()
+		if err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+		if value != 7 {
+			t.Errorf("value = %v, want 7", value)
+		}
+	})
+
+	t.Run("reports invalid first key instead of falling through", func(t *testing.T) {
+		t.Setenv("SILO_PROBE_INT", "abc")
+		t.Setenv("MINIO_PROBE_INT", "22")
+		_, err := multiEnvDefaultInt(keys, 7)()
+		if err == nil {
+			t.Fatal("expected error for invalid SILO_PROBE_INT")
+		}
+		if !strings.Contains(err.Error(), "SILO_PROBE_INT") || !strings.Contains(err.Error(), "abc") {
+			t.Errorf("error %q must name SILO_PROBE_INT and its value", err)
+		}
+	})
+
+	t.Run("reports out-of-range key", func(t *testing.T) {
+		t.Setenv("SILO_PROBE_INT", "")
+		t.Setenv("MINIO_PROBE_INT", "99999999999999999999")
+		_, err := multiEnvDefaultInt(keys, 7)()
+		if err == nil {
+			t.Fatal("expected out-of-range error for MINIO_PROBE_INT")
+		}
+		if !strings.Contains(err.Error(), "MINIO_PROBE_INT") || !strings.Contains(err.Error(), "out of range") {
+			t.Errorf("error %q must name MINIO_PROBE_INT and mention out of range", err)
+		}
+	})
 }
 
 func TestNonPositiveRetryTuningFallsBackForBothHalves(t *testing.T) {

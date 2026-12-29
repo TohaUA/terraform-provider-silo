@@ -30,7 +30,7 @@ output "iam_backup_size" {
 
 ### Read-Only
 
-- `iam_data` (String, Sensitive) Base64-encoded zip archive containing the exported IAM data. Pass directly to `minio_iam_import.iam_data` to restore on another cluster.
+- `iam_data` (String, Sensitive) Base64-encoded zip archive containing the exported IAM data. Pass directly to `silo_iam_import.iam_data` to restore on another cluster.
 - `id` (String) The ID of this resource.
 - `sha256` (String) SHA-256 of the raw (pre-base64) export, useful as a change-detection signal across plans.
 - `size_bytes` (Number) Size of the raw export in bytes.

@@ -139,7 +139,10 @@ func minioServerConfigScannerSet(ctx context.Context, d *schema.ResourceData, me
 		return minioServerConfigScannerRead(ctx, d, meta)
 	}
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := admin.SetConfigKV(ctx, "scanner "+cfg)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting scanner configuration", "scanner", err)
 	}
@@ -179,7 +182,10 @@ func minioServerConfigScannerRead(ctx context.Context, d *schema.ResourceData, m
 
 func minioServerConfigScannerDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	admin := meta.(*S3MinioClient).S3Admin
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := admin.DelConfigKV(ctx, "scanner")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

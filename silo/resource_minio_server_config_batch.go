@@ -65,7 +65,10 @@ func minioServerConfigBatchSet(ctx context.Context, d *schema.ResourceData, meta
 	cfgData := buildServerConfigBatchCfgData(config)
 	tflog.Debug(ctx, fmt.Sprintf("Setting batch configuration: %s", cfgData))
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, serverConfigBatchKey+" "+cfgData)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting batch configuration", serverConfigBatchKey, err)
 	}
@@ -110,7 +113,11 @@ func minioServerConfigBatchDelete(ctx context.Context, d *schema.ResourceData, m
 
 	tflog.Debug(ctx, "Resetting batch configuration")
 
-	if _, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigBatchKey); err != nil {
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigBatchKey)
+	serverConfigKVLock.Unlock(lockKey)
+	if err != nil {
 		if !strings.Contains(strings.ToLower(err.Error()), "not found") {
 			return NewResourceError("resetting batch configuration", serverConfigBatchKey, err)
 		}

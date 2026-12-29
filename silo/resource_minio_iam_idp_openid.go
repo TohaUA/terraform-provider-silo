@@ -178,7 +178,10 @@ func minioCreateIdpOpenId(ctx context.Context, d *schema.ResourceData, meta inte
 	tflog.Debug(ctx, fmt.Sprintf("Creating OIDC IDP configuration: %s", config.Name))
 
 	cfgData := buildIdpOpenIdCfgData(config)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.AddOrUpdateIDPConfig(ctx, madmin.OpenidIDPCfg, config.Name, cfgData, false)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("creating OIDC IDP configuration", config.Name, err)
 	}
@@ -318,7 +321,10 @@ func minioUpdateIdpOpenId(ctx context.Context, d *schema.ResourceData, meta inte
 	tflog.Debug(ctx, fmt.Sprintf("Updating OIDC IDP configuration: %s", config.Name))
 
 	cfgData := buildIdpOpenIdCfgData(config)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.AddOrUpdateIDPConfig(ctx, madmin.OpenidIDPCfg, config.Name, cfgData, true)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("updating OIDC IDP configuration", config.Name, err)
 	}
@@ -338,7 +344,10 @@ func minioDeleteIdpOpenId(ctx context.Context, d *schema.ResourceData, meta inte
 
 	tflog.Debug(ctx, fmt.Sprintf("Deleting OIDC IDP configuration: %s", cfgName))
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := minioAdmin.DeleteIDPConfig(ctx, madmin.OpenidIDPCfg, cfgName)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		if isIDPConfigNotFound(err) {
 			tflog.Warn(ctx, fmt.Sprintf("OIDC IDP configuration %s already removed", cfgName))

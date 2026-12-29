@@ -66,5 +66,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # IAM groups can be imported using the group name
-terraform import minio_iam_group.example group-name
+terraform import silo_iam_group.example group-name
 ```
