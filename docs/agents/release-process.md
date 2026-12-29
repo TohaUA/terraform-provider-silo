@@ -9,9 +9,14 @@ Add the GPG signing secrets to `TohaUA/terraform-provider-silo` under **Settings
 - `TERRAFORM_GPG_SIGNING_KEY` — ASCII-armored private GPG key used to sign `SHA256SUMS`.
 - `TERRAFORM_GPG_SIGN_KEY_PW` — passphrase for that key (if passphrase-protected).
 
-No GitHub App or personal access token is required: both jobs use the workflow's built-in `GITHUB_TOKEN`.
+The release workflow itself needs no GitHub App or personal access token: both jobs use the workflow's built-in `GITHUB_TOKEN`.
 
-To publish to the Terraform Registry (`registry.terraform.io/tohaua/silo`), also add the matching GPG public key under **User Settings → Signing Keys** in your Terraform Registry account.
+### Terraform Registry
+
+The provider is published at [`registry.terraform.io/providers/tohaua/silo`](https://registry.terraform.io/providers/tohaua/silo) under the category **Infrastructure (IaaS)**. The `tohaua` public namespace is managed in HCP Terraform under **Registry → Public namespaces → tohaua**. Publishing needed two things:
+
+- **Signing key:** the public half of the key in `TERRAFORM_GPG_SIGNING_KEY` (key ID `FE66A27C5104F3B9`) is listed under the namespace's **Settings → GPG Keys**. If the signing key is rotated, add the new public key there before the next release.
+- **GitHub App access:** the **Terraform Cloud** GitHub App installed on the `TohaUA` account must include `TohaUA/terraform-provider-silo` in its repository access. Without it, the namespace's **Publish → Provider** form reports "No repositories found that match the naming convention". Keep this access in place: it is assumed, not verified, that the Registry also relies on it to ingest later releases.
 
 ## How releases work
 
@@ -35,7 +40,7 @@ Verify the published GitHub release:
 gh release view v1.0.0 --json tagName,isDraft,isPrerelease,publishedAt
 ```
 
-The release should not be a draft, `publishedAt` should be set, and assets should include the platform `.zip` archives, `_manifest.json`, `_SHA256SUMS`, and `_SHA256SUMS.sig`. Once registered on the Terraform Registry, `https://registry.terraform.io/providers/tohaua/silo` picks up new tags automatically within a few minutes.
+The release should not be a draft, `publishedAt` should be set, and assets should include the platform `.zip` archives, `_manifest.json`, `_SHA256SUMS`, and `_SHA256SUMS.sig`. The Terraform Registry picks up new tags automatically; check that the version appears at `https://registry.terraform.io/v1/providers/tohaua/silo/versions`.
 
 ## Commit conventions for releases
 
