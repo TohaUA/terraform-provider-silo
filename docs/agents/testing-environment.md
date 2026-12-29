@@ -1,12 +1,12 @@
 # Testing & Development Environment
 
-How to run the provider test suites and what the local MinIO instances are.
+How to run the provider test suites and what the local Silo instances are.
 The short version of the mandatory rules is in the repository root `AGENTS.md`.
 
 ## Test Framework
 
 - **Framework:** Terraform Plugin SDK acceptance tests
-- **Environment:** Tests run against MinIO containers defined in `docker-compose.yml`
+- **Environment:** Tests run against PGSTY Silo containers defined in `docker-compose.yml`
 - **Naming:** `TestAcc<ResourceName>_<scenario>` (e.g., `TestAccMinioS3Bucket_basic`)
 - **Requirements:** Each resource must have acceptance tests covering create, read, update and delete, plus import where the resource supports import
 - **Test structure:** Use `resource.Test` with `TestCase` containing steps
@@ -15,7 +15,7 @@ The short version of the mandatory rules is in the repository root `AGENTS.md`.
 
 ## Test Environment Instances
 
-**Available MinIO instances:**
+**Available Silo instances:**
 
 - Primary: `localhost:9000` (minio/minio123)
 - Second: `localhost:9002` (minio/minio321)
@@ -24,29 +24,29 @@ The short version of the mandatory rules is in the repository root `AGENTS.md`.
 
 **Environment variables:**
 
-`testAccPreCheck` requires the 16 variables below for the four core instances (primary, SECOND_, THIRD_, FOURTH_). The `test` service in `docker-compose.yml` also defines `KMS_MINIO_*` and `LDAP_MINIO_*` variables — these are optional and only needed when running the KMS key or LDAP identity provider test suites. For local runs against the published ports:
+`testAccPreCheck` requires the 16 variables below for the four core instances (primary, SECOND_, THIRD_, FOURTH_). The `test` service in `docker-compose.yml` also defines `KMS_SILO_*` and `LDAP_SILO_*` variables — these are optional and only needed when running the KMS key or LDAP identity provider test suites. For local runs against the published ports:
 
 ```bash
 export TF_ACC=1
-export MINIO_ENDPOINT=localhost:9000
-export MINIO_USER=minio
-export MINIO_PASSWORD=minio123
-export MINIO_ENABLE_HTTPS=false
-export SECOND_MINIO_ENDPOINT=localhost:9002
-export SECOND_MINIO_USER=minio
-export SECOND_MINIO_PASSWORD=minio321
-export SECOND_MINIO_ENABLE_HTTPS=false
-export THIRD_MINIO_ENDPOINT=localhost:9004
-export THIRD_MINIO_USER=minio
-export THIRD_MINIO_PASSWORD=minio456
-export THIRD_MINIO_ENABLE_HTTPS=false
-export FOURTH_MINIO_ENDPOINT=localhost:9006
-export FOURTH_MINIO_USER=minio
-export FOURTH_MINIO_PASSWORD=minio654
-export FOURTH_MINIO_ENABLE_HTTPS=false
+export SILO_ENDPOINT=localhost:9000
+export SILO_USER=minio
+export SILO_PASSWORD=minio123
+export SILO_ENABLE_HTTPS=false
+export SECOND_SILO_ENDPOINT=localhost:9002
+export SECOND_SILO_USER=minio
+export SECOND_SILO_PASSWORD=minio321
+export SECOND_SILO_ENABLE_HTTPS=false
+export THIRD_SILO_ENDPOINT=localhost:9004
+export THIRD_SILO_USER=minio
+export THIRD_SILO_PASSWORD=minio456
+export THIRD_SILO_ENABLE_HTTPS=false
+export FOURTH_SILO_ENDPOINT=localhost:9006
+export FOURTH_SILO_USER=minio
+export FOURTH_SILO_PASSWORD=minio654
+export FOURTH_SILO_ENABLE_HTTPS=false
 ```
 
-With these set, single-instance tests (e.g. `TestAccMinioS3Bucket_basic`) only need the primary instance running: `docker compose up -d minio`. Multi-instance tests (replication, site replication) additionally need their instances up and reachable from the MinIO servers themselves, so they are best run via `docker compose run --rm test`.
+With these set, single-instance tests (e.g. `TestAccMinioS3Bucket_basic`) only need the primary instance running: `docker compose up -d silo`. Multi-instance tests (replication, site replication) additionally need their instances up and reachable from the Silo servers themselves, so they are best run via `docker compose run --rm test`.
 
 ## Running Tests
 
@@ -58,31 +58,36 @@ docker compose run --rm test
 TEST_PATTERN=TestAccMinioIAMUser docker compose run --rm test
 
 # Run with verbose output
-TF_ACC=1 go test -v ./minio -run TestAccMinioS3Bucket_basic
+TF_ACC=1 go test -v ./silo -run TestAccMinioS3Bucket_basic
 
-# Build the MinIO servers from another release, for every MinIO service at once
-MINIO_VERSION=RELEASE.2025-10-15T17-29-55Z docker compose run --rm test
+# Run every server from another Silo release
+SILO_VERSION=RELEASE.2026-12-16T00-00-00Z docker compose run --rm test
 
 # Run package tests
-go test ./minio/...
+go test ./silo/...
 ```
 
-The six MinIO services run an image built by `testdata/minio/Dockerfile`, which
-compiles the `minio` server and the `mc` client from source through the Go
-module proxy. On 2026-09-11 Docker Hub stopped serving `minio/minio` to
-anonymous clients and every CI run went red at the pull step, before a single
-test ran. The suite moved to `quay.io/minio/minio`, and on 2026-09-28 that
-registry answered `unauthorized` too. GitHub Actions runners are anonymous
-clients, so no registry MinIO controls is a safe source. The Go module proxy
-serves the source of every tagged release and checks it against the checksum
-database. `MINIO_VERSION` selects the server tag and `MC_VERSION` the client
-tag; both apply to all six services. The image sets `MC_HOST_local` from the
-root credentials of each service, so `mc ready local` and `mc admin info local`
-work inside every container. In CI, `docker-compose.ci.yml` is merged in
-through `COMPOSE_FILE` and stores the image layers in the GitHub Actions cache,
-one scope per `MINIO_VERSION`, so a run with a warm cache skips the compile.
-The override is not used locally, because the `gha` cache backend needs the
-Actions runtime credentials.
+The six object-storage services (`silo`, `kmssilo`, `ldapsilo`, `secondsilo`,
+`thirdsilo`, `fourthsilo`) run the published
+[`pgsty/silo`](https://hub.docker.com/r/pgsty/silo) image, the server this
+provider targets. `SILO_VERSION` selects the image tag for all six. Silo keeps
+MinIO's configuration names, so the servers themselves are still configured
+with `MINIO_ROOT_USER`, `MINIO_IDENTITY_LDAP_*` and the like. The image ships
+the client as `mcli` with an `mc` symlink, and each service sets
+`MC_HOST_local` from its root credentials, so `mc ready local` and
+`mc admin info local` work inside every container.
+
+The test runner is configured with `SILO_*` variables (`SILO_ENDPOINT`,
+`SECOND_SILO_USER`, `SILO_LDAP_ENABLED`). The test code is kept in step with
+upstream and reads the `MINIO_*` spelling of each, so
+`silo/internal/testenv` copies every `SILO_*` variable to its `MINIO_*` name
+when a test binary starts, unless that name is already set. A failing
+pre-check therefore names the `MINIO_*` variable; set either spelling.
+
+Until 2026-12 the services ran upstream MinIO compiled from source by
+`testdata/minio/Dockerfile`, because Docker Hub and Quay stopped serving
+`minio/minio` to anonymous clients in 2026-09. That image and its
+`docker-compose.ci.yml` build cache are gone.
 
 ## Hosted S3 Backends
 
@@ -146,7 +151,7 @@ docker run -d --name aistor -p 9100:9000 \
   quay.io/minio/aistor/minio:RELEASE.2026-09-19T17-05-25Z minio server /data --license /minio.license
 # Export the variables listed above, then:
 MINIO_ENDPOINT=localhost:9100 MINIO_AISTOR=1 TF_ACC=1 \
-  go test -v -count=1 ./minio -run '^TestAccILMPolicy_allVersionsExpiration$'
+  go test -v -count=1 ./silo -run '^TestAccILMPolicy_allVersionsExpiration$'
 ```
 
 ## Debugging a Failing Test

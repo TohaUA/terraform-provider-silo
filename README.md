@@ -47,7 +47,7 @@ Run `task build` to build the plugin or `task install` to install the developmen
 For acceptance tests with a disposable local stack:
 
 ```sh
-docker compose up -d minio secondminio thirdminio fourthminio
+docker compose up -d silo secondsilo thirdsilo fourthsilo
 task test
 docker compose down
 ```

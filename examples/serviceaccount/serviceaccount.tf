@@ -13,7 +13,6 @@ resource "silo_iam_service_account" "test_service_account" {
         "Sid":"ListAllBucket",
         "Effect": "Allow",
         "Action": "*",
-        "Principal":"*",
         "Resource": "arn:aws:s3:::*"
         }
     ]

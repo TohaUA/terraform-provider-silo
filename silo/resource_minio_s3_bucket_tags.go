@@ -165,10 +165,16 @@ func minioDeleteBucketTags(ctx context.Context, d *schema.ResourceData, meta int
 	}
 
 	if err := cfg.MinioClient.RemoveBucketTagging(ctx, bucket); err != nil {
-		if !IsS3TaggingNotImplemented(err) {
+		switch {
+		case isNoSuchBucketError(err):
+			// Silo answers NoSuchBucket for a bucket deleted outside Terraform.
+			// The tags went with the bucket, so there is nothing left to remove.
+			tflog.Info(ctx, "Bucket no longer exists; its tags are already gone")
+		case IsS3TaggingNotImplemented(err):
+			tflog.Info(ctx, "Bucket tagging is not supported by backend; skipping deletion")
+		default:
 			return NewResourceError("removing bucket tags", bucket, err)
 		}
-		tflog.Info(ctx, "Bucket tagging is not supported by backend; skipping deletion")
 	}
 	d.SetId("")
 	return nil
