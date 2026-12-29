@@ -89,6 +89,26 @@ Until 2026-12 the services ran upstream MinIO compiled from source by
 `minio/minio` to anonymous clients in 2026-09. That image and its
 `docker-compose.ci.yml` build cache are gone.
 
+## External Providers and Upgrade Tests
+
+A few tests install a provider from outside this repository:
+
+- The `_upgradeFromFirstRelease` tests create resources with the published
+  `tohaua/silo` 0.1.0, then switch to the build under test and expect an empty
+  plan and an unchanged ID. They guard state written by an earlier Silo release.
+- One access key test uses `hashicorp/random`.
+
+The Compose test runner downloads these once before the suite starts, with up
+to five attempts, into `/usr/local/terraform/provider-mirror`, and points
+Terraform at that mirror through `TF_CLI_CONFIG_FILE`. The list and versions
+live in `testdata/provider-mirror/main.tf`; a test that asks for a provider or
+version not listed there fails at `terraform init`. Outside the Compose runner
+there is no mirror and Terraform downloads the providers itself.
+
+The tests never install `aminueza/minio`. Upstream writes its upgrade tests
+against that provider; after an upstream sync, point any new ones at
+`tohaua/silo` and assert the ID that release writes.
+
 ## Hosted S3 Backends
 
 `.github/workflows/hosted-backends.yml` runs the same S3 subset as the Garage

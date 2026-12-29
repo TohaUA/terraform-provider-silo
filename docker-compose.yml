@@ -187,6 +187,22 @@ services:
         ln -sf $$TERRAFORM_BIN /usr/local/bin/terraform
         go mod download
         go mod verify
+        # Download the providers the tests install from outside this repo once,
+        # with retries, and serve them from disk during the run. A release
+        # download that times out mid-suite would otherwise fail a test.
+        PROVIDER_MIRROR=/usr/local/terraform/provider-mirror
+        for attempt in 1 2 3 4 5; do
+          if terraform -chdir=testdata/provider-mirror providers mirror "$$PROVIDER_MIRROR"; then
+            break
+          fi
+          if [ "$$attempt" = 5 ]; then
+            echo "Could not download the external test providers after 5 attempts" >&2
+            exit 1
+          fi
+          echo "Provider download failed (attempt $$attempt of 5); retrying in 15s..."
+          sleep 15
+        done
+        export TF_CLI_CONFIG_FILE=/app/testdata/provider-mirror/terraformrc
         echo 'Running tests...'
         # -p 1 runs the silo and silo/identitytest packages one after the
         # other: both use the same Silo servers, and tests in silo restart them.

@@ -72,7 +72,7 @@ func TestAccMinioS3Object_nestedKey(t *testing.T) {
 	})
 }
 
-func TestAccMinioS3Object_upgradeFromOldID(t *testing.T) {
+func TestAccMinioS3Object_upgradeFromFirstRelease(t *testing.T) {
 	rInt := acctest.RandInt()
 	resourceName := "minio_s3_object.test"
 
@@ -83,14 +83,14 @@ func TestAccMinioS3Object_upgradeFromOldID(t *testing.T) {
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"minio": {
-						Source:            "aminueza/minio",
-						VersionConstraint: "3.46.4",
+						Source:            "tohaua/silo",
+						VersionConstraint: "0.1.0",
 					},
 				},
 				Config: testAccMinioS3ObjectConfigBasic(rInt),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckMinioS3ObjectExists(resourceName),
-					resource.TestCheckResourceAttr(resourceName, "id", "test-object"),
+					resource.TestCheckResourceAttr(resourceName, "id", fmt.Sprintf("tf-test-bucket-%d/test-object", rInt)),
 				),
 			},
 			{

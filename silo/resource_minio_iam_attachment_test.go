@@ -470,7 +470,7 @@ func TestAccMinioIAMGroupPolicyAttachment_groupDeletedOutsideTerraform(t *testin
 	})
 }
 
-func TestAccMinioIAMUserPolicyAttachment_upgradeFromOldID(t *testing.T) {
+func TestAccMinioIAMUserPolicyAttachment_upgradeFromFirstRelease(t *testing.T) {
 	userName := "tfacc-usr-upg-" + acctest.RandString(6)
 	policyName := "tfacc-pol-upg-" + acctest.RandString(6)
 	resourceName := "minio_iam_user_policy_attachment.test"
@@ -484,13 +484,13 @@ func TestAccMinioIAMUserPolicyAttachment_upgradeFromOldID(t *testing.T) {
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"minio": {
-						Source:            "aminueza/minio",
-						VersionConstraint: "3.46.4",
+						Source:            "tohaua/silo",
+						VersionConstraint: "0.1.0",
 					},
 				},
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestMatchResourceAttr(resourceName, "id", regexp.MustCompile("^"+regexp.QuoteMeta(userName)+"-")),
+					resource.TestCheckResourceAttr(resourceName, "id", expectedID),
 				),
 			},
 			{
@@ -510,7 +510,7 @@ func TestAccMinioIAMUserPolicyAttachment_upgradeFromOldID(t *testing.T) {
 	})
 }
 
-func TestAccMinioIAMGroupPolicyAttachment_upgradeFromOldID(t *testing.T) {
+func TestAccMinioIAMGroupPolicyAttachment_upgradeFromFirstRelease(t *testing.T) {
 	groupName := "tfacc-grp-upg-" + acctest.RandString(6)
 	policyName := "tfacc-pol-upg-" + acctest.RandString(6)
 	resourceName := "minio_iam_group_policy_attachment.test"
@@ -524,13 +524,13 @@ func TestAccMinioIAMGroupPolicyAttachment_upgradeFromOldID(t *testing.T) {
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"minio": {
-						Source:            "aminueza/minio",
-						VersionConstraint: "3.46.4",
+						Source:            "tohaua/silo",
+						VersionConstraint: "0.1.0",
 					},
 				},
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestMatchResourceAttr(resourceName, "id", regexp.MustCompile("^"+regexp.QuoteMeta(groupName)+"-")),
+					resource.TestCheckResourceAttr(resourceName, "id", expectedID),
 				),
 			},
 			{
@@ -550,7 +550,7 @@ func TestAccMinioIAMGroupPolicyAttachment_upgradeFromOldID(t *testing.T) {
 	})
 }
 
-func TestAccMinioIAMGroupUserAttachment_upgradeFromOldID(t *testing.T) {
+func TestAccMinioIAMGroupUserAttachment_upgradeFromFirstRelease(t *testing.T) {
 	groupName := "tfacc-grp-upg-" + acctest.RandString(6)
 	userName := "tfacc-usr-upg-" + acctest.RandString(6)
 	resourceName := "minio_iam_group_user_attachment.test"
@@ -563,13 +563,13 @@ func TestAccMinioIAMGroupUserAttachment_upgradeFromOldID(t *testing.T) {
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"minio": {
-						Source:            "aminueza/minio",
-						VersionConstraint: "3.46.4",
+						Source:            "tohaua/silo",
+						VersionConstraint: "0.1.0",
 					},
 				},
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestMatchResourceAttr(resourceName, "id", regexp.MustCompile("^"+regexp.QuoteMeta(expectedID)+"[0-9a-f]+$")),
+					resource.TestCheckResourceAttr(resourceName, "id", expectedID),
 				),
 			},
 			{

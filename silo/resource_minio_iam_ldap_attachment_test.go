@@ -250,9 +250,7 @@ resource "minio_iam_ldap_group_policy_attachment" "test" {
 `, groupDN, policyName)
 }
 
-func TestAccMinioIAMLDAPPolicyAttachment_upgradeLegacyStateID(t *testing.T) {
-	t.Setenv("TF_ACC_PROVIDER_NAMESPACE", "aminueza")
-
+func TestAccMinioIAMLDAPPolicyAttachment_upgradeFromFirstRelease(t *testing.T) {
 	userDN := os.Getenv("MINIO_LDAP_TEST_USER_DN")
 	groupDN := os.Getenv("MINIO_LDAP_TEST_GROUP_DN")
 	ldapServer := os.Getenv("LDAP_MINIO_ENDPOINT")
@@ -279,15 +277,7 @@ resource "minio_iam_ldap_group_policy_attachment" "test" {
 }
 `, ldapServer, ldapUser, ldapPassword, ldapSSL, userDN, groupDN)
 
-	upgradedCfg := fmt.Sprintf(`
-terraform {
-  required_providers {
-    minio = {
-      source = "aminueza/minio"
-    }
-  }
-}
-%s`, legacyCfg)
+	upgradedCfg := legacyCfg
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() { testAccLDAPAttachmentPreCheck(t) },
@@ -299,14 +289,14 @@ terraform {
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"minio": {
-						Source:            "aminueza/minio",
-						VersionConstraint: "3.46.4",
+						Source:            "tohaua/silo",
+						VersionConstraint: "0.1.0",
 					},
 				},
 				Config: legacyCfg,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("minio_iam_ldap_user_policy_attachment.test", "id", fmt.Sprintf("readonly/%s", userDN)),
-					resource.TestCheckResourceAttr("minio_iam_ldap_group_policy_attachment.test", "id", fmt.Sprintf("readonly/%s", groupDN)),
+					resource.TestCheckResourceAttr("minio_iam_ldap_user_policy_attachment.test", "id", fmt.Sprintf("%s/readonly", userDN)),
+					resource.TestCheckResourceAttr("minio_iam_ldap_group_policy_attachment.test", "id", fmt.Sprintf("%s/readonly", groupDN)),
 				),
 			},
 			{
