@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.3.0...v0.4.0) (2026-12-29)
+
+### Features
+
+* sync upstream v3.49.0-v3.49.1 (list resources, lifecycle days=0, policy conditions) ([#8](https://github.com/TohaUA/terraform-provider-silo/issues/8)) ([e185e5f](https://github.com/TohaUA/terraform-provider-silo/commit/e185e5fbb38c8f9f49bf7807d0f857ac9930cc23))
+
 ## [0.3.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.2.0...v0.3.0) (2026-12-29)
 
 ### Features

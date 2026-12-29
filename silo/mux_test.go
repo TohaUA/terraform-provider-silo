@@ -2,6 +2,7 @@ package silo
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
@@ -98,6 +99,58 @@ func TestMuxServerServesActions(t *testing.T) {
 		if _, ok := resp.ActionSchemas[name]; !ok {
 			t.Errorf("action %s is not served; the mux advertises %d actions", name, len(resp.ActionSchemas))
 		}
+	}
+}
+
+func TestMuxServerServesListResources(t *testing.T) {
+	ctx := context.Background()
+
+	server, err := MuxProviderServer(ctx)
+	if err != nil {
+		t.Fatalf("building the mux server: %s", err)
+	}
+
+	resp, err := server.GetProviderSchema(ctx, &tfprotov6.GetProviderSchemaRequest{})
+	if err != nil {
+		t.Fatalf("reading the provider schema: %s", err)
+	}
+	for _, d := range resp.Diagnostics {
+		if d.Severity == tfprotov6.DiagnosticSeverityError {
+			t.Fatalf("provider schema: %s: %s", d.Summary, d.Detail)
+		}
+	}
+
+	metadataResp, err := server.GetMetadata(ctx, &tfprotov6.GetMetadataRequest{})
+	if err != nil {
+		t.Fatalf("reading the provider metadata: %s", err)
+	}
+	var advertised []string
+	for _, lr := range metadataResp.ListResources {
+		advertised = append(advertised, lr.TypeName)
+	}
+
+	wantListResources := []string{
+		"silo_s3_bucket",
+		"minio_s3_bucket",
+		"silo_iam_user",
+		"minio_iam_user",
+		"silo_iam_group",
+		"minio_iam_group",
+		"silo_iam_policy",
+		"minio_iam_policy",
+		"silo_iam_service_account",
+		"minio_iam_service_account",
+	}
+	for _, typeName := range wantListResources {
+		if _, ok := resp.ListResourceSchemas[typeName]; !ok {
+			t.Errorf("no list resource schema for %s", typeName)
+		}
+		if !slices.Contains(advertised, typeName) {
+			t.Errorf("GetMetadata does not advertise the %s list resource", typeName)
+		}
+	}
+	if len(resp.ListResourceSchemas) != len(wantListResources) {
+		t.Errorf("list resource schemas = %d, want %d", len(resp.ListResourceSchemas), len(wantListResources))
 	}
 }
 
