@@ -38,7 +38,9 @@ func TestMirrorSiloEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	MirrorSiloEnv()
+	if err := MirrorSiloEnv(); err != nil {
+		t.Fatal(err)
+	}
 
 	if got := os.Getenv("THIRD_MINIO_ENDPOINT"); got != "thirdsilo:9000" {
 		t.Errorf("THIRD_MINIO_ENDPOINT = %q, want the mirrored thirdsilo:9000", got)

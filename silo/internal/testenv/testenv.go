@@ -7,6 +7,7 @@
 package testenv
 
 import (
+	"fmt"
 	"os"
 	"strings"
 )
@@ -26,7 +27,7 @@ func MirrorName(name string) (string, bool) {
 
 // MirrorSiloEnv sets, for every SILO_* variable in the environment, the
 // MINIO_* variable of the same meaning, unless that one is already set.
-func MirrorSiloEnv() {
+func MirrorSiloEnv() error {
 	for _, kv := range os.Environ() {
 		name, value, _ := strings.Cut(kv, "=")
 		target, ok := MirrorName(name)
@@ -36,6 +37,9 @@ func MirrorSiloEnv() {
 		if _, set := os.LookupEnv(target); set {
 			continue
 		}
-		_ = os.Setenv(target, value)
+		if err := os.Setenv(target, value); err != nil {
+			return fmt.Errorf("mirroring %s to %s: %w", name, target, err)
+		}
 	}
+	return nil
 }
