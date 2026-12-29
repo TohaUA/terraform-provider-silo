@@ -614,9 +614,7 @@ func TestAccMinioGroupMembership_importLifecycle(t *testing.T) {
 	})
 }
 
-func TestAccMinioGroupMembership_upgradeFromLegacyStateID(t *testing.T) {
-	t.Setenv("TF_ACC_PROVIDER_NAMESPACE", "aminueza")
-
+func TestAccMinioGroupMembership_upgradeFromFirstRelease(t *testing.T) {
 	rString := acctest.RandString(8)
 	groupName := fmt.Sprintf("tf-acc-group-gm-upg-%s", rString)
 	userName := fmt.Sprintf("tf-acc-user-gm-upg-%s", rString)
@@ -624,17 +622,7 @@ func TestAccMinioGroupMembership_upgradeFromLegacyStateID(t *testing.T) {
 
 	var group madmin.GroupDesc
 	legacyCfg := testAccMinioGroupMemberConfig(groupName, userName, membershipName)
-	upgradedCfg := fmt.Sprintf(`
-terraform {
-  required_providers {
-    minio = {
-      source = "aminueza/minio"
-    }
-  }
-}
-
-provider "minio" {}
-%s`, legacyCfg)
+	upgradedCfg := legacyCfg
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { testAccPreCheck(t) },
@@ -643,14 +631,14 @@ provider "minio" {}
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"minio": {
-						Source:            "aminueza/minio",
-						VersionConstraint: "3.46.4",
+						Source:            "tohaua/silo",
+						VersionConstraint: "0.1.0",
 					},
 				},
 				Config: legacyCfg,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckMinioGroupMembershipExists("minio_iam_group_membership.team", &group),
-					resource.TestCheckResourceAttr("minio_iam_group_membership.team", "id", membershipName),
+					resource.TestCheckResourceAttr("minio_iam_group_membership.team", "id", groupName),
 				),
 			},
 			{
