@@ -26,7 +26,6 @@ resource "silo_iam_policy" "test_policy" {
       "Sid":"ListAllBucket",
       "Effect": "Allow",
       "Action": ["s3:PutObject"],
-      "Principal":"*",
       "Resource": "arn:aws:s3:::state-terraform-s3/*"
     }
   ]
