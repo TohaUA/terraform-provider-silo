@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+### Features
+
+* harden silo parity, config locking, and docs ([#5](https://github.com/TohaUA/terraform-provider-silo/issues/5)) ([45acea2](https://github.com/TohaUA/terraform-provider-silo/commit/45acea2b7142d31be096ad75a946c8f61eba48ae))
+
 ## [0.2.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 ### Features
