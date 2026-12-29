@@ -21,7 +21,7 @@ description: |-
 
 ## Import
 
-`minio_prometheus_bearer_token` cannot be imported. Tokens are signed locally
+`silo_prometheus_bearer_token` cannot be imported. Tokens are signed locally
 by the provider and MinIO keeps no copy on the server, so neither the token nor
 its expiry can be recovered. Use a `moved` block or `terraform state mv` to move
 existing resources between configurations.
@@ -32,7 +32,7 @@ existing resources between configurations.
 - Tokens are generated locally using the provider's access and secret keys.
 - The token is stored in Terraform state as a sensitive value.
 - Use appropriate expiry durations based on your security requirements.
-- MinIO keeps no copy of the token, so it cannot be revoked. Issuing a new token, by changing `expires_in` or running `terraform apply -replace=minio_prometheus_bearer_token.example`, does not invalidate the old one: it stays valid until its own expiry.
+- MinIO keeps no copy of the token, so it cannot be revoked. Issuing a new token, by changing `expires_in` or running `terraform apply -replace=silo_prometheus_bearer_token.example`, does not invalidate the old one: it stays valid until its own expiry.
 - `terraform destroy` only removes the token from state. The token itself stays valid until it expires. To invalidate every token at once, rotate the credentials it was signed with.
 
 ## Token Expiry

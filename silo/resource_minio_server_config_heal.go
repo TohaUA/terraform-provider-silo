@@ -67,7 +67,10 @@ func minioServerConfigHealSet(ctx context.Context, d *schema.ResourceData, meta 
 	}
 
 	configString := "heal " + strings.Join(parts, " ")
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := admin.SetConfigKV(ctx, configString)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting heal configuration", "heal", err)
 	}
@@ -105,7 +108,10 @@ func minioServerConfigHealRead(ctx context.Context, d *schema.ResourceData, meta
 
 func minioServerConfigHealDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	admin := meta.(*S3MinioClient).S3Admin
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := admin.DelConfigKV(ctx, "heal")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

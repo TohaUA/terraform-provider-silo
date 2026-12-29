@@ -23,7 +23,7 @@ func resourceMinioILMPolicy() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
-		Description: "`minio_ilm_policy` handles lifecycle settings for a given `minio_s3_bucket`.",
+		Description: "`silo_ilm_policy` handles lifecycle settings for a given `silo_s3_bucket`.",
 		Schema: map[string]*schema.Schema{
 			"bucket": {
 				Type:         schema.TypeString,

@@ -14,7 +14,7 @@ func dataSourceMinioKMSKeys() *schema.Resource {
 	return &schema.Resource{
 		Description: "Lists the keys held by the KMS the MinIO server is configured with. " +
 			"Use it to discover which key IDs exist before referring to one in " +
-			"`minio_s3_bucket_server_side_encryption`, or to assert that a key a configuration " +
+			"`silo_s3_bucket_server_side_encryption`, or to assert that a key a configuration " +
 			"depends on is present.",
 		ReadContext: dataSourceMinioKMSKeysRead,
 		Schema: map[string]*schema.Schema{
@@ -33,7 +33,7 @@ func dataSourceMinioKMSKeys() *schema.Resource {
 						"name": {
 							Type:        schema.TypeString,
 							Computed:    true,
-							Description: "Key name, which is the `key_id` a `minio_kms_key` resource uses.",
+							Description: "Key name, which is the `key_id` a `silo_kms_key` resource uses.",
 						},
 						"created_at": {
 							Type:        schema.TypeString,

@@ -244,7 +244,10 @@ func minioServerConfigApiSet(ctx context.Context, d *schema.ResourceData, meta i
 	}
 
 	configString := "api " + strings.Join(parts, " ")
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := admin.SetConfigKV(ctx, configString)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting api configuration", "api", err)
 	}
@@ -368,7 +371,10 @@ func validateServerConfigAPIReplicationMaxLrgWorkers(v interface{}, p cty.Path) 
 
 func minioServerConfigApiDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	admin := meta.(*S3MinioClient).S3Admin
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := admin.DelConfigKV(ctx, "api")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

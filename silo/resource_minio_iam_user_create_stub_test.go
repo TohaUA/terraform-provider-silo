@@ -75,11 +75,11 @@ func TestResourceMinioIAMUserCreateFailsWhenUserExists(t *testing.T) {
 	if !diags.HasError() {
 		t.Fatalf("expected Create to fail for existing user %q, but it succeeded", name)
 	}
-	wantMsg := fmt.Sprintf("minio_iam_user %q already exists", name)
+	wantMsg := fmt.Sprintf("silo_iam_user %q already exists", name)
 	if !strings.Contains(diags[0].Summary, wantMsg) {
 		t.Errorf("expected error containing %q, got %q", wantMsg, diags[0].Summary)
 	}
-	if !strings.Contains(diags[0].Summary, "terraform import minio_iam_user.<name> "+name) {
+	if !strings.Contains(diags[0].Summary, "terraform import silo_iam_user.<name> "+name) {
 		t.Errorf("expected error to contain the import hint, got %q", diags[0].Summary)
 	}
 	mu.Lock()
@@ -163,7 +163,7 @@ func TestResourceMinioIAMUserCreateFailsWhenUserExistsDisabled(t *testing.T) {
 	if !diags.HasError() {
 		t.Fatalf("expected Create to fail for disabled existing user %q, but it succeeded", name)
 	}
-	wantMsg := fmt.Sprintf("minio_iam_user %q already exists", name)
+	wantMsg := fmt.Sprintf("silo_iam_user %q already exists", name)
 	if !strings.Contains(diags[0].Summary, wantMsg) {
 		t.Errorf("expected error containing %q, got %q", wantMsg, diags[0].Summary)
 	}

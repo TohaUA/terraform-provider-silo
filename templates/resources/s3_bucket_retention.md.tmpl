@@ -9,7 +9,7 @@ description: |-
 
 {{ .Description | trimspace }}
 
-`minio_s3_bucket_object_lock_configuration` manages the same default object
+`silo_s3_bucket_object_lock_configuration` manages the same default object
 lock retention, and destroying either resource clears it. Set the default
 retention in one of the two, not both.
 
@@ -29,5 +29,5 @@ Import is supported using the following syntax:
 
 ```shell
 # S3 bucket retention configurations can be imported using the bucket name
-terraform import minio_s3_bucket_retention.example bucket-name
+terraform import silo_s3_bucket_retention.example bucket-name
 ```

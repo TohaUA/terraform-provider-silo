@@ -23,7 +23,20 @@ func NewServiceRestartAction() action.Action {
 	}
 }
 
+func NewMinioServiceRestartAction() action.Action {
+	return &serviceRestartAction{
+		settleDelay:      serviceRestartDefaultSettleDelay,
+		pollInterval:     serviceRestartDefaultPollInterval,
+		typeNameOverride: "minio_service_restart",
+		deprecation:      "Use silo_service_restart instead.",
+	}
+}
+
 func (a *serviceRestartAction) Metadata(_ context.Context, req action.MetadataRequest, resp *action.MetadataResponse) {
+	if a.typeNameOverride != "" {
+		resp.TypeName = a.typeNameOverride
+		return
+	}
 	resp.TypeName = req.ProviderTypeName + "_service_restart"
 }
 
@@ -31,6 +44,7 @@ func (a *serviceRestartAction) Schema(_ context.Context, _ action.SchemaRequest,
 	resp.Schema = schema.Schema{
 		Description: "Restarts the MinIO server and, by default, waits until it answers again. " +
 			"Use it to apply configuration that only takes effect after a restart, such as a new notification target.",
+		DeprecationMessage: a.deprecation,
 		Attributes: map[string]schema.Attribute{
 			"wait_for_ready": schema.BoolAttribute{
 				Optional:    true,
@@ -79,7 +93,11 @@ func (a *serviceRestartAction) Invoke(ctx context.Context, req action.InvokeRequ
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	if !requireMinioAdminAPI(ctx, admin, a.config.S3HostPort, "silo_service_restart", "restarts the server", "Nothing was restarted.", &resp.Diagnostics) {
+	actionName := "silo_service_restart"
+	if a.typeNameOverride != "" {
+		actionName = a.typeNameOverride
+	}
+	if !requireMinioAdminAPI(ctx, admin, a.config.S3HostPort, actionName, "restarts the server", "Nothing was restarted.", &resp.Diagnostics) {
 		return
 	}
 

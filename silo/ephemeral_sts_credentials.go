@@ -26,6 +26,13 @@ func NewMinioSTSCredentialsEphemeralResource() ephemeral.EphemeralResource {
 	}
 }
 
+func (r *stsCredentialsEphemeralResource) typeName() string {
+	if r.typeNameOverride != "" {
+		return r.typeNameOverride
+	}
+	return "silo_sts_credentials"
+}
+
 func (r *stsCredentialsEphemeralResource) Metadata(_ context.Context, req ephemeral.MetadataRequest, resp *ephemeral.MetadataResponse) {
 	if r.typeNameOverride != "" {
 		resp.TypeName = r.typeNameOverride
@@ -117,7 +124,7 @@ func (r *stsCredentialsEphemeralResource) Open(ctx context.Context, req ephemera
 	if r.config.AssumeRoleARN != "" || r.config.AssumeRoleSessionName != "" || r.config.WebIdentityToken != "" || r.config.WebIdentityTokenFile != "" {
 		resp.Diagnostics.AddError(
 			"Provider uses assumed credentials",
-			"minio_sts_credentials signs its AssumeRole request with the static credentials in the provider configuration, so it would issue credentials outside the scope the provider's assume_role or assume_role_with_web_identity block establishes. MinIO also rejects AssumeRole requests made with temporary credentials, so chaining is not possible. Use a provider configuration with static credentials for this ephemeral resource.",
+			r.typeName()+" signs its AssumeRole request with the static credentials in the provider configuration, so it would issue credentials outside the scope the provider's assume_role or assume_role_with_web_identity block establishes. MinIO also rejects AssumeRole requests made with temporary credentials, so chaining is not possible. Use a provider configuration with static credentials for this ephemeral resource.",
 		)
 		return
 	}
@@ -125,7 +132,7 @@ func (r *stsCredentialsEphemeralResource) Open(ctx context.Context, req ephemera
 	if r.config.S3SessionToken != "" {
 		resp.Diagnostics.AddError(
 			"Provider uses temporary credentials",
-			"minio_sts_credentials cannot derive credentials from a session token: MinIO rejects AssumeRole requests made with temporary credentials. Use a provider configuration with static credentials for this ephemeral resource.",
+			r.typeName()+" cannot derive credentials from a session token: MinIO rejects AssumeRole requests made with temporary credentials. Use a provider configuration with static credentials for this ephemeral resource.",
 		)
 		return
 	}

@@ -2,12 +2,12 @@
 page_title: "silo_server_config_site Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
-  Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by minio_server_config_region; when region is set here it takes precedence over the legacy region for the region MinIO reports.
+  Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by silo_server_config_region; when region is set here it takes precedence over the legacy region for the region MinIO reports.
 ---
 
 # silo_server_config_site (Resource)
 
-Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by `minio_server_config_region`; when `region` is set here it takes precedence over the legacy region for the region MinIO reports.
+Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by `silo_server_config_region`; when `region` is set here it takes precedence over the legacy region for the region MinIO reports.
 
 **NOTE:** After the server restarts, the site region is the region MinIO checks S3 request signatures against. Set the provider's `minio_region` (and the region of every other S3 client) to the same value: with `region = "eu-west-1"` and `minio_region` still at `us-east-1`, every bucket and object call fails with `AuthorizationHeaderMalformed`, while admin calls keep working.
 

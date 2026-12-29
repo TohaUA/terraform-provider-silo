@@ -1,73 +1,74 @@
-# MinIO provider — data sources reference
+# Silo/MinIO provider — data sources reference
 
-Data sources read existing MinIO state into your config (or build policy JSON).
-Argument names verified against `aminueza/minio` generated docs. For a source not
-detailed here, run `terraform providers schema -json` or see
-`https://registry.terraform.io/providers/aminueza/minio/latest/docs/data-sources/<name>`.
+Data sources read existing MinIO/Silo state into your config (or build policy JSON).
+Argument names verified against `tohaua/silo` (fork of `aminueza/minio`) generated
+docs. For a source not detailed here, run `terraform providers schema -json` or see
+`https://registry.terraform.io/providers/tohaua/silo/latest/docs/data-sources/<name>`
+(URL omits the `silo_` prefix).
 
 ## Full inventory
 
 ### IAM
-- `minio_iam_policy_document` — build AWS-IAM-style policy JSON (`.json` output).
-- `minio_iam_policy` — read a managed policy.
-- `minio_iam_user` / `minio_iam_users` — read one user / list users.
-- `minio_iam_group` / `minio_iam_groups` — read one group / list groups.
-- `minio_iam_user_policies` — policies attached to a user.
-- `minio_iam_service_accounts` — list service accounts.
-- `minio_iam_export` — export IAM entities.
+- `silo_iam_policy_document` — build AWS-IAM-style policy JSON (`.json` output).
+- `silo_iam_policy` — read a managed policy.
+- `silo_iam_user` / `silo_iam_users` — read one user / list users.
+- `silo_iam_group` / `silo_iam_groups` — read one group / list groups.
+- `silo_iam_user_policies` — policies attached to a user.
+- `silo_iam_service_accounts` — list service accounts.
+- `silo_iam_export` — export IAM entities.
 
 ### S3 bucket & object
-- `minio_s3_bucket` / `minio_s3_buckets` — read one bucket / list buckets.
-- `minio_s3_object` / `minio_s3_objects` — read one object / list objects.
-- `minio_s3_bucket_policy` — bucket policy JSON.
-- `minio_s3_bucket_tags` — bucket tags.
-- `minio_s3_bucket_versioning` — versioning state.
-- `minio_s3_bucket_encryption` — SSE config.
-- `minio_s3_bucket_notification_config` — notification config.
-- `minio_s3_bucket_cors_config` — CORS config.
-- `minio_s3_bucket_retention` — default retention.
-- `minio_s3_bucket_quota` — quota.
-- `minio_s3_bucket_object_lock_configuration` — object-lock config.
-- `minio_s3_bucket_replication` — replication rules.
-- `minio_s3_bucket_replication_status` / `minio_s3_bucket_replication_metrics` — replication health/metrics.
-- `minio_s3_bucket_anonymous_access` — current anonymous access.
+- `silo_s3_bucket` / `silo_s3_buckets` — read one bucket / list buckets.
+- `silo_s3_object` / `silo_s3_objects` — read one object / list objects.
+- `silo_s3_bucket_policy` — bucket policy JSON.
+- `silo_s3_bucket_tags` — bucket tags.
+- `silo_s3_bucket_versioning` — versioning state.
+- `silo_s3_bucket_encryption` — SSE config.
+- `silo_s3_bucket_notification_config` — notification config.
+- `silo_s3_bucket_cors_config` — CORS config.
+- `silo_s3_bucket_retention` — default retention.
+- `silo_s3_bucket_quota` — quota.
+- `silo_s3_bucket_object_lock_configuration` — object-lock config.
+- `silo_s3_bucket_replication` — replication rules.
+- `silo_s3_bucket_replication_status` / `silo_s3_bucket_replication_metrics` — replication health/metrics.
+- `silo_s3_bucket_anonymous_access` — current anonymous access.
 
 ### ILM / KMS
-- `minio_ilm_policy` — lifecycle config.
-- `minio_ilm_tiers` / `minio_ilm_tier_stats` — remote tiers and their stats.
-- `minio_kms_status` / `minio_kms_metrics` — KMS health/metrics.
+- `silo_ilm_policy` — lifecycle config.
+- `silo_ilm_tiers` / `silo_ilm_tier_stats` — remote tiers and their stats.
+- `silo_kms_status` / `silo_kms_metrics` — KMS health/metrics.
 
 ### Server / cluster info (no required args — great for inspection)
-- `minio_server_info` — version, edition, deployment id, per-server drives.
-- `minio_account_info` — account/usage info.
-- `minio_storage_info` — total/used/available space, disk counts/states.
-- `minio_data_usage` — data usage stats.
-- `minio_health_status` — healthy/live/ready/quorum booleans.
-- `minio_config_history` — config change history.
-- `minio_license_info` — license info.
-- `minio_prometheus_scrape_config` — Prometheus scrape config.
-- `minio_pool_status` / `minio_pool_rebalance_status` — pool state / rebalance progress.
-- `minio_bucket_metadata_export` — export bucket metadata.
+- `silo_server_info` — version, edition, deployment id, per-server drives.
+- `silo_account_info` — account/usage info.
+- `silo_storage_info` — total/used/available space, disk counts/states.
+- `silo_data_usage` — data usage stats.
+- `silo_health_status` — healthy/live/ready/quorum booleans.
+- `silo_config_history` — config change history.
+- `silo_license_info` — license info.
+- `silo_prometheus_scrape_config` — Prometheus scrape config.
+- `silo_pool_status` / `silo_pool_rebalance_status` — pool state / rebalance progress.
+- `silo_bucket_metadata_export` — export bucket metadata.
 
 ### Batch
-- `minio_batch_jobs` — list batch jobs.
-- `minio_batch_job_template` — generate a batch job template.
+- `silo_batch_jobs` — list batch jobs.
+- `silo_batch_job_template` — generate a batch job template.
 
 ### Notification targets
-- `minio_notify_webhook`, `minio_notify_amqp`, `minio_notify_kafka`,
-  `minio_notify_mqtt`, `minio_notify_nats`, `minio_notify_nsq`,
-  `minio_notify_mysql`, `minio_notify_postgres`,
-  `minio_notify_elasticsearch`, `minio_notify_redis`.
+- `silo_notify_webhook`, `silo_notify_amqp`, `silo_notify_kafka`,
+  `silo_notify_mqtt`, `silo_notify_nats`, `silo_notify_nsq`,
+  `silo_notify_mysql`, `silo_notify_postgres`,
+  `silo_notify_elasticsearch`, `silo_notify_redis`.
 
 ---
 
 ## Exact schemas (common)
 
-### `minio_iam_policy_document` — the policy JSON builder
+### `silo_iam_policy_document` — the policy JSON builder
 Use this instead of hand-writing policy JSON, then feed `.json` into a
-`minio_iam_policy` / `minio_iam_group_policy` / service-account `policy`.
+`silo_iam_policy` / `silo_iam_group_policy` / service-account `policy`.
 ```hcl
-data "minio_iam_policy_document" "this" {
+data "silo_iam_policy_document" "this" {
   version       = "2012-10-17"   # optional
   policy_id     = "..."          # optional
   source_json   = "..."          # optional base doc to extend  (NOTE: singular, not source_policy)
@@ -94,27 +95,27 @@ Gotchas: it's `resources`/`not_resources` (plural lists) and `principal`/`not_pr
 (singular strings); merge args are `source_json` / `override_json` (singular), **not**
 `source_policy`/`override_policy_documents`.
 
-### `minio_s3_bucket` / `minio_s3_buckets`
+### `silo_s3_bucket` / `silo_s3_buckets`
 ```hcl
-data "minio_s3_bucket" "one" {
+data "silo_s3_bucket" "one" {
   bucket = "my-bucket"           # REQUIRED
 }
 # exports: object_lock_enabled (bool), policy (string), region (string), versioning_enabled (bool)
 
-data "minio_s3_buckets" "all" {
+data "silo_s3_buckets" "all" {
   name_prefix = "app-"           # optional
 }
 # exports: buckets = [{ name, creation_date }]
 ```
 
-### `minio_iam_user` / `minio_iam_users`
+### `silo_iam_user` / `silo_iam_users`
 ```hcl
-data "minio_iam_user" "one" {
+data "silo_iam_user" "one" {
   name = "alice"                 # REQUIRED
 }
 # exports: status, member_of_groups ([]string), policy_names ([]string), tags (map)
 
-data "minio_iam_users" "list" {
+data "silo_iam_users" "list" {
   name_prefix = "svc-"           # optional
   status      = "enabled"        # optional: enabled | disabled | all
 }
@@ -123,9 +124,9 @@ data "minio_iam_users" "list" {
 
 ### Inspection sources (no args)
 ```hcl
-data "minio_server_info"   "srv" {}  # version, commit, deployment_id, region, edition, servers[].drives[...]
-data "minio_health_status" "h"   {}  # healthy, live, ready, read_quorum, write_quorum, safe_for_maintenance
-data "minio_storage_info"  "s"   {}  # total_space, used_space, available_space, disk_count, online/offline_disks, disks[...]
+data "silo_server_info"   "srv" {}  # version, commit, deployment_id, region, edition, servers[].drives[...]
+data "silo_health_status" "h"   {}  # healthy, live, ready, read_quorum, write_quorum, safe_for_maintenance
+data "silo_storage_info"  "s"   {}  # total_space, used_space, available_space, disk_count, online/offline_disks, disks[...]
 ```
 Use these to confirm the cluster is healthy and to read region/edition before
 authoring config that depends on them.

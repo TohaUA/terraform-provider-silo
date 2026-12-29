@@ -50,7 +50,10 @@ func minioCreateIdpTLS(ctx context.Context, d *schema.ResourceData, meta interfa
 
 	tflog.Debug(ctx, "Creating identity_tls configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, idpTLSSubsystem+" "+buildIdpTLSCfgData(config))
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("creating identity_tls configuration", idpTLSSubsystem, err)
 	}
@@ -119,7 +122,10 @@ func minioUpdateIdpTLS(ctx context.Context, d *schema.ResourceData, meta interfa
 
 	tflog.Debug(ctx, "Updating identity_tls configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, idpTLSSubsystem+" "+buildIdpTLSCfgData(config))
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("updating identity_tls configuration", idpTLSSubsystem, err)
 	}
@@ -138,7 +144,11 @@ func minioDeleteIdpTLS(ctx context.Context, d *schema.ResourceData, meta interfa
 
 	tflog.Debug(ctx, "Deleting identity_tls configuration")
 
-	if _, err := config.MinioAdmin.DelConfigKV(ctx, idpTLSSubsystem); err != nil && !isSingletonConfigMissing(err) {
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	_, err := config.MinioAdmin.DelConfigKV(ctx, idpTLSSubsystem)
+	serverConfigKVLock.Unlock(lockKey)
+	if err != nil && !isSingletonConfigMissing(err) {
 		return NewResourceError("deleting identity_tls configuration", idpTLSSubsystem, err)
 	}
 

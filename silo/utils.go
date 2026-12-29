@@ -438,8 +438,14 @@ func parseMinioBool(v string) (bool, error) {
 }
 
 // parseMinioBoolOr is parseMinioBool for a key the server may print with no
-// value, as it does for an enable key left at its default. The empty value
-// reads as empty, the reading the caller had before it parsed booleans.
+// value, returning empty instead of failing when v == "". Callers choose empty
+// (or guard with v != "") to preserve their pre-#1539 defaults:
+//   - empty=false: notifyReadEnable, minioReadIdpOpenIdConfig, and
+//     allow_encryption in minioServerConfigCompressionRead.
+//   - empty=true: enable in minioReadAuditWebhook and
+//     minioServerConfigCompressionRead.
+//   - explicit v != "" guards around parseMinioBool: idp_ldap, idp_tls, and
+//     policy_plugin, which leave the attribute at its default when empty.
 func parseMinioBoolOr(v string, empty bool) (bool, error) {
 	if v == "" {
 		return empty, nil

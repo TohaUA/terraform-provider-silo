@@ -15,9 +15,9 @@ Object locking must be enabled when creating the bucket; it cannot be enabled or
 
 Useful for compliance: SEC17a-4(f), FINRA 4511(C), CFTC 1.31(c)-(d)
 
-Cleaner alternative to `minio_s3_bucket_retention` with a nested schema structure that matches the API better. Both resources write the bucket's default object lock retention, and destroying either clears it. Manage the default retention with one of the two, not both.
+Cleaner alternative to `silo_s3_bucket_retention` with a nested schema structure that matches the API better. Both resources write the bucket's default object lock retention, and destroying either clears it. Manage the default retention with one of the two, not both.
 
-## Differences from minio_s3_bucket_retention
+## Differences from silo_s3_bucket_retention
 
 - More intuitive naming
 - Nested `rule { default_retention { } }` blocks instead of flat structure
@@ -37,7 +37,7 @@ Strict mode - nobody can override, not even root. Can't delete or modify objects
 Object locking must be enabled at bucket creation; it cannot be enabled or disabled on an existing bucket.
 
 ```hcl
-resource "minio_s3_bucket" "example" {
+resource "silo_s3_bucket" "example" {
   bucket         = "my-bucket"
   object_locking = true  # Must be true
 }
@@ -108,11 +108,11 @@ resource "silo_s3_bucket_object_lock_configuration" "backups" {
 - Audit logs and security compliance
 - Legal holds for e-discovery
 
-## Migrating from minio_s3_bucket_retention
+## Migrating from silo_s3_bucket_retention
 
 ```hcl
 # Old (flat structure)
-resource "minio_s3_bucket_retention" "old" {
+resource "silo_s3_bucket_retention" "old" {
   bucket          = "my-bucket"
   mode            = "GOVERNANCE"
   unit            = "DAYS"
@@ -120,7 +120,7 @@ resource "minio_s3_bucket_retention" "old" {
 }
 
 # New (nested structure)
-resource "minio_s3_bucket_object_lock_configuration" "new" {
+resource "silo_s3_bucket_object_lock_configuration" "new" {
   bucket = "my-bucket"
 
   rule {

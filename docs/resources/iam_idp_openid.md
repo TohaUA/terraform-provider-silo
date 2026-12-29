@@ -114,10 +114,10 @@ OIDC identity provider configurations can be imported using the configuration na
 
 ```shell
 # Import the default configuration
-terraform import minio_iam_idp_openid.default _
+terraform import silo_iam_idp_openid.default _
 
 # Import a named configuration
-terraform import minio_iam_idp_openid.keycloak keycloak
+terraform import silo_iam_idp_openid.keycloak keycloak
 ```
 
 Note: `client_secret` is not returned by the MinIO API and must be set in your configuration after import.

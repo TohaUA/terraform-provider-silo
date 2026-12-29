@@ -61,7 +61,7 @@ Import is supported using the following syntax:
 
 ```shell
 # S3 bucket notifications can be imported using the bucket name
-terraform import minio_s3_bucket_notification.example bucket-name
+terraform import silo_s3_bucket_notification.example bucket-name
 ```
 
 Note: Importing replaces the entire notification configuration for the bucket. If multiple notification resources target the same bucket, only the imported resource's queue targets will be present after import.

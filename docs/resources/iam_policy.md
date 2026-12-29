@@ -9,12 +9,12 @@ description: |-
 
 
 
-`minio_iam_group_policy` also creates a canned policy and attaches it to a
-group. A `minio_iam_group_policy` with the same name manages the same
+`silo_iam_group_policy` also creates a canned policy and attaches it to a
+group. A `silo_iam_group_policy` with the same name manages the same
 canned policy: whichever of the two is created second fails to create, so
 both only end up in state after an import, and destroying either one then
 removes the canned policy managed here. To attach a policy created here to
-a group, use `minio_iam_group_policy_attachment`.
+a group, use `silo_iam_group_policy_attachment`.
 
 ## Example Usage
 
@@ -90,5 +90,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # IAM policies can be imported using the policy name
-terraform import minio_iam_policy.example policy-name
+terraform import silo_iam_policy.example policy-name
 ```

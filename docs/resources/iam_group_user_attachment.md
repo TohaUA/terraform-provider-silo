@@ -10,9 +10,9 @@ description: |-
 
 
 This resource manages a single user-to-group pair and leaves the rest of the
-group's members and the user's groups alone. `minio_iam_group_membership`
+group's members and the user's groups alone. `silo_iam_group_membership`
 for the same group owns the whole member list and
-`minio_iam_user_group_membership` for the same user owns the whole group
+`silo_iam_user_group_membership` for the same user owns the whole group
 list, so either one removes this pair on its next apply. Use only one of the
 three membership resources for a given group or user.
 
@@ -62,5 +62,5 @@ Import is supported using the following syntax (matching the resource `id` forma
 
 ```shell
 # IAM group user attachments can be imported using the format: group-name/user-name
-terraform import minio_iam_group_user_attachment.example group-name/user-name
+terraform import silo_iam_group_user_attachment.example group-name/user-name
 ```

@@ -12,7 +12,18 @@ func NewAbortIncompleteUploadsAction() action.Action {
 	return &abortIncompleteUploadsAction{}
 }
 
+func NewMinioAbortIncompleteUploadsAction() action.Action {
+	return &abortIncompleteUploadsAction{
+		typeNameOverride: "minio_s3_abort_incomplete_uploads",
+		deprecation:      "Use silo_s3_abort_incomplete_uploads instead.",
+	}
+}
+
 func (a *abortIncompleteUploadsAction) Metadata(_ context.Context, req action.MetadataRequest, resp *action.MetadataResponse) {
+	if a.typeNameOverride != "" {
+		resp.TypeName = a.typeNameOverride
+		return
+	}
 	resp.TypeName = req.ProviderTypeName + "_s3_abort_incomplete_uploads"
 }
 
@@ -20,6 +31,7 @@ func (a *abortIncompleteUploadsAction) Schema(_ context.Context, _ action.Schema
 	resp.Schema = schema.Schema{
 		Description: "Aborts the incomplete multipart uploads in a bucket, optionally only those under a key prefix, " +
 			"and frees the storage their parts hold.",
+		DeprecationMessage: a.deprecation,
 		Attributes: map[string]schema.Attribute{
 			"bucket": schema.StringAttribute{
 				Required:    true,

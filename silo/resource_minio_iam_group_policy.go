@@ -345,9 +345,9 @@ func isNoSuchGroupError(err error) bool {
 func groupPolicyExistsError(ctx context.Context, minioAdmin *madmin.AdminClient, groupName, name string) error {
 	policies, err := minioReadGroupPolicies(ctx, minioAdmin, groupName)
 	if err == nil && !Contains(policies, name) {
-		return fmt.Errorf("canned policy %q already exists but is not attached to group %q. Attach it to the group first and import it: terraform import minio_iam_group_policy.<name> %s:%s, or choose another name", name, groupName, groupName, name)
+		return fmt.Errorf("canned policy %q already exists but is not attached to group %q. Attach it to the group first and import it: terraform import silo_iam_group_policy.<name> %s:%s, or choose another name", name, groupName, groupName, name)
 	}
-	return alreadyExistsError("minio_iam_group_policy", name, fmt.Sprintf("%s:%s", groupName, name))
+	return alreadyExistsError("silo_iam_group_policy", name, fmt.Sprintf("%s:%s", groupName, name))
 }
 
 // isNoSuchUserError reports whether a madmin call failed because the user

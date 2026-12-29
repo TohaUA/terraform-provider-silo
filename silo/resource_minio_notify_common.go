@@ -40,7 +40,7 @@ func configKVLockKey(meta interface{}) string {
 func rejectExistingDynamicTarget(ctx context.Context, admin *madmin.AdminClient, subsystem, name string) error {
 	_, err := admin.GetConfigKV(ctx, notifyConfigKey(subsystem, name))
 	if err == nil {
-		return alreadyExistsError("minio_"+subsystem, name, name)
+		return alreadyExistsError("silo_"+subsystem, name, name)
 	}
 	if isNotifyTargetMissingError(err) {
 		return nil

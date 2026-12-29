@@ -9,7 +9,7 @@ description: |-
 
 
 
-`minio_iam_group_policy` creates a canned policy and attaches it to a group
+`silo_iam_group_policy` creates a canned policy and attaches it to a group
 in one resource. Do not combine the two for the same group and policy pair,
 since both manage attachment of that policy to the group.
 
@@ -74,5 +74,5 @@ Import is supported using the following syntax (matching the resource `id` forma
 
 ```shell
 # IAM group policy attachments can be imported using the format: group-name/policy-name
-terraform import minio_iam_group_policy_attachment.example group-name/policy-name
+terraform import silo_iam_group_policy_attachment.example group-name/policy-name
 ```

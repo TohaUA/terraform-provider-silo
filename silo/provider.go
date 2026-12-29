@@ -151,7 +151,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: "Skip bucket tagging API calls. Useful when your S3-compatible endpoint does not support tagging.",
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "MINIO_SKIP_BUCKET_TAGGING",
+					prefix + "SILO_SKIP_BUCKET_TAGGING", prefix + "MINIO_SKIP_BUCKET_TAGGING",
 				}, false),
 			},
 			"s3_compat_mode": {
@@ -159,7 +159,7 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Optional:    true,
 				Description: s3CompatModeDescription,
 				DefaultFunc: schema.MultiEnvDefaultFunc([]string{
-					prefix + "MINIO_S3_COMPAT_MODE",
+					prefix + "SILO_S3_COMPAT_MODE", prefix + "MINIO_S3_COMPAT_MODE",
 				}, false),
 			},
 			"minio_edition": {
@@ -174,19 +174,25 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 				Type:        schema.TypeInt,
 				Optional:    true,
 				Description: "Global HTTP request timeout in seconds for all MinIO API calls. A value of 0 or less falls back to the default of 30.",
-				DefaultFunc: envDefaultInt(prefix+"MINIO_REQUEST_TIMEOUT_SECONDS", defaultRequestTimeoutSeconds),
+				DefaultFunc: multiEnvDefaultInt([]string{
+					prefix + "SILO_REQUEST_TIMEOUT_SECONDS", prefix + "MINIO_REQUEST_TIMEOUT_SECONDS",
+				}, defaultRequestTimeoutSeconds),
 			},
 			"max_retries": {
 				Type:        schema.TypeInt,
 				Optional:    true,
 				Description: "Maximum number of attempts for operations that retry. A value of 0 or less falls back to the default of 6.",
-				DefaultFunc: envDefaultInt(prefix+"MINIO_MAX_RETRIES", defaultMaxRetries),
+				DefaultFunc: multiEnvDefaultInt([]string{
+					prefix + "SILO_MAX_RETRIES", prefix + "MINIO_MAX_RETRIES",
+				}, defaultMaxRetries),
 			},
 			"retry_delay_ms": {
 				Type:        schema.TypeInt,
 				Optional:    true,
 				Description: "Upper bound on the wait between retries, as one twentieth of that bound in milliseconds. The wait itself is random and doubles with each attempt. The default of 1000 caps the wait at 20 seconds. A value of 0 or less falls back to the default.",
-				DefaultFunc: envDefaultInt(prefix+"MINIO_RETRY_DELAY_MS", defaultRetryDelayMs),
+				DefaultFunc: multiEnvDefaultInt([]string{
+					prefix + "SILO_RETRY_DELAY_MS", prefix + "MINIO_RETRY_DELAY_MS",
+				}, defaultRetryDelayMs),
 			},
 			"assume_role": {
 				Type:        schema.TypeList,
@@ -199,7 +205,9 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: "ARN of the role to assume.",
-							DefaultFunc: schema.EnvDefaultFunc(prefix+"MINIO_ASSUME_ROLE_ARN", ""),
+							DefaultFunc: schema.MultiEnvDefaultFunc([]string{
+								prefix + "SILO_ASSUME_ROLE_ARN", prefix + "MINIO_ASSUME_ROLE_ARN",
+							}, ""),
 						},
 						"session_name": {
 							Type:        schema.TypeString,
@@ -238,13 +246,17 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 							Optional:    true,
 							Sensitive:   true,
 							Description: "OIDC/JWT token for web identity authentication.",
-							DefaultFunc: schema.EnvDefaultFunc(prefix+"MINIO_WEB_IDENTITY_TOKEN", ""),
+							DefaultFunc: schema.MultiEnvDefaultFunc([]string{
+								prefix + "SILO_WEB_IDENTITY_TOKEN", prefix + "MINIO_WEB_IDENTITY_TOKEN",
+							}, ""),
 						},
 						"web_identity_token_file": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: "Path to a file containing the OIDC/JWT token.",
-							DefaultFunc: schema.EnvDefaultFunc(prefix+"MINIO_WEB_IDENTITY_TOKEN_FILE", ""),
+							DefaultFunc: schema.MultiEnvDefaultFunc([]string{
+								prefix + "SILO_WEB_IDENTITY_TOKEN_FILE", prefix + "MINIO_WEB_IDENTITY_TOKEN_FILE",
+							}, ""),
 						},
 						"duration_seconds": {
 							Type:        schema.TypeInt,
@@ -442,9 +454,11 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 			"silo_iam_idp_openid":  resourceMinioIAMIdpOpenId(),
 			"minio_iam_idp_openid": deprecatedMinioAlias(resourceMinioIAMIdpOpenId(), "silo_iam_idp_openid"),
 			"silo_iam_idp_ldap":    resourceMinioIAMIdpLdap(),
-			"silo_iam_idp_tls":     resourceMinioIAMIdpTLS(),
-			"silo_iam_idp_plugin":  resourceMinioIAMIdpPlugin(),
 			"minio_iam_idp_ldap":   deprecatedMinioAlias(resourceMinioIAMIdpLdap(), "silo_iam_idp_ldap"),
+			"silo_iam_idp_tls":     resourceMinioIAMIdpTLS(),
+			"minio_iam_idp_tls":    deprecatedMinioAlias(resourceMinioIAMIdpTLS(), "silo_iam_idp_tls"),
+			"silo_iam_idp_plugin":  resourceMinioIAMIdpPlugin(),
+			"minio_iam_idp_plugin": deprecatedMinioAlias(resourceMinioIAMIdpPlugin(), "silo_iam_idp_plugin"),
 
 			"silo_ilm_policy":  resourceMinioILMPolicy(),
 			"minio_ilm_policy": deprecatedMinioAlias(resourceMinioILMPolicy(), "silo_ilm_policy"),
@@ -483,9 +497,13 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 			"silo_server_config_etcd":           resourceMinioServerConfigEtcd(),
 			"minio_server_config_etcd":          deprecatedMinioAlias(resourceMinioServerConfigEtcd(), "silo_server_config_etcd"),
 			"silo_server_config_ilm":            resourceMinioServerConfigILM(),
+			"minio_server_config_ilm":           deprecatedMinioAlias(resourceMinioServerConfigILM(), "silo_server_config_ilm"),
 			"silo_server_config_batch":          resourceMinioServerConfigBatch(),
+			"minio_server_config_batch":         deprecatedMinioAlias(resourceMinioServerConfigBatch(), "silo_server_config_batch"),
 			"silo_server_config_drive":          resourceMinioServerConfigDrive(),
+			"minio_server_config_drive":         deprecatedMinioAlias(resourceMinioServerConfigDrive(), "silo_server_config_drive"),
 			"silo_lambda_webhook":               resourceMinioLambdaWebhook(),
+			"minio_lambda_webhook":              deprecatedMinioAlias(resourceMinioLambdaWebhook(), "silo_lambda_webhook"),
 			"silo_logger_webhook":               resourceMinioLoggerWebhook(),
 			"minio_logger_webhook":              deprecatedMinioAlias(resourceMinioLoggerWebhook(), "silo_logger_webhook"),
 			"silo_audit_kafka":                  resourceMinioAuditKafka(),
@@ -538,19 +556,26 @@ func newProvider(envVarPrefix ...string) *schema.Provider {
 }
 
 func envDefaultInt(key string, fallback int) schema.SchemaDefaultFunc {
+	return multiEnvDefaultInt([]string{key}, fallback)
+}
+
+func multiEnvDefaultInt(keys []string, fallback int) schema.SchemaDefaultFunc {
 	return func() (interface{}, error) {
-		raw := os.Getenv(key)
-		if raw == "" {
-			return fallback, nil
+		for _, key := range keys {
+			raw := os.Getenv(key)
+			if raw == "" {
+				continue
+			}
+			value, err := strconv.Atoi(raw)
+			if errors.Is(err, strconv.ErrRange) {
+				return nil, fmt.Errorf("%s is out of range, got %q", key, raw)
+			}
+			if err != nil {
+				return nil, fmt.Errorf("%s must be a whole number, got %q", key, raw)
+			}
+			return value, nil
 		}
-		value, err := strconv.Atoi(raw)
-		if errors.Is(err, strconv.ErrRange) {
-			return nil, fmt.Errorf("%s is out of range, got %q", key, raw)
-		}
-		if err != nil {
-			return nil, fmt.Errorf("%s must be a whole number, got %q", key, raw)
-		}
-		return value, nil
+		return fallback, nil
 	}
 }
 
