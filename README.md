@@ -1,6 +1,6 @@
 # Terraform provider for Silo
 
-Manage buckets, objects, replication and IAM on [PGSTY Silo](https://github.com/pgsty/silo). This repository is a modified fork (2026) of [aminueza/terraform-provider-minio](https://github.com/aminueza/terraform-provider-minio), published under the Terraform address `tohaua/silo`.
+Manage buckets, objects, replication and IAM on [PGSTY Silo](https://github.com/pgsty/silo). This repository is a modified fork (2026) of [aminueza/terraform-provider-minio](https://github.com/aminueza/terraform-provider-minio), published on the Terraform Registry as [`tohaua/silo`](https://registry.terraform.io/providers/tohaua/silo).
 
 ```hcl
 terraform {
