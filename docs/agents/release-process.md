@@ -25,6 +25,8 @@ To publish to the Terraform Registry (`registry.terraform.io/tohaua/silo`), also
    - Checks out the created tag (`refs/tags/<tag>`), imports `TERRAFORM_GPG_SIGNING_KEY`, writes the release notes from `semantic-release`, and runs GoReleaser.
    - GoReleaser compiles the cross-platform archives, includes `terraform-registry-manifest.json` (Protocol `6.0`) as `terraform-provider-silo_<version>_manifest.json`, generates `SHA256SUMS`, signs it as `SHA256SUMS.sig`, and creates + publishes the GitHub release atomically (compatible with GitHub Immutable Releases; no `@semantic-release/github` or post-publish asset upload steps are used).
 
+**Intentional workflow omissions:** Post-publish SBOM upload (`anchore/sbom-action` + `softprops/action-gh-release`) is intentionally omitted so releases remain atomic for GitHub Immutable Releases. Upstream's `test-latest-minio.yml` and `hosted-backends*.yml` workflows are also intentionally omitted on this fork.
+
 ## After a release
 
 Verify the published GitHub release:

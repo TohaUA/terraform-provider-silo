@@ -77,7 +77,7 @@ func minioCreatePolicy(ctx context.Context, d *schema.ResourceData, meta interfa
 	// including built-in policies.
 	_, err := iamPolicyConfig.MinioAdmin.InfoCannedPolicy(ctx, name)
 	if err == nil {
-		return NewResourceError("unable to create policy", name, alreadyExistsError("minio_iam_policy", name, name))
+		return NewResourceError("unable to create policy", name, alreadyExistsError("silo_iam_policy", name, name))
 	}
 	if !isNoSuchPolicyError(err) {
 		return NewResourceError("checking for existing IAM policy", name, err)

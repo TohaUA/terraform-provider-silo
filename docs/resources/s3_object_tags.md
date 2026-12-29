@@ -56,5 +56,5 @@ Import is supported using the following syntax:
 
 ```shell
 # Import using bucket name and object key separated by a slash
-terraform import minio_s3_object_tags.example bucket_name/object_key
+terraform import silo_s3_object_tags.example bucket_name/object_key
 ```

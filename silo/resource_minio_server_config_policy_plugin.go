@@ -63,7 +63,10 @@ func minioServerConfigPolicyPluginSet(ctx context.Context, d *schema.ResourceDat
 	tflog.Debug(ctx, "Setting policy plugin configuration")
 
 	configString := serverConfigPolicyPluginKey + " " + buildServerConfigPolicyPluginCfgData(config)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, configString)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting policy plugin configuration", serverConfigPolicyPluginKey, err)
 	}
@@ -149,7 +152,10 @@ func minioServerConfigPolicyPluginDelete(ctx context.Context, d *schema.Resource
 
 	tflog.Debug(ctx, "Deleting policy plugin configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigPolicyPluginKey)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") && !strings.Contains(errMsg, "there is no target") {

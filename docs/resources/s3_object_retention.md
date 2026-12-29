@@ -44,10 +44,10 @@ resource "silo_s3_object_retention" "compliance" {
 Import using `bucket/key` or `bucket/key#version_id`:
 
 ```shell
-terraform import minio_s3_object_retention.example my-bucket/my-object
-terraform import minio_s3_object_retention.example my-bucket/my-object#version-id
+terraform import silo_s3_object_retention.example my-bucket/my-object
+terraform import silo_s3_object_retention.example my-bucket/my-object#version-id
 
 # An object key that contains "#" ends with "#" when it has no version, so the
 # key is not read as a version ID
-terraform import minio_s3_object_retention.example my-bucket/reports#2026.csv#
+terraform import silo_s3_object_retention.example my-bucket/reports#2026.csv#
 ```

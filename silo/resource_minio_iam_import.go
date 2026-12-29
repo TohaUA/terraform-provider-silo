@@ -18,13 +18,13 @@ import (
 func resourceMinioIAMImport() *schema.Resource {
 	return &schema.Resource{
 		Description: "Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). " +
-			"Pair with `data.minio_iam_export` for cross-cluster migration or backup/restore. " +
-			"MinIO's export embeds non-deterministic zip metadata, so chaining `data.minio_iam_export` -> " +
-			"`minio_iam_import` in the same root module shows drift on every plan even when IAM is unchanged. " +
+			"Pair with `data.silo_iam_export` for cross-cluster migration or backup/restore. " +
+			"MinIO's export embeds non-deterministic zip metadata, so chaining `data.silo_iam_export` -> " +
+			"`silo_iam_import` in the same root module shows drift on every plan even when IAM is unchanged. " +
 			"For stable plans, run export and import in separate states, or set " +
 			"`lifecycle { ignore_changes = [iam_data] }` once the initial import has succeeded. " +
 			"Delete is a no-op: MinIO does not provide a primitive to undo an import. " +
-			"To purge imported entities, manage them as individual `minio_iam_*` resources or remove them out-of-band.",
+			"To purge imported entities, manage them as individual `silo_iam_*` resources or remove them out-of-band.",
 		CreateContext: resourceMinioIAMImportApply,
 		ReadContext:   resourceMinioIAMImportRead,
 		UpdateContext: resourceMinioIAMImportApply,
@@ -41,7 +41,7 @@ func resourceMinioIAMImport() *schema.Resource {
 					return nil, nil
 				},
 				DiffSuppressFunc: suppressIAMImportDiffWhenSameSha,
-				Description:      "Base64-encoded zip archive produced by `data.minio_iam_export.iam_data`. Re-import is skipped when the decoded payload's SHA-256 matches the previously applied one.",
+				Description:      "Base64-encoded zip archive produced by `data.silo_iam_export.iam_data`. Re-import is skipped when the decoded payload's SHA-256 matches the previously applied one.",
 			},
 			"sha256": {
 				Type:        schema.TypeString,

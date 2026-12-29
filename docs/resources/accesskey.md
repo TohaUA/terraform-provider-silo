@@ -122,7 +122,7 @@ Import is supported using the following syntax:
 
 ```shell
 # Access keys can be imported using the access key ID
-terraform import minio_accesskey.example AKIAIOSFODNN7EXAMPLE
+terraform import silo_accesskey.example AKIAIOSFODNN7EXAMPLE
 ```
 
 ## Security Note
@@ -150,8 +150,8 @@ data "vault_kv_secret_v2" "minio_secret" {
   name  = "minio/accesskey"
 }
 
-resource "minio_accesskey" "example" {
-  user               = minio_iam_user.example_user.name
+resource "silo_accesskey" "example" {
+  user               = silo_iam_user.example_user.name
   secret_key         = data.vault_kv_secret_v2.minio_secret.data["secret_key"]
   secret_key_version = tostring(data.vault_kv_secret_v2.minio_secret.version)
 }
@@ -160,8 +160,8 @@ resource "minio_accesskey" "example" {
 **Using a hash for version tracking:**
 
 ```hcl
-resource "minio_accesskey" "example" {
-  user               = minio_iam_user.example_user.name
+resource "silo_accesskey" "example" {
+  user               = silo_iam_user.example_user.name
   secret_key         = var.secret_key
   secret_key_version = sha256(var.secret_key)
 }

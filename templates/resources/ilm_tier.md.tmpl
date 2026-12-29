@@ -15,7 +15,7 @@ Supported remote storage types:
 - **gcs** — Google Cloud Storage
 - **azure** — Azure Blob Storage
 
-Use `minio_ilm_policy` to create lifecycle rules that transition objects to these tiers.
+Use `silo_ilm_policy` to create lifecycle rules that transition objects to these tiers.
 
 ## Example Usage
 
@@ -26,7 +26,7 @@ Use `minio_ilm_policy` to create lifecycle rules that transition objects to thes
 ## Import
 
 ```shell
-terraform import minio_ilm_tier.example TIERNAME
+terraform import silo_ilm_tier.example TIERNAME
 ```
 
 Note: Credentials (secret_key, account_key, credentials) are returned as REDACTED by MinIO. Set `force_new_credentials = true` to force credential updates.

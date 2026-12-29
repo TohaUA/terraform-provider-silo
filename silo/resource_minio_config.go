@@ -84,8 +84,11 @@ func minioCreateConfig(ctx context.Context, d *schema.ResourceData, meta interfa
 	var err error
 
 	configString := fmt.Sprintf("%s %s", key, value)
+	lockKey := configKVLockKey(meta)
 	err = retry.RetryContext(ctx, timeout, func() *retry.RetryError {
+		serverConfigKVLock.Lock(lockKey)
 		restart, err := client.S3Admin.SetConfigKV(ctx, configString)
+		serverConfigKVLock.Unlock(lockKey)
 		if err != nil {
 			if strings.Contains(err.Error(), "connection refused") || strings.Contains(err.Error(), "timeout") {
 				return retry.RetryableError(fmt.Errorf("transient error setting config %s: %w", key, err))
@@ -184,8 +187,11 @@ func minioUpdateConfig(ctx context.Context, d *schema.ResourceData, meta interfa
 	var err error
 
 	configString := fmt.Sprintf("%s %s", key, value)
+	lockKey := configKVLockKey(meta)
 	err = retry.RetryContext(ctx, timeout, func() *retry.RetryError {
+		serverConfigKVLock.Lock(lockKey)
 		restart, err := client.S3Admin.SetConfigKV(ctx, configString)
+		serverConfigKVLock.Unlock(lockKey)
 		if err != nil {
 			if strings.Contains(err.Error(), "connection refused") || strings.Contains(err.Error(), "timeout") {
 				return retry.RetryableError(fmt.Errorf("transient error updating config %s: %w", key, err))
@@ -232,9 +238,12 @@ func minioDeleteConfig(ctx context.Context, d *schema.ResourceData, meta interfa
 
 	timeout := d.Timeout(schema.TimeoutDelete)
 	var restart bool
+	lockKey := configKVLockKey(meta)
 
 	err = retry.RetryContext(ctx, timeout, func() *retry.RetryError {
+		serverConfigKVLock.Lock(lockKey)
 		restart, err = client.S3Admin.DelConfigKV(ctx, key)
+		serverConfigKVLock.Unlock(lockKey)
 		if err != nil {
 			if strings.Contains(err.Error(), "connection refused") || strings.Contains(err.Error(), "timeout") {
 				return retry.RetryableError(fmt.Errorf("transient error deleting config %s: %w", key, err))

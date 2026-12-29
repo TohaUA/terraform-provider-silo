@@ -11,8 +11,8 @@ description: |-
 
 `users` is the complete membership of the group: the group ends up with
 **exactly** the users listed, and any other member is removed on the next
-apply, including members added by `minio_iam_user_group_membership` or
-`minio_iam_group_user_attachment`. Manage a group's members with this
+apply, including members added by `silo_iam_user_group_membership` or
+`silo_iam_group_user_attachment`. Manage a group's members with this
 resource or with one of those two, never with more than one of the three
 at once.
 
@@ -74,7 +74,7 @@ Import is supported using the following syntax:
 
 ```shell
 # IAM group memberships can be imported using the group name
-terraform import minio_iam_group_membership.example group-name
+terraform import silo_iam_group_membership.example group-name
 ```
 
 Because `name` is a Terraform-only label and is not stored by MinIO, it is not

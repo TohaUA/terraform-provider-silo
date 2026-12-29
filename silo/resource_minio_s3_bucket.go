@@ -212,7 +212,7 @@ func minioCreateBucket(ctx context.Context, d *schema.ResourceData, meta interfa
 	if err != nil {
 		errResp := minio.ToErrorResponse(err)
 		if errResp.Code == minio.BucketAlreadyExists || errResp.Code == minio.BucketAlreadyOwnedByYou {
-			return NewResourceError("unable to create bucket", bucket, alreadyExistsError("minio_s3_bucket", bucket, bucket))
+			return NewResourceError("unable to create bucket", bucket, alreadyExistsError("silo_s3_bucket", bucket, bucket))
 		}
 		tflog.Error(ctx, NewResourceErrorStr("unable to create bucket", bucket, err))
 		return NewResourceError("unable to create bucket", bucket, err)

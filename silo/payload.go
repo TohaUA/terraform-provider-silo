@@ -520,13 +520,15 @@ type stsRequest struct {
 
 type frameworkProvider struct{}
 
-// serviceRestartAction is the minio_service_restart action. settleDelay and
+// serviceRestartAction is the silo_service_restart action. settleDelay and
 // pollInterval are fields so the unit tests can run the wait without
 // sleeping. See issue #1523.
 type serviceRestartAction struct {
-	config       *S3MinioConfig
-	settleDelay  time.Duration
-	pollInterval time.Duration
+	config           *S3MinioConfig
+	settleDelay      time.Duration
+	pollInterval     time.Duration
+	typeNameOverride string
+	deprecation      string
 }
 
 type serviceRestartActionModel struct {
@@ -535,7 +537,9 @@ type serviceRestartActionModel struct {
 }
 
 type abortIncompleteUploadsAction struct {
-	config *S3MinioConfig
+	config           *S3MinioConfig
+	typeNameOverride string
+	deprecation      string
 }
 
 type abortIncompleteUploadsActionModel struct {
@@ -543,12 +547,14 @@ type abortIncompleteUploadsActionModel struct {
 	Prefix types.String `tfsdk:"prefix"`
 }
 
-// poolRebalanceStartAction is the minio_pool_rebalance_start action.
+// poolRebalanceStartAction is the silo_pool_rebalance_start action.
 // pollInterval is a field so the unit tests can follow a rebalance without
 // sleeping. See issue #1523.
 type poolRebalanceStartAction struct {
-	config       *S3MinioConfig
-	pollInterval time.Duration
+	config           *S3MinioConfig
+	pollInterval     time.Duration
+	typeNameOverride string
+	deprecation      string
 }
 
 type poolRebalanceStartActionModel struct {
@@ -556,12 +562,14 @@ type poolRebalanceStartActionModel struct {
 	Timeout           types.String `tfsdk:"timeout"`
 }
 
-// poolDecommissionStartAction is the minio_pool_decommission_start action.
+// poolDecommissionStartAction is the silo_pool_decommission_start action.
 // pollInterval is a field so the unit tests can follow a decommission
 // without sleeping. See issue #1523.
 type poolDecommissionStartAction struct {
-	config       *S3MinioConfig
-	pollInterval time.Duration
+	config           *S3MinioConfig
+	pollInterval     time.Duration
+	typeNameOverride string
+	deprecation      string
 }
 
 type poolDecommissionStartActionModel struct {

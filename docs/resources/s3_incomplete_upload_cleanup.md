@@ -50,7 +50,7 @@ resource "silo_s3_incomplete_upload_cleanup" "scheduled" {
 
 ## Import
 
-`minio_s3_incomplete_upload_cleanup` cannot be imported. It is a stateless
+`silo_s3_incomplete_upload_cleanup` cannot be imported. It is a stateless
 cleanup action whose `triggers` map and execution parameters (`prefix`) are not
 stored by MinIO, so importing either re-runs the cleanup or produces state that
 plans changes on the next apply. Use a `moved` block or `terraform state mv` to

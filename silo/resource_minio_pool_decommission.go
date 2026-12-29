@@ -24,7 +24,7 @@ const (
 func resourceMinioPoolDecommission() *schema.Resource {
 	return &schema.Resource{
 		Description: "Decommissions a storage pool from a MinIO cluster. WARNING: this is a destructive and irreversible operation — once decommission completes, the pool and the data on it cannot be recovered via Terraform. Ensure all data has been migrated before applying.\n\n" +
-			"Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the `minio_pool_status` data source) to observe progress in the `state` and `status` attributes.\n\n" +
+			"Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the `silo_pool_status` data source) to observe progress in the `state` and `status` attributes.\n\n" +
 			"Destroying the resource cancels a decommission that is still in progress. A decommission that completed, failed or was canceled is left as it is, and so is a pool already removed from the cluster. After a completed decommission, remove the pool from the command line of every MinIO server and restart them.",
 		CreateContext: minioCreatePoolDecommission,
 		ReadContext:   minioReadPoolDecommission,
@@ -37,7 +37,7 @@ func resourceMinioPoolDecommission() *schema.Resource {
 				Type:        schema.TypeInt,
 				Required:    true,
 				ForceNew:    true,
-				Description: "Pool ID to decommission, as reported by the `index` attribute of the `minio_pool_status` data source.",
+				Description: "Pool ID to decommission, as reported by the `index` attribute of the `silo_pool_status` data source.",
 			},
 			"started_at": {
 				Type:        schema.TypeString,

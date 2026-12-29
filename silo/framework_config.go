@@ -90,13 +90,13 @@ func frameworkConfig(ctx context.Context, model frameworkProviderModel, diags *d
 		S3SSLCertFile:         frameworkString(model.MinioCertFile, []string{"SILO_CERT_FILE", "MINIO_CERT_FILE"}, ""),
 		S3SSLKeyFile:          frameworkString(model.MinioKeyFile, []string{"SILO_KEY_FILE", "MINIO_KEY_FILE"}, ""),
 		S3SSLSkipVerify:       frameworkBool(model.MinioInsecure, []string{"SILO_INSECURE", "MINIO_INSECURE"}, false),
-		SkipBucketTagging:     frameworkBool(model.SkipBucketTagging, []string{"MINIO_SKIP_BUCKET_TAGGING"}, false),
-		S3CompatMode:          frameworkBool(model.S3CompatMode, []string{"MINIO_S3_COMPAT_MODE"}, false),
+		SkipBucketTagging:     frameworkBool(model.SkipBucketTagging, []string{"SILO_SKIP_BUCKET_TAGGING", "MINIO_SKIP_BUCKET_TAGGING"}, false),
+		S3CompatMode:          frameworkBool(model.S3CompatMode, []string{"SILO_S3_COMPAT_MODE", "MINIO_S3_COMPAT_MODE"}, false),
 		Debug:                 frameworkBool(model.MinioDebug, []string{"SILO_DEBUG", "MINIO_DEBUG"}, false),
 		Edition:               frameworkString(model.MinioEdition, []string{"SILO_EDITION", "MINIO_EDITION"}, ""),
-		RequestTimeoutSeconds: frameworkInt(model.RequestTimeoutSeconds, []string{"MINIO_REQUEST_TIMEOUT_SECONDS"}, defaultRequestTimeoutSeconds, diags),
-		MaxRetries:            frameworkInt(model.MaxRetries, []string{"MINIO_MAX_RETRIES"}, defaultMaxRetries, diags),
-		RetryDelayMs:          frameworkInt(model.RetryDelayMs, []string{"MINIO_RETRY_DELAY_MS"}, defaultRetryDelayMs, diags),
+		RequestTimeoutSeconds: frameworkInt(model.RequestTimeoutSeconds, []string{"SILO_REQUEST_TIMEOUT_SECONDS", "MINIO_REQUEST_TIMEOUT_SECONDS"}, defaultRequestTimeoutSeconds, diags),
+		MaxRetries:            frameworkInt(model.MaxRetries, []string{"SILO_MAX_RETRIES", "MINIO_MAX_RETRIES"}, defaultMaxRetries, diags),
+		RetryDelayMs:          frameworkInt(model.RetryDelayMs, []string{"SILO_RETRY_DELAY_MS", "MINIO_RETRY_DELAY_MS"}, defaultRetryDelayMs, diags),
 	}
 
 	if !model.AssumeRole.IsNull() && !model.AssumeRole.IsUnknown() {
@@ -107,7 +107,7 @@ func frameworkConfig(ctx context.Context, model frameworkProviderModel, diags *d
 		}
 		if len(blocks) > 0 {
 			block := blocks[0]
-			config.AssumeRoleARN = frameworkString(block.RoleARN, []string{"MINIO_ASSUME_ROLE_ARN"}, "")
+			config.AssumeRoleARN = frameworkString(block.RoleARN, []string{"SILO_ASSUME_ROLE_ARN", "MINIO_ASSUME_ROLE_ARN"}, "")
 			config.AssumeRoleSessionName = frameworkString(block.SessionName, nil, "terraform")
 			config.AssumeRoleDuration = frameworkInt(block.DurationSeconds, nil, 3600, diags)
 			config.AssumeRolePolicy = frameworkString(block.Policy, nil, "")
@@ -123,8 +123,8 @@ func frameworkConfig(ctx context.Context, model frameworkProviderModel, diags *d
 		}
 		if len(blocks) > 0 {
 			block := blocks[0]
-			config.WebIdentityToken = frameworkString(block.WebIdentityToken, []string{"MINIO_WEB_IDENTITY_TOKEN"}, "")
-			config.WebIdentityTokenFile = frameworkString(block.WebIdentityTokenFile, []string{"MINIO_WEB_IDENTITY_TOKEN_FILE"}, "")
+			config.WebIdentityToken = frameworkString(block.WebIdentityToken, []string{"SILO_WEB_IDENTITY_TOKEN", "MINIO_WEB_IDENTITY_TOKEN"}, "")
+			config.WebIdentityTokenFile = frameworkString(block.WebIdentityTokenFile, []string{"SILO_WEB_IDENTITY_TOKEN_FILE", "MINIO_WEB_IDENTITY_TOKEN_FILE"}, "")
 			config.WebIdentityDuration = frameworkInt(block.DurationSeconds, nil, 3600, diags)
 		}
 	}

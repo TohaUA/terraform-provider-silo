@@ -2,12 +2,12 @@
 page_title: "silo_kms_keys Data Source - terraform-provider-silo"
 subcategory: "Server"
 description: |-
-  Lists the keys held by the KMS the MinIO server is configured with. Use it to discover which key IDs exist before referring to one in minio_s3_bucket_server_side_encryption, or to assert that a key a configuration depends on is present.
+  Lists the keys held by the KMS the MinIO server is configured with. Use it to discover which key IDs exist before referring to one in silo_s3_bucket_server_side_encryption, or to assert that a key a configuration depends on is present.
 ---
 
 # silo_kms_keys (Data Source)
 
-Lists the keys held by the KMS the MinIO server is configured with. Use it to discover which key IDs exist before referring to one in `minio_s3_bucket_server_side_encryption`, or to assert that a key a configuration depends on is present.
+Lists the keys held by the KMS the MinIO server is configured with. Use it to discover which key IDs exist before referring to one in `silo_s3_bucket_server_side_encryption`, or to assert that a key a configuration depends on is present.
 
 Community MinIO serves key listing whenever a KMS is configured. It is the only
 KMS key operation besides create and status that the community server exposes,

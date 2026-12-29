@@ -35,5 +35,5 @@ Import is supported using the following syntax:
 
 ```shell
 # KMS keys can be imported using the key name
-terraform import minio_kms_key.example key-name
+terraform import silo_kms_key.example key-name
 ```

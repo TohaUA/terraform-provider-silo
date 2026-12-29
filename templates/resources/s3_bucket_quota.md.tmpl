@@ -9,7 +9,7 @@ description: |-
 
 {{ .Description | trimspace }}
 
-`minio_s3_bucket` also manages the bucket quota through its `quota`
+`silo_s3_bucket` also manages the bucket quota through its `quota`
 attribute, and removing `quota` there writes a quota of size 0, clearing the
 quota managed here. Set the quota in one of the two, not both.
 
@@ -24,5 +24,5 @@ quota managed here. Set the quota in one of the two, not both.
 Import is supported using the following syntax:
 
 ```shell
-terraform import minio_s3_bucket_quota.example example-bucket
+terraform import silo_s3_bucket_quota.example example-bucket
 ```

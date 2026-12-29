@@ -18,7 +18,7 @@ import (
 
 func resourceMinioBucketMetadataImport() *schema.Resource {
 	return &schema.Resource{
-		Description:   "Imports a base64-encoded zip stream of bucket metadata produced by `minio_bucket_metadata_export`. Destroying this resource only removes Terraform state; the imported metadata remains on the bucket. Use the `triggers` map to force a re-import.",
+		Description:   "Imports a base64-encoded zip stream of bucket metadata produced by `silo_bucket_metadata_export`. Destroying this resource only removes Terraform state; the imported metadata remains on the bucket. Use the `triggers` map to force a re-import.",
 		CreateContext: minioCreateBucketMetadataImport,
 		ReadContext:   minioReadBucketMetadataImport,
 		UpdateContext: minioReadBucketMetadataImport,
@@ -35,7 +35,7 @@ func resourceMinioBucketMetadataImport() *schema.Resource {
 				Type:        schema.TypeString,
 				Required:    true,
 				Sensitive:   true,
-				Description: "Base64-encoded zip stream of bucket metadata (from `minio_bucket_metadata_export`). Bytes are not compared after the initial import because re-exports of the same bucket are not byte-identical (zip timestamps); use `triggers` to force a re-import.",
+				Description: "Base64-encoded zip stream of bucket metadata (from `silo_bucket_metadata_export`). Bytes are not compared after the initial import because re-exports of the same bucket are not byte-identical (zip timestamps); use `triggers` to force a re-import.",
 				DiffSuppressFunc: func(k, oldVal, newVal string, d *schema.ResourceData) bool {
 					return d.Id() != ""
 				},

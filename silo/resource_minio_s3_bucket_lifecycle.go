@@ -17,7 +17,7 @@ func resourceMinioS3BucketLifecycle() *schema.Resource {
 	return &schema.Resource{
 		Description: "Manages S3 bucket lifecycle configuration (expiration, transitions, noncurrent version handling, and multipart upload cleanup). " +
 			"Provides AWS S3 parity with `aws_s3_bucket_lifecycle_configuration`. " +
-			"Do not configure both `minio_s3_bucket_lifecycle` and `minio_ilm_policy` for the same bucket.",
+			"Do not configure both `silo_s3_bucket_lifecycle` and `silo_ilm_policy` for the same bucket.",
 		CreateContext: minioCreateS3BucketLifecycle,
 		ReadContext:   minioReadS3BucketLifecycle,
 		UpdateContext: minioUpdateS3BucketLifecycle,

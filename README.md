@@ -47,12 +47,12 @@ Run `task build` to build the plugin or `task install` to install the developmen
 For acceptance tests with a disposable local stack:
 
 ```sh
-docker compose up -d silo secondsilo thirdsilo fourthsilo
+docker compose up -d minio secondminio thirdminio fourthminio
 task test
 docker compose down
 ```
 
-The first Silo console listens on port 9001. The server image includes the `mcli` client.
+The first Silo console listens on port 9001. The server image includes the `mc` client.
 
 ## Installing from GitHub Releases
 

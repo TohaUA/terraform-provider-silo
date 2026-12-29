@@ -72,7 +72,10 @@ func minioCreateIdpPlugin(ctx context.Context, d *schema.ResourceData, meta inte
 
 	tflog.Debug(ctx, "Creating identity_plugin configuration", map[string]interface{}{"url": config.URL})
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, idpPluginSubsystem+" "+buildIdpPluginCfgData(config))
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("creating identity_plugin configuration", idpPluginSubsystem, err)
 	}
@@ -132,7 +135,10 @@ func minioUpdateIdpPlugin(ctx context.Context, d *schema.ResourceData, meta inte
 
 	tflog.Debug(ctx, "Updating identity_plugin configuration", map[string]interface{}{"url": config.URL})
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, idpPluginSubsystem+" "+buildIdpPluginCfgData(config))
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("updating identity_plugin configuration", idpPluginSubsystem, err)
 	}
@@ -151,7 +157,11 @@ func minioDeleteIdpPlugin(ctx context.Context, d *schema.ResourceData, meta inte
 
 	tflog.Debug(ctx, "Deleting identity_plugin configuration")
 
-	if _, err := config.MinioAdmin.DelConfigKV(ctx, idpPluginSubsystem); err != nil && !isSingletonConfigMissing(err) {
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	_, err := config.MinioAdmin.DelConfigKV(ctx, idpPluginSubsystem)
+	serverConfigKVLock.Unlock(lockKey)
+	if err != nil && !isSingletonConfigMissing(err) {
 		return NewResourceError("deleting identity_plugin configuration", idpPluginSubsystem, err)
 	}
 

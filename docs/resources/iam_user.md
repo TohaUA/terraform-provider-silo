@@ -99,5 +99,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # IAM users can be imported using the user name
-terraform import minio_iam_user.example username
+terraform import silo_iam_user.example username
 ```

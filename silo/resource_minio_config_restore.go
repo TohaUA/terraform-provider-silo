@@ -17,7 +17,7 @@ func resourceMinioConfigRestore() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 		Description: "Restores MinIO configuration from a previous point in history. " +
-			"Use with minio_config_history data source to identify restore points.",
+			"Use with silo_config_history data source to identify restore points.",
 
 		Schema: map[string]*schema.Schema{
 			"restore_id": {

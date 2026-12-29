@@ -20,7 +20,7 @@ description: |-
 Lifecycle configurations can be imported using the bucket name:
 
 ```shell
-terraform import minio_s3_bucket_lifecycle.example my-bucket
+terraform import silo_s3_bucket_lifecycle.example my-bucket
 ```
 
 After import, `abort_incomplete_multipart_upload` blocks may not appear in state.
@@ -28,10 +28,10 @@ MinIO does not reliably return this field through `GetBucketLifecycle` when it i
 combined with `expiration` on the same rule. Re-run `terraform apply` once after
 import to reconcile.
 
-## Relationship with `minio_ilm_policy`
+## Relationship with `silo_ilm_policy`
 
-Both `minio_s3_bucket_lifecycle` and `minio_ilm_policy` manage the same underlying
+Both `silo_s3_bucket_lifecycle` and `silo_ilm_policy` manage the same underlying
 S3 bucket lifecycle configuration. **Do not configure both resources for the same
 bucket** — they will fight each other on every plan. New configurations should
-prefer `minio_s3_bucket_lifecycle`, which mirrors the AWS provider schema
+prefer `silo_s3_bucket_lifecycle`, which mirrors the AWS provider schema
 (`aws_s3_bucket_lifecycle_configuration`).

@@ -143,7 +143,7 @@ The data source supports both unauthenticated and authenticated access:
 1. **Unauthenticated**: Omit the `bearer_token` field for public metrics endpoints
 2. **Authenticated**: Provide a JWT bearer token for secure metrics access
 
-Use the `minio_prometheus_bearer_token` resource to generate valid tokens.
+Use the `silo_prometheus_bearer_token` resource to generate valid tokens.
 
 ## Generated Configuration
 

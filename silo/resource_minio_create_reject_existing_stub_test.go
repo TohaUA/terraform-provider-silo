@@ -138,7 +138,7 @@ func TestResourceMinioIAMGroupCreateRejectsExistingAndLookupErrors(t *testing.T)
 			"disable_group": false,
 		}, &S3MinioClient{S3Admin: admin})
 
-		assertCreateAlreadyExistsError(t, diags, state, "minio_iam_group", name, name)
+		assertCreateAlreadyExistsError(t, diags, state, "silo_iam_group", name, name)
 		if len(writeCalls) > 0 {
 			t.Fatalf("expected no write calls for existing group, got: %v", writeCalls)
 		}
@@ -254,7 +254,7 @@ func TestResourceMinioIAMGroupCreateRejectsExistingAndLookupErrors(t *testing.T)
 		res := resourceMinioIAMGroup()
 		runConcurrentDuplicateCreate(t, func() (*terraform.InstanceState, diag.Diagnostics) {
 			return applyCreateWithStub(t, res, map[string]interface{}{"name": name}, meta)
-		}, "minio_iam_group", name, name)
+		}, "silo_iam_group", name, name)
 
 		if createCalls != 1 {
 			t.Fatalf("expected exactly 1 UpdateGroupMembers call, got %d", createCalls)
@@ -287,7 +287,7 @@ func TestResourceMinioIAMPolicyCreateRejectsExistingAndLookupErrors(t *testing.T
 			"policy": `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:*"],"Resource":["arn:aws:s3:::*"]}]}`,
 		}, &S3MinioClient{S3Admin: admin})
 
-		assertCreateAlreadyExistsError(t, diags, state, "minio_iam_policy", name, name)
+		assertCreateAlreadyExistsError(t, diags, state, "silo_iam_policy", name, name)
 		if len(writeCalls) > 0 {
 			t.Fatalf("expected no write calls for existing policy, got: %v", writeCalls)
 		}
@@ -369,7 +369,7 @@ func TestResourceMinioIAMPolicyCreateRejectsExistingAndLookupErrors(t *testing.T
 				"name":   name,
 				"policy": policyJSON,
 			}, meta)
-		}, "minio_iam_policy", name, name)
+		}, "silo_iam_policy", name, name)
 
 		if addCalls != 1 {
 			t.Fatalf("expected exactly 1 AddCannedPolicy call, got %d", addCalls)
@@ -407,7 +407,7 @@ func TestResourceMinioIAMGroupPolicyCreateRejectsExistingAndLookupErrors(t *test
 			"policy": `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:*"],"Resource":["arn:aws:s3:::*"]}]}`,
 		}, &S3MinioClient{S3Admin: admin})
 
-		assertCreateAlreadyExistsError(t, diags, state, "minio_iam_group_policy", name, group+":"+name)
+		assertCreateAlreadyExistsError(t, diags, state, "silo_iam_group_policy", name, group+":"+name)
 		if !strings.Contains(fmt.Sprint(diags), "not attached to group") {
 			t.Fatalf("expected not-attached guidance when the policy is not attached to the group, got %v", diags)
 		}
@@ -438,7 +438,7 @@ func TestResourceMinioIAMGroupPolicyCreateRejectsExistingAndLookupErrors(t *test
 			"policy": policyJSON,
 		}, &S3MinioClient{S3Admin: admin})
 
-		assertCreateAlreadyExistsError(t, diags, state, "minio_iam_group_policy", name, group+":"+name)
+		assertCreateAlreadyExistsError(t, diags, state, "silo_iam_group_policy", name, group+":"+name)
 		if strings.Contains(fmt.Sprint(diags), "not attached") {
 			t.Fatalf("an attached policy must get the plain import hint, got %v", diags)
 		}
@@ -543,7 +543,7 @@ func TestResourceMinioIAMGroupPolicyCreateRejectsExistingAndLookupErrors(t *test
 				"name":   name,
 				"policy": policyJSON,
 			}, meta)
-		}, "minio_iam_group_policy", name, group+":"+name)
+		}, "silo_iam_group_policy", name, group+":"+name)
 
 		if addCalls != 1 {
 			t.Fatalf("expected exactly 1 AddCannedPolicy call, got %d", addCalls)
@@ -592,7 +592,7 @@ func TestResourceMinioS3BucketCreateTranslatesAlreadyExistsWithoutPreCheck(t *te
 				"bucket": bucket,
 			}, &S3MinioClient{S3Client: s3Client})
 
-			assertCreateAlreadyExistsError(t, diags, state, "minio_s3_bucket", bucket, bucket)
+			assertCreateAlreadyExistsError(t, diags, state, "silo_s3_bucket", bucket, bucket)
 			if headCalls != 0 {
 				t.Fatalf("expected 0 HEAD (BucketExists) pre-check requests, got %d", headCalls)
 			}

@@ -9,7 +9,7 @@ description: |-
 
 Manages a webhook notification target for MinIO bucket event notifications. Webhook targets receive bucket events (object created, deleted, etc.) via HTTP POST requests.
 
-MinIO supports publishing bucket events (object created, deleted, accessed, etc.) to HTTP webhook endpoints. This resource manages the server-level webhook notification target configuration. Once configured, use `minio_s3_bucket_notification` to subscribe specific buckets to this target.
+MinIO supports publishing bucket events (object created, deleted, accessed, etc.) to HTTP webhook endpoints. This resource manages the server-level webhook notification target configuration. Once configured, use `silo_s3_bucket_notification` to subscribe specific buckets to this target.
 
 Multiple webhook targets can be configured simultaneously to send events to different endpoints.
 
@@ -79,7 +79,7 @@ resource "silo_s3_bucket_notification" "events" {
 Import is supported using the target name:
 
 ```shell
-terraform import minio_notify_webhook.primary primary
+terraform import silo_notify_webhook.primary primary
 ```
 
 Note: `auth_token` is not returned by the MinIO API. After import, this value will be empty in state until the next apply sets it from your configuration.
