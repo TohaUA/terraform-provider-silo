@@ -29,9 +29,9 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio123
-      MC_HOST_local: http://minio:minio123@localhost:9000
+      MINIO_ROOT_USER: silo
+      MINIO_ROOT_PASSWORD: silo0123
+      MC_HOST_local: http://silo:silo0123@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
@@ -48,9 +48,9 @@ services:
       - "9008:9000"
       - "9009:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio789
-      MC_HOST_local: http://minio:minio789@localhost:9000
+      MINIO_ROOT_USER: silo
+      MINIO_ROOT_PASSWORD: silo0789
+      MC_HOST_local: http://silo:silo0789@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_KMS_SECRET_KEY: "my-minio-key:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
     command: server --console-address :9001 /data{0...3}
@@ -66,9 +66,9 @@ services:
       - "9010:9000"
       - "9011:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio999
-      MC_HOST_local: http://minio:minio999@localhost:9000
+      MINIO_ROOT_USER: silo
+      MINIO_ROOT_PASSWORD: silo0999
+      MC_HOST_local: http://silo:silo0999@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_IDENTITY_LDAP_SERVER_ADDR: "openldap:3890"
       MINIO_IDENTITY_LDAP_LOOKUP_BIND_DN: "cn=admin,dc=example,dc=com"
@@ -111,9 +111,9 @@ services:
       - "9002:9000"
       - "9003:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio321
-      MC_HOST_local: http://minio:minio321@localhost:9000
+      MINIO_ROOT_USER: silo
+      MINIO_ROOT_PASSWORD: silo0321
+      MC_HOST_local: http://silo:silo0321@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
@@ -130,9 +130,9 @@ services:
       - "9004:9000"
       - "9005:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio456
-      MC_HOST_local: http://minio:minio456@localhost:9000
+      MINIO_ROOT_USER: silo
+      MINIO_ROOT_PASSWORD: silo0456
+      MC_HOST_local: http://silo:silo0456@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
@@ -149,9 +149,9 @@ services:
       - "9006:9000"
       - "9007:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio654
-      MC_HOST_local: http://minio:minio654@localhost:9000
+      MINIO_ROOT_USER: silo
+      MINIO_ROOT_PASSWORD: silo0654
+      MC_HOST_local: http://silo:silo0654@localhost:9000
       MINIO_CI_CD: "1"
       MINIO_NOTIFY_WEBHOOK_ENABLE_primary: "on"
       MINIO_NOTIFY_WEBHOOK_ENDPOINT_primary: https://webhook.example.com
@@ -202,31 +202,31 @@ services:
       # The tests read the MINIO_* spelling of every SILO_* variable below;
       # silo/internal/testenv mirrors one to the other when they start.
       SILO_ENDPOINT: "silo:9000"
-      SILO_USER: "minio"
-      SILO_PASSWORD: "minio123"
+      SILO_USER: "silo"
+      SILO_PASSWORD: "silo0123"
       SILO_ENABLE_HTTPS: "false"
       SECOND_SILO_ENDPOINT: "secondsilo:9000"
-      SECOND_SILO_USER: "minio"
-      SECOND_SILO_PASSWORD: "minio321"
+      SECOND_SILO_USER: "silo"
+      SECOND_SILO_PASSWORD: "silo0321"
       SECOND_SILO_ENABLE_HTTPS: "false"
       THIRD_SILO_ENDPOINT: "thirdsilo:9000"
-      THIRD_SILO_USER: "minio"
-      THIRD_SILO_PASSWORD: "minio456"
+      THIRD_SILO_USER: "silo"
+      THIRD_SILO_PASSWORD: "silo0456"
       THIRD_SILO_ENABLE_HTTPS: "false"
       FOURTH_SILO_ENDPOINT: "fourthsilo:9000"
-      FOURTH_SILO_USER: "minio"
-      FOURTH_SILO_PASSWORD: "minio654"
+      FOURTH_SILO_USER: "silo"
+      FOURTH_SILO_PASSWORD: "silo0654"
       FOURTH_SILO_ENABLE_HTTPS: "false"
       KMS_SILO_ENDPOINT: "kmssilo:9000"
-      KMS_SILO_USER: "minio"
-      KMS_SILO_PASSWORD: "minio789"
+      KMS_SILO_USER: "silo"
+      KMS_SILO_PASSWORD: "silo0789"
       KMS_SILO_ENABLE_HTTPS: "false"
       SILO_KMS_CONFIGURED: "1"
       SILO_LDAP_ENABLED: "1"
       SILO_LDAP_SERVER_ADDR: "openldap:3890"
       LDAP_SILO_ENDPOINT: "ldapsilo:9000"
-      LDAP_SILO_USER: "minio"
-      LDAP_SILO_PASSWORD: "minio999"
+      LDAP_SILO_USER: "silo"
+      LDAP_SILO_PASSWORD: "silo0999"
       LDAP_SILO_ENABLE_HTTPS: "false"
       SILO_LDAP_TEST_USER_DN: "cn=testuser,ou=users,dc=example,dc=com"
       SILO_LDAP_TEST_GROUP_DN: "cn=testgroup,ou=groups,dc=example,dc=com"

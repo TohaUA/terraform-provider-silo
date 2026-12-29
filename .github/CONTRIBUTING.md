@@ -78,20 +78,20 @@ go build -o terraform-provider-silo
    ```bash
    export TF_ACC=1
    export SILO_ENDPOINT=localhost:9000
-   export SILO_USER=minio
-   export SILO_PASSWORD=minio123
+   export SILO_USER=silo
+   export SILO_PASSWORD=silo0123
    export SILO_ENABLE_HTTPS=false
    export SECOND_SILO_ENDPOINT=localhost:9002
-   export SECOND_SILO_USER=minio
-   export SECOND_SILO_PASSWORD=minio321
+   export SECOND_SILO_USER=silo
+   export SECOND_SILO_PASSWORD=silo0321
    export SECOND_SILO_ENABLE_HTTPS=false
    export THIRD_SILO_ENDPOINT=localhost:9004
-   export THIRD_SILO_USER=minio
-   export THIRD_SILO_PASSWORD=minio456
+   export THIRD_SILO_USER=silo
+   export THIRD_SILO_PASSWORD=silo0456
    export THIRD_SILO_ENABLE_HTTPS=false
    export FOURTH_SILO_ENDPOINT=localhost:9006
-   export FOURTH_SILO_USER=minio
-   export FOURTH_SILO_PASSWORD=minio654
+   export FOURTH_SILO_USER=silo
+   export FOURTH_SILO_PASSWORD=silo0654
    export FOURTH_SILO_ENABLE_HTTPS=false
 
    # Single-instance tests only need the primary instance running
@@ -119,16 +119,16 @@ go build -o terraform-provider-silo
 
 ### Silo Consoles
 
-`docker compose up -d` starts six Silo instances, each exposing its web console on `localhost`. All use the root user `minio`; passwords come from `docker-compose.yml`:
+`docker compose up -d` starts six Silo instances, each exposing its web console on `localhost`. All use the root user `silo`; passwords come from `docker-compose.yml`:
 
 | Instance | Purpose | Console | Root password |
 |----------|---------|---------|---------------|
-| `silo` | Primary | [http://localhost:9001](http://localhost:9001) | `minio123` |
-| `secondsilo` | Bucket replication | [http://localhost:9003](http://localhost:9003) | `minio321` |
-| `thirdsilo` | Bucket replication | [http://localhost:9005](http://localhost:9005) | `minio456` |
-| `fourthsilo` | Bucket replication | [http://localhost:9007](http://localhost:9007) | `minio654` |
-| `kmssilo` | Server-side encryption | [http://localhost:9009](http://localhost:9009) | `minio789` |
-| `ldapsilo` | LDAP identity provider | [http://localhost:9011](http://localhost:9011) | `minio999` |
+| `silo` | Primary | [http://localhost:9001](http://localhost:9001) | `silo0123` |
+| `secondsilo` | Bucket replication | [http://localhost:9003](http://localhost:9003) | `silo0321` |
+| `thirdsilo` | Bucket replication | [http://localhost:9005](http://localhost:9005) | `silo0456` |
+| `fourthsilo` | Bucket replication | [http://localhost:9007](http://localhost:9007) | `silo0654` |
+| `kmssilo` | Server-side encryption | [http://localhost:9009](http://localhost:9009) | `silo0789` |
+| `ldapsilo` | LDAP identity provider | [http://localhost:9011](http://localhost:9011) | `silo0999` |
 
 ### Project Structure
 
