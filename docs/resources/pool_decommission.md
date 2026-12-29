@@ -3,7 +3,7 @@ page_title: "silo_pool_decommission Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
   Decommissions a storage pool from a MinIO cluster. WARNING: this is a destructive and irreversible operation — once decommission completes, the pool and the data on it cannot be recovered via Terraform. Ensure all data has been migrated before applying.
-  Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the minio_pool_status data source) to observe progress in the state and status attributes.
+  Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the silo_pool_status data source) to observe progress in the state and status attributes.
   Destroying the resource cancels a decommission that is still in progress. A decommission that completed, failed or was canceled is left as it is, and so is a pool already removed from the cluster. After a completed decommission, remove the pool from the command line of every MinIO server and restart them.
 ---
 
@@ -11,7 +11,7 @@ description: |-
 
 Decommissions a storage pool from a MinIO cluster. WARNING: this is a destructive and irreversible operation — once decommission completes, the pool and the data on it cannot be recovered via Terraform. Ensure all data has been migrated before applying.
 
-Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the `minio_pool_status` data source) to observe progress in the `state` and `status` attributes.
+Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the `silo_pool_status` data source) to observe progress in the `state` and `status` attributes.
 
 Destroying the resource cancels a decommission that is still in progress. A decommission that completed, failed or was canceled is left as it is, and so is a pool already removed from the cluster. After a completed decommission, remove the pool from the command line of every MinIO server and restart them.
 
@@ -30,7 +30,7 @@ resource "silo_pool_decommission" "example" {
 
 ### Required
 
-- `pool_index` (Number) Pool ID to decommission, as reported by the `index` attribute of the `minio_pool_status` data source.
+- `pool_index` (Number) Pool ID to decommission, as reported by the `index` attribute of the `silo_pool_status` data source.
 
 ### Read-Only
 

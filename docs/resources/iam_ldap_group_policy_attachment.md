@@ -63,7 +63,7 @@ resource "silo_iam_ldap_group_policy_attachment" "admins" {
 Import uses the resource ID, formatted as `<dn>/<policy>`:
 
 ```shell
-terraform import minio_iam_ldap_group_policy_attachment.example "cn=developers,ou=groups,dc=example,dc=com/policy-name"
+terraform import silo_iam_ldap_group_policy_attachment.example "cn=developers,ou=groups,dc=example,dc=com/policy-name"
 ```
 
 The importer splits at the first `/` and therefore assumes the group DN itself

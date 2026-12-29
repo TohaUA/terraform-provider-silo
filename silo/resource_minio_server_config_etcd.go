@@ -137,7 +137,10 @@ func minioServerConfigEtcdSet(ctx context.Context, d *schema.ResourceData, meta 
 	}
 
 	configString := "etcd " + strings.Join(parts, " ")
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := admin.SetConfigKV(ctx, configString)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting etcd configuration", "etcd", err)
 	}
@@ -242,7 +245,10 @@ func etcdRunningConfigMatchesState(d *schema.ResourceData, cfgMap map[string]str
 
 func minioServerConfigEtcdDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	admin := meta.(*S3MinioClient).S3Admin
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := admin.DelConfigKV(ctx, "etcd")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

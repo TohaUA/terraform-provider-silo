@@ -9,7 +9,7 @@ description: |-
 
 ---
 
-# `minio_site_replication`
+# `silo_site_replication`
 
 ## Example Usage
 
@@ -111,7 +111,7 @@ resource "silo_site_replication" "primary_write_only" {
 Import is supported using the site replication name:
 
 ```shell
-terraform import minio_site_replication.primary my-cluster-replication
+terraform import silo_site_replication.primary my-cluster-replication
 ```
 
 ## Notes

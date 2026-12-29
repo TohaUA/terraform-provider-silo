@@ -191,7 +191,7 @@ resource "minio_logger_webhook" "second" {
   enable   = false
 }
 `, name),
-				ExpectError: regexp.MustCompile(`minio_logger_webhook "` + name + `" already exists`),
+				ExpectError: regexp.MustCompile(`silo_logger_webhook "` + name + `" already exists`),
 			},
 		},
 	})
@@ -210,7 +210,7 @@ func TestRejectExistingDynamicTarget(t *testing.T) {
 			status:  http.StatusOK,
 			body:    "logger_webhook:alpha endpoint=http://outside/log enable=off",
 			encrypt: true,
-			wantErr: `minio_logger_webhook "alpha" already exists. To manage it with Terraform, import it: terraform import minio_logger_webhook.<name> alpha`,
+			wantErr: `silo_logger_webhook "alpha" already exists. To manage it with Terraform, import it: terraform import silo_logger_webhook.<name> alpha`,
 		},
 		{
 			name:   "a missing target lets the create go on",

@@ -62,7 +62,10 @@ func minioServerConfigStorageClassSet(ctx context.Context, d *schema.ResourceDat
 	}
 
 	configString := "storage_class " + strings.Join(parts, " ")
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := admin.SetConfigKV(ctx, configString)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting storage_class configuration", "storage_class", err)
 	}
@@ -100,7 +103,10 @@ func minioServerConfigStorageClassRead(ctx context.Context, d *schema.ResourceDa
 
 func minioServerConfigStorageClassDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	admin := meta.(*S3MinioClient).S3Admin
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := admin.DelConfigKV(ctx, "storage_class")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

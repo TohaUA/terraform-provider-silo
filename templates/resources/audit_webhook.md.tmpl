@@ -30,7 +30,7 @@ MinIO applies this target without a restart, so creating the resource fails when
 Import is supported using the target name:
 
 ```shell
-terraform import minio_audit_webhook.splunk splunk
+terraform import silo_audit_webhook.splunk splunk
 ```
 
 Note: `auth_token` is not returned by the MinIO API. After import, this value will be empty in state until the next apply sets it from your configuration.

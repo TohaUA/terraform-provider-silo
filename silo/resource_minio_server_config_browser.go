@@ -92,7 +92,10 @@ func minioServerConfigBrowserSet(ctx context.Context, d *schema.ResourceData, me
 	tflog.Debug(ctx, "Setting browser configuration")
 
 	cfgData := buildServerConfigBrowserCfgData(config)
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, serverConfigBrowserKey+" "+cfgData)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting browser configuration", serverConfigBrowserKey, err)
 	}
@@ -162,7 +165,10 @@ func minioServerConfigBrowserDelete(ctx context.Context, d *schema.ResourceData,
 
 	tflog.Debug(ctx, "Deleting browser configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigBrowserKey)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

@@ -53,7 +53,7 @@ func actionProviderConfig(req action.ConfigureRequest, diags *diag.Diagnostics) 
 
 func actionClient(ctx context.Context, config *S3MinioConfig, diags *diag.Diagnostics) *S3MinioClient {
 	if config == nil {
-		diags.AddError("Provider not configured", "The minio provider was not configured before the action ran. This is a bug in the provider.")
+		diags.AddError("Provider not configured", "The silo provider was not configured before the action ran. This is a bug in the provider.")
 		return nil
 	}
 	client, err := config.NewClient(ctx)

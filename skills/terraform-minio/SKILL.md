@@ -2,29 +2,31 @@
 name: terraform-minio
 description: >-
   Author, plan, and safely apply Terraform for MinIO and S3-compatible object
-  storage using the aminueza/minio provider. Use this skill whenever the user
-  works with the MinIO Terraform provider, writes or reviews any minio_* resource
-  or data source (minio_s3_bucket, minio_iam_user, minio_iam_policy,
-  minio_iam_service_account, minio_ilm_policy, minio_s3_bucket_replication,
-  minio_s3_bucket_versioning, ...), references the provider source aminueza/minio,
-  or wants to create or change buckets, IAM users, groups, policies, service
-  accounts, lifecycle rules, versioning, replication, encryption, or
-  notifications in MinIO through Terraform. Also use it to translate
-  natural-language requests like "give this app a read-only key for the backups
-  bucket" into correct MinIO HCL, to debug minio provider plan/apply errors, to
-  import existing MinIO resources into Terraform state, and to operate a MinIO
-  endpoint with terraform (and the mc client) using a safe plan-then-confirm
-  workflow.
+  storage using the tohaua/silo provider (fork of aminueza/minio). Use this
+  skill whenever the user works with the Silo/MinIO Terraform provider, writes
+  or reviews any silo_* resource, data source, ephemeral resource, or action
+  (silo_s3_bucket, silo_iam_user, silo_iam_policy, silo_iam_service_account,
+  silo_ilm_policy, silo_s3_bucket_replication, silo_s3_bucket_versioning, ...),
+  uses deprecated minio_* aliases while migrating from aminueza/minio,
+  references the provider source tohaua/silo, or wants to create or change
+  buckets, IAM users, groups, policies, service accounts, lifecycle rules,
+  versioning, replication, encryption, or notifications in MinIO/Silo through
+  Terraform. Also use it to translate natural-language requests like "give this
+  app a read-only key for the backups bucket" into correct HCL, to debug
+  provider plan/apply errors, to import existing resources into Terraform state,
+  and to operate a MinIO/Silo endpoint with terraform (and the mc client) using
+  a safe plan-then-confirm workflow.
 ---
 
 # terraform-minio
 
 An assistant for managing **MinIO** (and S3-compatible) object storage with the
-[`aminueza/minio`](https://registry.terraform.io/providers/aminueza/minio/latest)
-Terraform provider. It turns natural-language intent ("create a read-only user
-for the `backups` bucket", "enable versioning + a 30-day expiry on `logs`") into
-**correct HCL**, then drives Terraform through a **safe plan → confirm → apply**
-loop — the same safe-by-default philosophy as `kubectl-ai`, adapted to Terraform.
+[`tohaua/silo`](https://registry.terraform.io/providers/tohaua/silo/latest)
+Terraform provider (a fork of `aminueza/minio`). It turns natural-language
+intent ("create a read-only user for the `backups` bucket", "enable versioning +
+a 30-day expiry on `logs`") into **correct HCL**, then drives Terraform through a
+**safe plan → confirm → apply** loop — the same safe-by-default philosophy as
+`kubectl-ai`, adapted to Terraform.
 
 The provider has a broad resource and data-source surface. This file covers the
 operating model and the high-frequency surface. For the full inventory and exact
@@ -73,7 +75,7 @@ just follow the steps.
    - `terraform show` / `terraform state list` — what Terraform manages.
    - `mc admin info <alias>`, `mc ls <alias>`, `mc admin user list <alias>` —
      what actually exists on the server.
-   - data sources (`minio_s3_buckets`, `minio_iam_users`, `minio_server_info`)
+   - data sources (`silo_s3_buckets`, `silo_iam_users`, `silo_server_info`)
      when you want this inside the config.
 3. **Author / modify HCL.** Use exact argument names (see the cheat-sheet and
    `references/resources.md`). Pin the provider. Keep secrets in variables.
@@ -118,47 +120,52 @@ the confirmations". Honor it for that operation; don't make it the default.
 
 ## Provider setup essentials
 
-The provider **source is `aminueza/minio`** (not `aminueza/terraform-provider-minio`).
+The provider **source is `tohaua/silo`** (not `tohaua/terraform-provider-silo`).
 `minio_server` is a bare `host:port` (no scheme); TLS is toggled by `minio_ssl`,
 not by an `https://` prefix.
 
 ```hcl
 terraform {
   required_providers {
-    minio = {
-      source  = "aminueza/minio"
-      version = ">= 3.0.0"
+    silo = {
+      source  = "tohaua/silo"
+      version = ">= 0.2.0"
     }
   }
 }
 
-provider "minio" {
-  minio_server   = "localhost:9000"     # host:port, no scheme; env: MINIO_ENDPOINT
-  minio_region   = "us-east-1"          # signing region (matters for S3-compat)
-  minio_user     = var.minio_user       # access key;  env: MINIO_USER
-  minio_password = var.minio_password   # secret key;  env: MINIO_PASSWORD (sensitive)
-  minio_ssl      = false                # env: MINIO_ENABLE_HTTPS
+provider "silo" {
+  minio_server   = "localhost:9000"     # host:port, no scheme; env: SILO_ENDPOINT / MINIO_ENDPOINT
+  minio_region   = "us-east-1"          # signing region (matters for S3-compat); env: SILO_REGION / MINIO_REGION
+  minio_user     = var.minio_user       # access key;  env: SILO_USER / MINIO_USER
+  minio_password = var.minio_password   # secret key;  env: SILO_PASSWORD / MINIO_PASSWORD (sensitive)
+  minio_ssl      = false                # env: SILO_ENABLE_HTTPS / MINIO_ENABLE_HTTPS
 }
 ```
 
 - Canonical credential args are `minio_user` / `minio_password`. The older
   `minio_access_key` / `minio_secret_key` are **deprecated** and *conflict* if
   both pairs are set.
+- Deprecated `minio_*` aliases exist for resources, data sources, actions, and
+  `silo_sts_credentials` (`minio_sts_credentials`) to ease migrating existing
+  workspaces from `aminueza/minio`. Use `silo_*` for new configurations.
 - Common extras: `minio_session_token`, `minio_insecure`, `minio_cacert_file`,
   `minio_api_version` (`v4`/`v2`), `s3_compat_mode` (for non-MinIO S3 backends
   like R2 / B2 / Spaces / Hetzner), plus `assume_role` and
   `assume_role_with_web_identity` blocks for STS / OIDC.
-- Every provider arg has a `MINIO_*` env var. **Full reference, env-var table,
-  STS/OIDC/mTLS, and S3-compat caveats: read `references/auth-and-config.md`.**
+- Provider env-var-backed args read `SILO_*` first and fall back to `MINIO_*`.
+  **Full reference, env-var table, STS/OIDC/mTLS, and S3-compat caveats: read
+  `references/auth-and-config.md`.**
 
 ### Credentials & secrets
 
 - Put credentials in **variables fed by env vars** (`TF_VAR_minio_user`, …) or
-  the provider's own `MINIO_*` env vars — never hardcode them in committed HCL.
-- Secret handling varies by resource. `minio_iam_service_account` exports its
-  generated `secret_key` as sensitive state. `minio_accesskey` accepts either
+  the provider's own `SILO_*` / `MINIO_*` env vars — never hardcode them in
+  committed HCL.
+- Secret handling varies by resource. `silo_iam_service_account` exports its
+  generated `secret_key` as sensitive state. `silo_accesskey` accepts either
   `secret_key` (write-only) or `secret_key_wo` (Terraform ≥ 1.11), and does not
-  export the secret. `minio_iam_user` accepts `secret` or the write-only
+  export the secret. `silo_iam_user` accepts `secret` or the write-only
   `secret_wo` (Terraform ≥ 1.11); treat state as secret when using `secret`.
   Prefer the write-only arguments when supplying secrets.
 - Never print a secret value back to the user in plaintext; reference where it
@@ -173,17 +180,17 @@ resource: `references/resources.md`. Copy-pasteable end-to-end recipes:
 
 | Resource | Key arguments (exact) | Notes / gotchas |
 |---|---|---|
-| `minio_s3_bucket` | `bucket` (or `bucket_prefix`), `acl`, `force_destroy`, `object_locking` | `acl` defaults to private; `force_destroy=true` deletes a non-empty bucket. |
-| `minio_s3_bucket_policy` | `bucket`, `policy` (JSON) | Full custom bucket policy. |
-| `minio_s3_bucket_versioning` | `bucket`, `versioning_configuration { status }` | `status = "Enabled"`. |
-| `minio_s3_object` | `bucket_name`, `object_name`, `content`/`content_base64`/`source` | **Not** `bucket`/`key`. |
-| `minio_iam_user` | `name`, `force_destroy`, `disable_user`, `secret`/`secret_wo`, `tags` | `secret_wo` (write-only) keeps the secret out of state (TF ≥ 1.11). |
-| `minio_iam_group` | `name`, `force_destroy`, `disable_group` | |
-| `minio_iam_group_membership` | `name`, `group`, `users` (set) | Authoritative membership for a group. |
-| `minio_iam_policy` | `name` (or `name_prefix`), `policy` (JSON) | Managed policy; reference its `.id`. |
-| `minio_iam_user_policy_attachment` | `user_name`, `policy_name` | **Not** `user`/`policy`. Import id: `user-name/policy-name`. |
-| `minio_iam_group_policy_attachment` | `group_name`, `policy_name` | Attach a managed policy to a group. |
-| `minio_iam_service_account` | `target_user` | Exports **sensitive** `access_key` / `secret_key`. App credentials. |
+| `silo_s3_bucket` | `bucket` (or `bucket_prefix`), `acl`, `force_destroy`, `object_locking` | `acl` defaults to private; `force_destroy=true` deletes a non-empty bucket. |
+| `silo_s3_bucket_policy` | `bucket`, `policy` (JSON) | Full custom bucket policy. |
+| `silo_s3_bucket_versioning` | `bucket`, `versioning_configuration { status }` | `status = "Enabled"`. |
+| `silo_s3_object` | `bucket_name`, `object_name`, `content`/`content_base64`/`source` | **Not** `bucket`/`key`. |
+| `silo_iam_user` | `name`, `force_destroy`, `disable_user`, `secret`/`secret_wo`, `tags` | `secret_wo` (write-only) keeps the secret out of state (TF ≥ 1.11). |
+| `silo_iam_group` | `name`, `force_destroy`, `disable_group` | |
+| `silo_iam_group_membership` | `name`, `group`, `users` (set) | Authoritative membership for a group. |
+| `silo_iam_policy` | `name` (or `name_prefix`), `policy` (JSON) | Managed policy; reference its `.id`. |
+| `silo_iam_user_policy_attachment` | `user_name`, `policy_name` | **Not** `user`/`policy`. Import id: `user-name/policy-name`. |
+| `silo_iam_group_policy_attachment` | `group_name`, `policy_name` | Attach a managed policy to a group. |
+| `silo_iam_service_account` | `target_user` | Exports **sensitive** `access_key` / `secret_key`. App credentials. |
 
 > Easily-confused pairs (which to use when) are spelled out in
 > `references/resources.md` → *Clarifications*: the three group-membership
@@ -194,12 +201,12 @@ resource: `references/resources.md`. Copy-pasteable end-to-end recipes:
 ## The IAM permissions pattern
 
 Don't hand-write policy JSON when you can build it with the
-**`minio_iam_policy_document`** data source (AWS-IAM-style) and feed its `.json`
-into a `minio_iam_policy`, then attach it. This is the canonical, least-error
+**`silo_iam_policy_document`** data source (AWS-IAM-style) and feed its `.json`
+into a `silo_iam_policy`, then attach it. This is the canonical, least-error
 path for "user/app X can do Y on bucket Z":
 
 ```hcl
-data "minio_iam_policy_document" "backups_ro" {
+data "silo_iam_policy_document" "backups_ro" {
   statement {
     sid       = "ReadBackups"
     actions   = ["s3:GetObject", "s3:ListBucket"]
@@ -207,24 +214,24 @@ data "minio_iam_policy_document" "backups_ro" {
   }
 }
 
-resource "minio_iam_policy" "backups_ro" {
+resource "silo_iam_policy" "backups_ro" {
   name   = "backups-read-only"
-  policy = data.minio_iam_policy_document.backups_ro.json
+  policy = data.silo_iam_policy_document.backups_ro.json
 }
 
-resource "minio_iam_user" "app" {
+resource "silo_iam_user" "app" {
   name = "backups-reader"
 }
 
-resource "minio_iam_user_policy_attachment" "app_backups_ro" {
-  user_name   = minio_iam_user.app.id   # note: user_name / policy_name
-  policy_name = minio_iam_policy.backups_ro.id
+resource "silo_iam_user_policy_attachment" "app_backups_ro" {
+  user_name   = silo_iam_user.app.id   # note: user_name / policy_name
+  policy_name = silo_iam_policy.backups_ro.id
 }
 ```
 
 Note the bucket needs **two** resource ARNs: the bucket itself (for
 `ListBucket`) and `bucket/*` (for object actions). For machine credentials an
-app actually authenticates with, prefer a `minio_iam_service_account` (it emits
+app actually authenticates with, prefer a `silo_iam_service_account` (it emits
 an access/secret key pair) over embedding the user's own secret.
 
 ## When a resource isn't covered here
@@ -232,8 +239,8 @@ an access/secret key pair) over embedding the user's own secret.
 The provider evolves and is bigger than this file. To get an exact, current
 schema rather than guessing:
 
-- **Authoritative & offline:** `terraform providers schema -json | jq '.provider_schemas[].resource_schemas["minio_<name>"]'` after `terraform init`.
-- **Docs:** `https://registry.terraform.io/providers/aminueza/minio/latest/docs/resources/<name>` (and `.../data-sources/<name>`). The URL uses the name **without** the `minio_` prefix.
+- **Authoritative & offline:** `terraform providers schema -json | jq '.provider_schemas[].resource_schemas["silo_<name>"]'` after `terraform init`.
+- **Docs:** `https://registry.terraform.io/providers/tohaua/silo/latest/docs/resources/<name>` (and `.../data-sources/<name>`, `.../actions/<name>`). The URL uses the name **without** the `silo_` prefix.
 - **Full inventory in this skill:** `references/resources.md` and
   `references/data-sources.md`.
 
@@ -241,10 +248,10 @@ schema rather than guessing:
 
 Read the file that matches the task — don't load everything up front.
 
-- `references/resources.md` — every resource grouped by area, one-line purpose
-  each, exact schemas for the common ones, and the *Clarifications* section for
-  confusing pairs. **Read when** writing/reviewing any resource beyond the
-  cheat-sheet, or when unsure of an argument name.
+- `references/resources.md` — every resource and action grouped by area,
+  one-line purpose each, exact schemas for the common ones, and the
+  *Clarifications* section for confusing pairs. **Read when** writing/reviewing
+  any resource beyond the cheat-sheet, or when unsure of an argument name.
 - `references/data-sources.md` — every data source (singular/plural pairs,
   cluster-info sources). **Read when** querying existing MinIO state from HCL or
   building policy documents.
@@ -263,12 +270,9 @@ Read the file that matches the task — don't load everything up front.
   wrong `minio_region` (S3-compat backends reject mismatched signing regions),
   or wrong credentials, or `minio_ssl` mismatch with the endpoint scheme.
 - **`409` / "bucket already exists" on create** → the bucket exists out-of-band;
-  `terraform import` it instead of recreating. Most resources are importable; these
-  seven do not expose an importer: `minio_batch_job`,
-  `minio_bucket_metadata_import`, `minio_iam_import`, `minio_pool_rebalance`,
-  `minio_prometheus_bearer_token`, `minio_s3_incomplete_upload_cleanup`, and
-  `minio_service_action`. Import syntax for supported resources is in
-  `references/resources.md`.
+  `terraform import` it instead of recreating. Most resources are importable;
+  some operational resources do not expose an importer — see the full list and
+  import syntax in `references/resources.md` → *Import syntax*.
 - **Plan shows a forced replacement of a user/key you didn't change** → likely a
   `secret`/`update_secret` interaction; see the `secret` vs `secret_wo`
   clarification in `references/resources.md`.

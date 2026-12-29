@@ -108,7 +108,10 @@ func minioCreateIdpLdap(ctx context.Context, d *schema.ResourceData, meta interf
 
 	tflog.Debug(ctx, "Creating LDAP IDP configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, "identity_ldap "+buildIdpLdapCfgData(config))
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("creating LDAP IDP configuration", "ldap", err)
 	}
@@ -233,7 +236,10 @@ func minioUpdateIdpLdap(ctx context.Context, d *schema.ResourceData, meta interf
 
 	tflog.Debug(ctx, "Updating LDAP IDP configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, "identity_ldap "+buildIdpLdapCfgData(config))
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("updating LDAP IDP configuration", "ldap", err)
 	}
@@ -252,7 +258,10 @@ func minioDeleteIdpLdap(ctx context.Context, d *schema.ResourceData, meta interf
 
 	tflog.Debug(ctx, "Deleting LDAP IDP configuration")
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := minioAdmin.DelConfigKV(ctx, "identity_ldap")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		if isIDPConfigNotFound(err) {
 			tflog.Warn(ctx, "LDAP IDP configuration already removed")

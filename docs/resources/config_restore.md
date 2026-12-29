@@ -2,12 +2,12 @@
 page_title: "silo_config_restore Resource - terraform-provider-silo"
 subcategory: "Server"
 description: |-
-  Restores MinIO configuration from a previous point in history. Use with minio_config_history data source to identify restore points.
+  Restores MinIO configuration from a previous point in history. Use with silo_config_history data source to identify restore points.
 ---
 
 # silo_config_restore (Resource)
 
-Restores MinIO configuration from a previous point in history. Use with minio_config_history data source to identify restore points.
+Restores MinIO configuration from a previous point in history. Use with silo_config_history data source to identify restore points.
 
 ## Example Usage
 
@@ -38,13 +38,13 @@ resource "silo_config_restore" "rollback" {
 Import is supported using the restore ID:
 
 ```shell
-terraform import minio_config_restore.example restore-id
+terraform import silo_config_restore.example restore-id
 ```
 
 ## Notes
 
 - This resource uses `RestoreConfigHistoryKV` from the madmin-go SDK
-- Use the `minio_config_history` data source to list available restore points
+- Use the `silo_config_history` data source to list available restore points
 - Restoring a config is a one-time action; the resource just records which restore ID was used
 - Deleting the resource from Terraform state does not affect the actual MinIO config
 - A server restart may be required after config restoration for changes to take effect

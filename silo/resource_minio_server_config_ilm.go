@@ -62,7 +62,10 @@ func minioServerConfigILMSet(ctx context.Context, d *schema.ResourceData, meta i
 	cfgData := buildServerConfigILMCfgData(config)
 	tflog.Debug(ctx, fmt.Sprintf("Setting ilm configuration: %s", cfgData))
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, serverConfigILMKey+" "+cfgData)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting ilm configuration", serverConfigILMKey, err)
 	}
@@ -122,7 +125,11 @@ func minioServerConfigILMDelete(ctx context.Context, d *schema.ResourceData, met
 
 	tflog.Debug(ctx, "Resetting ilm configuration")
 
-	if _, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigILMKey); err != nil {
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigILMKey)
+	serverConfigKVLock.Unlock(lockKey)
+	if err != nil {
 		if !strings.Contains(strings.ToLower(err.Error()), "not found") {
 			return NewResourceError("resetting ilm configuration", serverConfigILMKey, err)
 		}

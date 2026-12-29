@@ -12,7 +12,7 @@ import (
 
 func resourceMinioServerConfigRegion() *schema.Resource {
 	return &schema.Resource{
-		Description:   "Manages the legacy MinIO region configuration. The site subsystem (minio_server_config_site) is the current replacement: it stores the site name and region, and when both are set its region takes precedence for the region MinIO reports. The two subsystems are stored independently, so setting one does not clear the other. The MINIO_REGION and MINIO_SITE_REGION environment variables override the stored values of both subsystems.",
+		Description:   "Manages the legacy MinIO region configuration. The site subsystem (silo_server_config_site) is the current replacement: it stores the site name and region, and when both are set its region takes precedence for the region MinIO reports. The two subsystems are stored independently, so setting one does not clear the other. The MINIO_REGION and MINIO_SITE_REGION environment variables override the stored values of both subsystems.",
 		CreateContext: minioServerConfigRegionSet,
 		ReadContext:   minioServerConfigRegionRead,
 		UpdateContext: minioServerConfigRegionSet,
@@ -53,7 +53,10 @@ func minioServerConfigRegionSet(ctx context.Context, d *schema.ResourceData, met
 	}
 
 	configString := "region " + strings.Join(parts, " ")
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := admin.SetConfigKV(ctx, configString)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting region configuration", "region", err)
 	}
@@ -97,7 +100,10 @@ func minioServerConfigRegionRead(ctx context.Context, d *schema.ResourceData, me
 
 func minioServerConfigRegionDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	admin := meta.(*S3MinioClient).S3Admin
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	_, err := admin.DelConfigKV(ctx, "region")
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		errMsg := strings.ToLower(err.Error())
 		if !strings.Contains(errMsg, "not found") {

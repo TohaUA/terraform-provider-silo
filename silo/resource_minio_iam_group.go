@@ -72,7 +72,7 @@ func minioCreateGroup(ctx context.Context, d *schema.ResourceData, meta interfac
 	// disabled group or one with members would have its status overwritten.
 	_, err := iamGroupConfig.MinioAdmin.GetGroupDescription(ctx, groupName)
 	if err == nil {
-		return NewResourceError("creating group", groupName, alreadyExistsError("minio_iam_group", groupName, groupName))
+		return NewResourceError("creating group", groupName, alreadyExistsError("silo_iam_group", groupName, groupName))
 	}
 	if !isMissingGroupError(err) {
 		return NewResourceError("checking for existing IAM group", groupName, err)

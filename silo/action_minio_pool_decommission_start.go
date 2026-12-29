@@ -22,7 +22,19 @@ func NewPoolDecommissionStartAction() action.Action {
 	return &poolDecommissionStartAction{pollInterval: poolDecommissionDefaultPollInterval}
 }
 
+func NewMinioPoolDecommissionStartAction() action.Action {
+	return &poolDecommissionStartAction{
+		pollInterval:     poolDecommissionDefaultPollInterval,
+		typeNameOverride: "minio_pool_decommission_start",
+		deprecation:      "Use silo_pool_decommission_start instead.",
+	}
+}
+
 func (a *poolDecommissionStartAction) Metadata(_ context.Context, req action.MetadataRequest, resp *action.MetadataResponse) {
+	if a.typeNameOverride != "" {
+		resp.TypeName = a.typeNameOverride
+		return
+	}
 	resp.TypeName = req.ProviderTypeName + "_pool_decommission_start"
 }
 
@@ -32,6 +44,7 @@ func (a *poolDecommissionStartAction) Schema(_ context.Context, _ action.SchemaR
 			"and once the decommission completes the pool must be removed from the server command line. " +
 			"This cannot be undone through Terraform. " +
 			"By default the action returns once the decommission has started; the decommission keeps running on the server.",
+		DeprecationMessage: a.deprecation,
 		Attributes: map[string]schema.Attribute{
 			"pool": schema.StringAttribute{
 				Required: true,
@@ -89,7 +102,11 @@ func (a *poolDecommissionStartAction) Invoke(ctx context.Context, req action.Inv
 	admin := client.S3Admin
 
 	const nothingDone = "No decommission was started."
-	if !requireMinioAdminAPI(ctx, admin, a.config.S3HostPort, "silo_pool_decommission_start", "starts a pool decommission", nothingDone, &resp.Diagnostics) {
+	actionName := "silo_pool_decommission_start"
+	if a.typeNameOverride != "" {
+		actionName = a.typeNameOverride
+	}
+	if !requireMinioAdminAPI(ctx, admin, a.config.S3HostPort, actionName, "starts a pool decommission", nothingDone, &resp.Diagnostics) {
 		return
 	}
 

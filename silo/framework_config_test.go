@@ -42,28 +42,31 @@ func nullFrameworkModel() frameworkProviderModel {
 }
 
 // clearSiloEnv blanks the SILO_* variables both provider halves read ahead
-// of MINIO_*, so a test that sets MINIO_* is not overridden by the SILO_*
-// values `task test` and utils/silo_acc_env.sh export.
+// of MINIO_*, so a test that sets MINIO_* is not overridden by ambient SILO_*
+// values in the caller's environment.
 func clearSiloEnv(t *testing.T) {
 	t.Helper()
 	for _, key := range []string{
 		"SILO_ENDPOINT", "SILO_REGION", "SILO_USER", "SILO_PASSWORD", "SILO_ACCESS_KEY",
 		"SILO_SECRET_KEY", "SILO_SESSION_TOKEN", "SILO_ENABLE_HTTPS", "SILO_INSECURE",
 		"SILO_CACERT_FILE", "SILO_CERT_FILE", "SILO_KEY_FILE", "SILO_DEBUG", "SILO_EDITION",
+		"SILO_SKIP_BUCKET_TAGGING", "SILO_S3_COMPAT_MODE",
+		"SILO_REQUEST_TIMEOUT_SECONDS", "SILO_MAX_RETRIES", "SILO_RETRY_DELAY_MS",
+		"SILO_ASSUME_ROLE_ARN", "SILO_WEB_IDENTITY_TOKEN", "SILO_WEB_IDENTITY_TOKEN_FILE",
 	} {
 		t.Setenv(key, "")
 	}
 }
 
 func TestFrameworkConfigDefaults(t *testing.T) {
+	clearSiloEnv(t)
 	for _, key := range []string{
 		"MINIO_ENDPOINT", "MINIO_USER", "MINIO_PASSWORD", "MINIO_ACCESS_KEY", "MINIO_SECRET_KEY",
 		"MINIO_SESSION_TOKEN", "MINIO_ENABLE_HTTPS", "MINIO_INSECURE", "MINIO_CACERT_FILE",
 		"MINIO_CERT_FILE", "MINIO_KEY_FILE", "MINIO_SKIP_BUCKET_TAGGING", "MINIO_S3_COMPAT_MODE",
 		"MINIO_EDITION", "MINIO_REQUEST_TIMEOUT_SECONDS", "MINIO_MAX_RETRIES", "MINIO_RETRY_DELAY_MS",
-		"SILO_ENDPOINT", "SILO_REGION", "SILO_USER", "SILO_PASSWORD", "SILO_ACCESS_KEY", "SILO_SECRET_KEY",
-		"SILO_SESSION_TOKEN", "SILO_ENABLE_HTTPS", "SILO_INSECURE", "SILO_CACERT_FILE",
-		"SILO_CERT_FILE", "SILO_KEY_FILE", "SILO_EDITION", "SILO_DEBUG", "MINIO_REGION", "MINIO_DEBUG",
+		"MINIO_REGION", "MINIO_DEBUG", "MINIO_ASSUME_ROLE_ARN", "MINIO_WEB_IDENTITY_TOKEN",
+		"MINIO_WEB_IDENTITY_TOKEN_FILE",
 	} {
 		t.Setenv(key, "")
 	}
@@ -155,6 +158,9 @@ func TestFrameworkConfigReadsSiloEnvironmentBeforeMinio(t *testing.T) {
 		{"SILO_CERT_FILE", "MINIO_CERT_FILE"},
 		{"SILO_KEY_FILE", "MINIO_KEY_FILE"},
 		{"SILO_EDITION", "MINIO_EDITION"},
+		{"SILO_ASSUME_ROLE_ARN", "MINIO_ASSUME_ROLE_ARN"},
+		{"SILO_WEB_IDENTITY_TOKEN", "MINIO_WEB_IDENTITY_TOKEN"},
+		{"SILO_WEB_IDENTITY_TOKEN_FILE", "MINIO_WEB_IDENTITY_TOKEN_FILE"},
 	}
 	for _, p := range pairs {
 		t.Setenv(p.silo, "silo-"+p.silo)
@@ -166,11 +172,55 @@ func TestFrameworkConfigReadsSiloEnvironmentBeforeMinio(t *testing.T) {
 	t.Setenv("MINIO_INSECURE", "false")
 	t.Setenv("SILO_DEBUG", "true")
 	t.Setenv("MINIO_DEBUG", "false")
+	t.Setenv("SILO_SKIP_BUCKET_TAGGING", "true")
+	t.Setenv("MINIO_SKIP_BUCKET_TAGGING", "false")
+	t.Setenv("SILO_S3_COMPAT_MODE", "true")
+	t.Setenv("MINIO_S3_COMPAT_MODE", "false")
+	t.Setenv("SILO_REQUEST_TIMEOUT_SECONDS", "41")
+	t.Setenv("MINIO_REQUEST_TIMEOUT_SECONDS", "99")
+	t.Setenv("SILO_MAX_RETRIES", "5")
+	t.Setenv("MINIO_MAX_RETRIES", "9")
+	t.Setenv("SILO_RETRY_DELAY_MS", "250")
+	t.Setenv("MINIO_RETRY_DELAY_MS", "900")
 
-	var diags diag.Diagnostics
-	config := frameworkConfig(context.Background(), nullFrameworkModel(), &diags)
+	assumeRoleType := assumeRoleObjectType()
+	assumeRoleBlock, diags := types.ObjectValue(assumeRoleType.AttrTypes, map[string]attr.Value{
+		"role_arn":         types.StringNull(),
+		"session_name":     types.StringNull(),
+		"duration_seconds": types.Int64Null(),
+		"policy":           types.StringNull(),
+		"external_id":      types.StringNull(),
+	})
 	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
+		t.Fatalf("building the assume_role object: %v", diags)
+	}
+	assumeRoleList, diags := types.ListValue(assumeRoleType, []attr.Value{assumeRoleBlock})
+	if diags.HasError() {
+		t.Fatalf("building the assume_role list: %v", diags)
+	}
+
+	webIdentityType := webIdentityObjectType()
+	webIdentityBlock, diags := types.ObjectValue(webIdentityType.AttrTypes, map[string]attr.Value{
+		"web_identity_token":      types.StringNull(),
+		"web_identity_token_file": types.StringNull(),
+		"duration_seconds":        types.Int64Null(),
+	})
+	if diags.HasError() {
+		t.Fatalf("building the assume_role_with_web_identity object: %v", diags)
+	}
+	webIdentityList, diags := types.ListValue(webIdentityType, []attr.Value{webIdentityBlock})
+	if diags.HasError() {
+		t.Fatalf("building the assume_role_with_web_identity list: %v", diags)
+	}
+
+	model := nullFrameworkModel()
+	model.AssumeRole = assumeRoleList
+	model.AssumeRoleWebIdentity = webIdentityList
+
+	var configDiags diag.Diagnostics
+	config := frameworkConfig(context.Background(), model, &configDiags)
+	if configDiags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", configDiags)
 	}
 
 	checks := []struct {
@@ -190,10 +240,55 @@ func TestFrameworkConfigReadsSiloEnvironmentBeforeMinio(t *testing.T) {
 		{"S3SSL", config.S3SSL, true},
 		{"S3SSLSkipVerify", config.S3SSLSkipVerify, true},
 		{"Debug", config.Debug, true},
+		{"SkipBucketTagging", config.SkipBucketTagging, true},
+		{"S3CompatMode", config.S3CompatMode, true},
+		{"RequestTimeoutSeconds", config.RequestTimeoutSeconds, 41},
+		{"MaxRetries", config.MaxRetries, 5},
+		{"RetryDelayMs", config.RetryDelayMs, 250},
+		{"AssumeRoleARN", config.AssumeRoleARN, "silo-SILO_ASSUME_ROLE_ARN"},
+		{"WebIdentityToken", config.WebIdentityToken, "silo-SILO_WEB_IDENTITY_TOKEN"},
+		{"WebIdentityTokenFile", config.WebIdentityTokenFile, "silo-SILO_WEB_IDENTITY_TOKEN_FILE"},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
-			t.Errorf("%s = %v, want %v", check.name, check.got, check.want)
+			t.Errorf("framework %s = %v, want %v", check.name, check.got, check.want)
+		}
+	}
+
+	sdkSchema := Provider().Schema
+	sdkConfig := NewConfig(schema.TestResourceDataRaw(t, sdkSchema, map[string]interface{}{}))
+	sdkChecks := []struct {
+		name string
+		got  interface{}
+		want interface{}
+	}{
+		{"SkipBucketTagging", sdkConfig.SkipBucketTagging, true},
+		{"S3CompatMode", sdkConfig.S3CompatMode, true},
+		{"RequestTimeoutSeconds", sdkConfig.RequestTimeoutSeconds, 41},
+		{"MaxRetries", sdkConfig.MaxRetries, 5},
+		{"RetryDelayMs", sdkConfig.RetryDelayMs, 250},
+	}
+	for _, check := range sdkChecks {
+		if check.got != check.want {
+			t.Errorf("SDKv2 %s = %v, want %v", check.name, check.got, check.want)
+		}
+	}
+	nestedDefaults := []struct {
+		block string
+		attr  string
+		want  string
+	}{
+		{"assume_role", "role_arn", "silo-SILO_ASSUME_ROLE_ARN"},
+		{"assume_role_with_web_identity", "web_identity_token", "silo-SILO_WEB_IDENTITY_TOKEN"},
+		{"assume_role_with_web_identity", "web_identity_token_file", "silo-SILO_WEB_IDENTITY_TOKEN_FILE"},
+	}
+	for _, tc := range nestedDefaults {
+		got, err := sdkSchema[tc.block].Elem.(*schema.Resource).Schema[tc.attr].DefaultValue()
+		if err != nil {
+			t.Fatalf("reading SDKv2 %s.%s default: %v", tc.block, tc.attr, err)
+		}
+		if got != tc.want {
+			t.Errorf("SDKv2 %s.%s default = %v, want %q", tc.block, tc.attr, got, tc.want)
 		}
 	}
 }
@@ -315,6 +410,7 @@ func TestFrameworkConfigReadsAssumeRoleBlock(t *testing.T) {
 
 func TestFrameworkConfigAssumeRoleDefaults(t *testing.T) {
 	ctx := context.Background()
+	t.Setenv("SILO_ASSUME_ROLE_ARN", "")
 	t.Setenv("MINIO_ASSUME_ROLE_ARN", "")
 
 	objectType := assumeRoleObjectType()
@@ -528,6 +624,8 @@ func TestFrameworkConfigReadsTheWebIdentityBlock(t *testing.T) {
 func TestFrameworkConfigWebIdentityDefaults(t *testing.T) {
 	ctx := context.Background()
 
+	t.Setenv("SILO_WEB_IDENTITY_TOKEN", "")
+	t.Setenv("SILO_WEB_IDENTITY_TOKEN_FILE", "")
 	t.Setenv("MINIO_WEB_IDENTITY_TOKEN", "")
 	t.Setenv("MINIO_WEB_IDENTITY_TOKEN_FILE", "")
 

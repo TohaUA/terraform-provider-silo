@@ -52,7 +52,10 @@ func minioServerConfigDriveSet(ctx context.Context, d *schema.ResourceData, meta
 	cfgData := buildServerConfigDriveCfgData(config)
 	tflog.Debug(ctx, fmt.Sprintf("Setting drive configuration: %s", cfgData))
 
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
 	restart, err := config.MinioAdmin.SetConfigKV(ctx, serverConfigDriveKey+" "+cfgData)
+	serverConfigKVLock.Unlock(lockKey)
 	if err != nil {
 		return NewResourceError("setting drive configuration", serverConfigDriveKey, err)
 	}
@@ -95,7 +98,11 @@ func minioServerConfigDriveDelete(ctx context.Context, d *schema.ResourceData, m
 
 	tflog.Debug(ctx, "Resetting drive configuration")
 
-	if _, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigDriveKey); err != nil {
+	lockKey := configKVLockKey(meta)
+	serverConfigKVLock.Lock(lockKey)
+	_, err := config.MinioAdmin.DelConfigKV(ctx, serverConfigDriveKey)
+	serverConfigKVLock.Unlock(lockKey)
+	if err != nil {
 		if !strings.Contains(strings.ToLower(err.Error()), "not found") {
 			return NewResourceError("resetting drive configuration", serverConfigDriveKey, err)
 		}
