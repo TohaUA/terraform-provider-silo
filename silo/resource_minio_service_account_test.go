@@ -18,7 +18,7 @@ import (
 func TestServiceAccount_basic(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	status := "on"
 	resourceName := "minio_iam_service_account.test"
 
@@ -48,7 +48,7 @@ func TestServiceAccount_basic(t *testing.T) {
 func TestServiceAccount_Disable(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test1"
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -71,7 +71,7 @@ func TestServiceAccount_RotateAccessKey(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 	var oldAccessKey string
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test3"
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -102,7 +102,7 @@ func TestServiceAccount_Policy(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 	var oldAccessKey string
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test4"
 	policy1 := "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:ListAllMyBuckets\"],\"Resource\":[\"arn:aws:s3:::*\"]}]}"
 	policy2 := "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:*\"],\"Resource\":[\"arn:aws:s3:::*\"]}]}"
@@ -158,7 +158,7 @@ func TestParseUserFromParentUser(t *testing.T) {
 func TestServiceAccount_NameDesc(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test"
 	name := "svc-account"
 	description := "A service account"
@@ -188,7 +188,7 @@ func TestServiceAccount_NameDesc(t *testing.T) {
 func TestServiceAccount_Expiration(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test"
 	expiration := time.Now().Add(time.Hour * 1).UTC().Format(time.RFC3339)
 
@@ -218,7 +218,7 @@ func TestServiceAccount_Expiration(t *testing.T) {
 func TestServiceAccount_WriteOnlySecret_basic(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test_wo"
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -241,7 +241,7 @@ func TestServiceAccount_WriteOnlySecret_basic(t *testing.T) {
 func TestServiceAccount_WriteOnlySecret_transition(t *testing.T) {
 	var serviceAccount madmin.InfoServiceAccountResp
 
-	targetUser := "minio"
+	targetUser := testAccRootUser()
 	resourceName := "minio_iam_service_account.test_wo_transition"
 
 	resource.ParallelTest(t, resource.TestCase{

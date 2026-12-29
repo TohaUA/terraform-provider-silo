@@ -17,10 +17,10 @@ The short version of the mandatory rules is in the repository root `AGENTS.md`.
 
 **Available Silo instances:**
 
-- Primary: `localhost:9000` (minio/minio123)
-- Second: `localhost:9002` (minio/minio321)
-- Third: `localhost:9004` (minio/minio456)
-- Fourth: `localhost:9006` (minio/minio654)
+- Primary: `localhost:9000` (silo/silo0123)
+- Second: `localhost:9002` (silo/silo0321)
+- Third: `localhost:9004` (silo/silo0456)
+- Fourth: `localhost:9006` (silo/silo0654)
 
 **Environment variables:**
 
@@ -29,20 +29,20 @@ The short version of the mandatory rules is in the repository root `AGENTS.md`.
 ```bash
 export TF_ACC=1
 export SILO_ENDPOINT=localhost:9000
-export SILO_USER=minio
-export SILO_PASSWORD=minio123
+export SILO_USER=silo
+export SILO_PASSWORD=silo0123
 export SILO_ENABLE_HTTPS=false
 export SECOND_SILO_ENDPOINT=localhost:9002
-export SECOND_SILO_USER=minio
-export SECOND_SILO_PASSWORD=minio321
+export SECOND_SILO_USER=silo
+export SECOND_SILO_PASSWORD=silo0321
 export SECOND_SILO_ENABLE_HTTPS=false
 export THIRD_SILO_ENDPOINT=localhost:9004
-export THIRD_SILO_USER=minio
-export THIRD_SILO_PASSWORD=minio456
+export THIRD_SILO_USER=silo
+export THIRD_SILO_PASSWORD=silo0456
 export THIRD_SILO_ENABLE_HTTPS=false
 export FOURTH_SILO_ENDPOINT=localhost:9006
-export FOURTH_SILO_USER=minio
-export FOURTH_SILO_PASSWORD=minio654
+export FOURTH_SILO_USER=silo
+export FOURTH_SILO_PASSWORD=silo0654
 export FOURTH_SILO_ENABLE_HTTPS=false
 ```
 
@@ -147,7 +147,7 @@ the Compose stack; the test only uses the primary endpoint, and
 ```bash
 docker run -d --name aistor -p 9100:9000 \
   -v "$PWD/minio.license:/minio.license:ro" \
-  -e MINIO_ROOT_USER=minio -e MINIO_ROOT_PASSWORD=minio123 \
+  -e MINIO_ROOT_USER=silo -e MINIO_ROOT_PASSWORD=silo0123 \
   quay.io/minio/aistor/minio:RELEASE.2026-09-19T17-05-25Z minio server /data --license /minio.license
 # Export the variables listed above, then:
 MINIO_ENDPOINT=localhost:9100 MINIO_AISTOR=1 TF_ACC=1 \
