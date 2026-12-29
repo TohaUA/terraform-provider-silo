@@ -16,6 +16,8 @@ func NewFrameworkProvider() provider.Provider {
 	return &frameworkProvider{}
 }
 
+var _ provider.ProviderWithListResources = &frameworkProvider{}
+
 func (p *frameworkProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
 	resp.TypeName = "silo"
 }
@@ -180,6 +182,7 @@ func (p *frameworkProvider) Configure(ctx context.Context, req provider.Configur
 	}
 
 	resp.EphemeralResourceData = config
+	resp.ListResourceData = config
 	resp.ActionData = config
 	resp.ResourceData = config
 	resp.DataSourceData = config
