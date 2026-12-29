@@ -266,10 +266,10 @@ docker compose run --rm test
 TEST_PATTERN=TestAccMinioS3Bucket docker compose run --rm test
 
 # Unit tests only
-go test ./minio/... -v
+go test ./silo/... -v
 
 # With coverage
-go test -coverprofile=coverage.out ./minio/...
+go test -coverprofile=coverage.out ./silo/...
 go tool cover -html=coverage.out
 ```
 

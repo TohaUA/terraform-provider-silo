@@ -151,7 +151,7 @@ docker run -d --name aistor -p 9100:9000 \
   quay.io/minio/aistor/minio:RELEASE.2026-09-19T17-05-25Z minio server /data --license /minio.license
 # Export the variables listed above, then:
 MINIO_ENDPOINT=localhost:9100 MINIO_AISTOR=1 TF_ACC=1 \
-  go test -v -count=1 ./minio -run '^TestAccILMPolicy_allVersionsExpiration$'
+  go test -v -count=1 ./silo -run '^TestAccILMPolicy_allVersionsExpiration$'
 ```
 
 ## Debugging a Failing Test

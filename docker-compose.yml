@@ -193,14 +193,14 @@ services:
         go test -v -failfast -p 1 -timeout 40m -coverprofile=coverage.out -covermode=atomic ./silo/... $${TEST_PATTERN:+-run $$TEST_PATTERN}
     environment:
       TF_ACC: "1"
-      # The tests read the MINIO_* spelling of every SILO_* variable below;
-      # silo/internal/testenv mirrors one to the other when they start.
       # Admin API version for madmin-go/v4. Silo speaks admin API v3 and answers
       # v4 with 426 Upgrade Required: letting the client start at v4 makes every
       # admin call pay that round trip plus a backoff sleep before retrying with
       # v3, which slows the suite past go test's timeout. Default to v3 here.
       MADMIN_API_VERSION: "${MADMIN_API_VERSION:-v3}"
       TEST_PATTERN: "${TEST_PATTERN:-}"
+      # The tests read the MINIO_* spelling of every SILO_* variable below;
+      # silo/internal/testenv mirrors one to the other when they start.
       SILO_ENDPOINT: "silo:9000"
       SILO_USER: "minio"
       SILO_PASSWORD: "minio123"
