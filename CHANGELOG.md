@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1](https://github.com/TohaUA/terraform-provider-silo/compare/v0.4.0...v0.4.1) (2026-12-29)
+
+### Bug Fixes
+
+* treat a deleted bucket as untagged when destroying silo_s3_bucket_tags ([bade4df](https://github.com/TohaUA/terraform-provider-silo/commit/bade4df5bbbfb48e03f34c8f7bbbcf5bc4a5e5ea)), closes [#7](https://github.com/TohaUA/terraform-provider-silo/issues/7)
+
 ## [0.4.0](https://github.com/TohaUA/terraform-provider-silo/compare/v0.3.0...v0.4.0) (2026-12-29)
 
 ### Features
