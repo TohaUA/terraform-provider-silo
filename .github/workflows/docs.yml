@@ -21,7 +21,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6.0.2
 
-      - name: Verify all resources, data sources, ephemeral resources, and actions have doc templates
+      - name: Verify all resources, data sources, ephemeral resources, actions, and list resources have doc templates
         run: |
           MISSING=0
 
@@ -62,14 +62,23 @@ jobs:
             fi
           done
 
+          LIST_RESOURCES=$(grep -oP 'ListResource\("silo_\K[^"]+' silo/list_resources.go || true)
+
+          for name in $LIST_RESOURCES; do
+            if [ ! -f "templates/list-resources/${name}.md.tmpl" ]; then
+              echo "::error::Missing doc template for list resource 'silo_${name}'. Create templates/list-resources/${name}.md.tmpl"
+              MISSING=$((MISSING + 1))
+            fi
+          done
+
           if [ "$MISSING" -gt 0 ]; then
             echo ""
-            echo "Found ${MISSING} resource(s)/data source(s)/ephemeral resource(s)/action(s) without doc templates."
+            echo "Found ${MISSING} resource(s)/data source(s)/ephemeral resource(s)/action(s)/list resource(s) without doc templates."
             echo "Run 'task generate-docs' after creating templates to generate the docs."
             exit 1
           fi
 
-          echo "All resources, data sources, ephemeral resources, and actions have doc templates."
+          echo "All resources, data sources, ephemeral resources, actions, and list resources have doc templates."
 
   check-docs-up-to-date:
     name: Check Docs Are Up to Date

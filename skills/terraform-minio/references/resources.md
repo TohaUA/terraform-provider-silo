@@ -104,6 +104,14 @@ Invoke via `terraform apply -invoke=action.<type>.<name>` or a resource `lifecyc
 - `silo_pool_rebalance_start` — start a multi-pool rebalance (`wait_for_completion` default `false`, `timeout` default `"24h"`; requires ≥ 2 pools).
 - `silo_pool_decommission_start` — start decommissioning a server pool (`pool` required, `wait_for_completion` default `false`, `timeout` default `"24h"`; irreversible through Terraform).
 
+### List resources (Terraform ≥ 1.14)
+Declare in a `.tfquery.hcl` file and run `terraform query` (or `terraform query -generate-config-out=generated.tf` with `include_resource = true`).
+- `silo_s3_bucket` — list buckets via S3 `ListBuckets` (optional `prefix`; works on S3-compatible backends).
+- `silo_iam_user` — list IAM users (admin API).
+- `silo_iam_group` — list IAM groups (admin API).
+- `silo_iam_policy` — list IAM policies, excluding MinIO's five built-ins unless `include_builtin = true` (admin API).
+- `silo_iam_service_account` — list service accounts for a required `user` (admin API).
+
 ### Ephemeral resources
 - `silo_sts_credentials` — obtain short-lived STS AssumeRole credentials without writing them to Terraform state (deprecated alias: `minio_sts_credentials`).
 
