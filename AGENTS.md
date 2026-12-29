@@ -86,7 +86,7 @@ if !ok {
 ├── templates/              # Documentation templates (.md.tmpl)
 ├── docs/                   # Generated documentation (do not edit directly)
 ├── examples/               # Example Terraform configurations
-└── docker-compose.yml      # Test environment with multiple MinIO instances
+└── docker-compose.yml      # Test environment with multiple Silo instances
 ```
 
 ## Build & Development Commands
@@ -132,7 +132,7 @@ Comments are the exception, not the rule. A comment must explain *why*, never *w
 
 ## Testing
 
-- Terraform Plugin SDK acceptance tests run against MinIO containers from `docker-compose.yml`. `go test` skips them unless `TF_ACC` is set; the Docker Compose runner is preferred.
+- Terraform Plugin SDK acceptance tests run against PGSTY Silo containers from `docker-compose.yml`. `go test` skips them unless `TF_ACC` is set; the Docker Compose runner is preferred.
 - Randomize every test resource name (`acctest.RandString`). Minimum per resource: `_basic` and `_update`; an import test is recommended.
 - An expectation built by the code under test is not an assertion. A check that computes its expected value with the same function that produced the actual value only proves the code agrees with itself. Assert against explicit literals, explicit lists of the actions or fields that matter, or a classification from an independent library (e.g. `policy.GetPolicy` from minio-go, which is what `mc` uses).
 - The full testing rules, the instance list, the environment variables, and the common issues are in `docs/agents/testing-environment.md`.

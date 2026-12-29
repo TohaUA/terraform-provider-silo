@@ -73,33 +73,33 @@ go build -o terraform-provider-silo
    TEST_PATTERN=TestAccMinioS3Bucket_basic docker compose run --rm test
    ```
 
-   To run acceptance tests directly with `go test` (outside the Docker Compose test runner), export the environment variables for all four MinIO instances first — `testAccPreCheck` requires the full set. The `test` service in `docker-compose.yml` is the source of truth; for local runs against the published ports:
+   To run acceptance tests directly with `go test` (outside the Docker Compose test runner), export the environment variables for all four Silo instances first — `testAccPreCheck` requires the full set. The `test` service in `docker-compose.yml` is the source of truth; for local runs against the published ports:
 
    ```bash
    export TF_ACC=1
-   export MINIO_ENDPOINT=localhost:9000
-   export MINIO_USER=minio
-   export MINIO_PASSWORD=minio123
-   export MINIO_ENABLE_HTTPS=false
-   export SECOND_MINIO_ENDPOINT=localhost:9002
-   export SECOND_MINIO_USER=minio
-   export SECOND_MINIO_PASSWORD=minio321
-   export SECOND_MINIO_ENABLE_HTTPS=false
-   export THIRD_MINIO_ENDPOINT=localhost:9004
-   export THIRD_MINIO_USER=minio
-   export THIRD_MINIO_PASSWORD=minio456
-   export THIRD_MINIO_ENABLE_HTTPS=false
-   export FOURTH_MINIO_ENDPOINT=localhost:9006
-   export FOURTH_MINIO_USER=minio
-   export FOURTH_MINIO_PASSWORD=minio654
-   export FOURTH_MINIO_ENABLE_HTTPS=false
+   export SILO_ENDPOINT=localhost:9000
+   export SILO_USER=minio
+   export SILO_PASSWORD=minio123
+   export SILO_ENABLE_HTTPS=false
+   export SECOND_SILO_ENDPOINT=localhost:9002
+   export SECOND_SILO_USER=minio
+   export SECOND_SILO_PASSWORD=minio321
+   export SECOND_SILO_ENABLE_HTTPS=false
+   export THIRD_SILO_ENDPOINT=localhost:9004
+   export THIRD_SILO_USER=minio
+   export THIRD_SILO_PASSWORD=minio456
+   export THIRD_SILO_ENABLE_HTTPS=false
+   export FOURTH_SILO_ENDPOINT=localhost:9006
+   export FOURTH_SILO_USER=minio
+   export FOURTH_SILO_PASSWORD=minio654
+   export FOURTH_SILO_ENABLE_HTTPS=false
 
    # Single-instance tests only need the primary instance running
-   docker compose up -d minio
-   TF_ACC=1 go test ./minio -run 'TestAccMinioS3Bucket_basic$'
+   docker compose up -d silo
+   TF_ACC=1 go test ./silo -run 'TestAccMinioS3Bucket_basic$'
    ```
 
-   Multi-instance tests (replication, site replication) need their instances reachable from the MinIO servers themselves, so run those via `docker compose run --rm test`.
+   Multi-instance tests (replication, site replication) need their instances reachable from the Silo servers themselves, so run those via `docker compose run --rm test`.
 
 3. **Development Workflow**
 
@@ -117,18 +117,18 @@ go build -o terraform-provider-silo
    task test
    ```
 
-### MinIO Consoles
+### Silo Consoles
 
-`docker compose up -d` starts six MinIO instances, each exposing its web console on `localhost`. All use the root user `minio`; passwords come from `docker-compose.yml`:
+`docker compose up -d` starts six Silo instances, each exposing its web console on `localhost`. All use the root user `minio`; passwords come from `docker-compose.yml`:
 
 | Instance | Purpose | Console | Root password |
 |----------|---------|---------|---------------|
-| `minio` | Primary | [http://localhost:9001](http://localhost:9001) | `minio123` |
-| `secondminio` | Bucket replication | [http://localhost:9003](http://localhost:9003) | `minio321` |
-| `thirdminio` | Bucket replication | [http://localhost:9005](http://localhost:9005) | `minio456` |
-| `fourthminio` | Bucket replication | [http://localhost:9007](http://localhost:9007) | `minio654` |
-| `kmsminio` | Server-side encryption | [http://localhost:9009](http://localhost:9009) | `minio789` |
-| `ldapminio` | LDAP identity provider | [http://localhost:9011](http://localhost:9011) | `minio999` |
+| `silo` | Primary | [http://localhost:9001](http://localhost:9001) | `minio123` |
+| `secondsilo` | Bucket replication | [http://localhost:9003](http://localhost:9003) | `minio321` |
+| `thirdsilo` | Bucket replication | [http://localhost:9005](http://localhost:9005) | `minio456` |
+| `fourthsilo` | Bucket replication | [http://localhost:9007](http://localhost:9007) | `minio654` |
+| `kmssilo` | Server-side encryption | [http://localhost:9009](http://localhost:9009) | `minio789` |
+| `ldapsilo` | LDAP identity provider | [http://localhost:9011](http://localhost:9011) | `minio999` |
 
 ### Project Structure
 
@@ -443,7 +443,7 @@ task generate-docs  # Generate documentation
 # Docker
 docker compose up -d           # Start test environment
 docker compose down            # Stop test environment
-docker compose logs -f minio   # View logs
+docker compose logs -f silo    # View logs
 
 # Go
 go mod tidy          # Clean dependencies

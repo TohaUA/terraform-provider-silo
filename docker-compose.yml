@@ -1,9 +1,6 @@
-x-minio-build: &minio_build
-  context: ./testdata/minio
-  args:
-    MINIO_VERSION: ${MINIO_VERSION:-RELEASE.2025-09-07T16-13-09Z}
-    MC_VERSION: ${MC_VERSION:-RELEASE.2025-08-13T08-35-41Z}
-x-minio-image: &minio_image terraform-provider-minio/minio:${MINIO_VERSION:-RELEASE.2025-09-07T16-13-09Z}
+# The six object-storage services run the published PGSTY Silo image, the server
+# this provider targets. SILO_VERSION selects the tag for all of them.
+x-silo-image: &silo_image pgsty/silo:${SILO_VERSION:-RELEASE.2026-12-26T00-00-00Z}
 
 services:
   openldap:
@@ -24,9 +21,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 15s
-  minio:
-    image: *minio_image
-    build: *minio_build
+  # Silo keeps MinIO's configuration names, so the servers are still set up
+  # with MINIO_* variables and reached through the image's mc symlink.
+  silo:
+    image: *silo_image
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -44,9 +42,8 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
-  kmsminio: # This is used to test server-side encryption (SSE-S3/SSE-KMS)
-    image: *minio_image
-    build: *minio_build
+  kmssilo: # This is used to test server-side encryption (SSE-S3/SSE-KMS)
+    image: *silo_image
     ports:
       - "9008:9000"
       - "9009:9001"
@@ -63,9 +60,8 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
-  ldapminio: # This is used to test LDAP identity provider integration
-    image: *minio_image
-    build: *minio_build
+  ldapsilo: # This is used to test LDAP identity provider integration
+    image: *silo_image
     ports:
       - "9010:9000"
       - "9011:9001"
@@ -109,9 +105,8 @@ services:
       timeout: 5s
       retries: 6
       start_period: 5s
-  secondminio: #  This is used to test bucket replication
-    image: *minio_image
-    build: *minio_build
+  secondsilo: #  This is used to test bucket replication
+    image: *silo_image
     ports:
       - "9002:9000"
       - "9003:9001"
@@ -129,9 +124,8 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
-  thirdminio: #  This is used to test bucket replication
-    image: *minio_image
-    build: *minio_build
+  thirdsilo: #  This is used to test bucket replication
+    image: *silo_image
     ports:
       - "9004:9000"
       - "9005:9001"
@@ -149,9 +143,8 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
-  fourthminio: #  This is used to test bucket replication
-    image: *minio_image
-    build: *minio_build
+  fourthsilo: #  This is used to test bucket replication
+    image: *silo_image
     ports:
       - "9006:9000"
       - "9007:9001"
@@ -196,65 +189,66 @@ services:
         go mod verify
         echo 'Running tests...'
         # -p 1 runs the silo and silo/identitytest packages one after the
-        # other: both use the same MinIO, and tests in silo restart it.
-        go test -v -failfast -p 1 -timeout 30m -coverprofile=coverage.out -covermode=atomic ./silo/... $${TEST_PATTERN:+-run $$TEST_PATTERN}
+        # other: both use the same Silo servers, and tests in silo restart them.
+        go test -v -failfast -p 1 -timeout 40m -coverprofile=coverage.out -covermode=atomic ./silo/... $${TEST_PATTERN:+-run $$TEST_PATTERN}
     environment:
       TF_ACC: "1"
-      # Admin API version for madmin-go/v4. The pinned MinIO image only speaks
-      # admin API v3: letting the client start at v4 makes every admin call pay
-      # a 426 Upgrade Required round trip plus a backoff sleep before retrying
-      # with v3, which slows the suite past go test's timeout. Default to v3
-      # here; the test-latest-minio workflow overrides this to v4.
+      # The tests read the MINIO_* spelling of every SILO_* variable below;
+      # silo/internal/testenv mirrors one to the other when they start.
+      # Admin API version for madmin-go/v4. Silo speaks admin API v3 and answers
+      # v4 with 426 Upgrade Required: letting the client start at v4 makes every
+      # admin call pay that round trip plus a backoff sleep before retrying with
+      # v3, which slows the suite past go test's timeout. Default to v3 here.
       MADMIN_API_VERSION: "${MADMIN_API_VERSION:-v3}"
       TEST_PATTERN: "${TEST_PATTERN:-}"
-      MINIO_ENDPOINT: "minio:9000"
-      MINIO_USER: "minio"
-      MINIO_PASSWORD: "minio123"
-      MINIO_ENABLE_HTTPS: "false"
-      SECOND_MINIO_ENDPOINT: "secondminio:9000"
-      SECOND_MINIO_USER: "minio"
-      SECOND_MINIO_PASSWORD: "minio321"
-      SECOND_MINIO_ENABLE_HTTPS: "false"
-      THIRD_MINIO_ENDPOINT: "thirdminio:9000"
-      THIRD_MINIO_USER: "minio"
-      THIRD_MINIO_PASSWORD: "minio456"
-      THIRD_MINIO_ENABLE_HTTPS: "false"
-      FOURTH_MINIO_ENDPOINT: "fourthminio:9000"
-      FOURTH_MINIO_USER: "minio"
-      FOURTH_MINIO_PASSWORD: "minio654"
-      FOURTH_MINIO_ENABLE_HTTPS: "false"
-      KMS_MINIO_ENDPOINT: "kmsminio:9000"
-      KMS_MINIO_USER: "minio"
-      KMS_MINIO_PASSWORD: "minio789"
-      KMS_MINIO_ENABLE_HTTPS: "false"
-      MINIO_KMS_CONFIGURED: "1"
-      MINIO_LDAP_ENABLED: "1"
-      MINIO_LDAP_SERVER_ADDR: "openldap:3890"
-      LDAP_MINIO_ENDPOINT: "ldapminio:9000"
-      LDAP_MINIO_USER: "minio"
-      LDAP_MINIO_PASSWORD: "minio999"
-      LDAP_MINIO_ENABLE_HTTPS: "false"
-      MINIO_LDAP_TEST_USER_DN: "cn=testuser,ou=users,dc=example,dc=com"
-      MINIO_LDAP_TEST_GROUP_DN: "cn=testgroup,ou=groups,dc=example,dc=com"
-      MINIO_OIDC_ENABLED: "1"
-      MINIO_OIDC_CONFIG_URL: "http://dex:5556/.well-known/openid-configuration"
-      MINIO_OIDC_CLIENT_ID: "minio-client"
-      MINIO_OIDC_CLIENT_SECRET: "minio-client-secret"
+      SILO_ENDPOINT: "silo:9000"
+      SILO_USER: "minio"
+      SILO_PASSWORD: "minio123"
+      SILO_ENABLE_HTTPS: "false"
+      SECOND_SILO_ENDPOINT: "secondsilo:9000"
+      SECOND_SILO_USER: "minio"
+      SECOND_SILO_PASSWORD: "minio321"
+      SECOND_SILO_ENABLE_HTTPS: "false"
+      THIRD_SILO_ENDPOINT: "thirdsilo:9000"
+      THIRD_SILO_USER: "minio"
+      THIRD_SILO_PASSWORD: "minio456"
+      THIRD_SILO_ENABLE_HTTPS: "false"
+      FOURTH_SILO_ENDPOINT: "fourthsilo:9000"
+      FOURTH_SILO_USER: "minio"
+      FOURTH_SILO_PASSWORD: "minio654"
+      FOURTH_SILO_ENABLE_HTTPS: "false"
+      KMS_SILO_ENDPOINT: "kmssilo:9000"
+      KMS_SILO_USER: "minio"
+      KMS_SILO_PASSWORD: "minio789"
+      KMS_SILO_ENABLE_HTTPS: "false"
+      SILO_KMS_CONFIGURED: "1"
+      SILO_LDAP_ENABLED: "1"
+      SILO_LDAP_SERVER_ADDR: "openldap:3890"
+      LDAP_SILO_ENDPOINT: "ldapsilo:9000"
+      LDAP_SILO_USER: "minio"
+      LDAP_SILO_PASSWORD: "minio999"
+      LDAP_SILO_ENABLE_HTTPS: "false"
+      SILO_LDAP_TEST_USER_DN: "cn=testuser,ou=users,dc=example,dc=com"
+      SILO_LDAP_TEST_GROUP_DN: "cn=testgroup,ou=groups,dc=example,dc=com"
+      SILO_OIDC_ENABLED: "1"
+      SILO_OIDC_CONFIG_URL: "http://dex:5556/.well-known/openid-configuration"
+      SILO_OIDC_CLIENT_ID: "minio-client"
+      SILO_OIDC_CLIENT_SECRET: "minio-client-secret"
       TF_ACC_REDIS_ADDRESS: "redis:6379"
     depends_on:
-      minio:
+      silo:
         condition: service_healthy
-      kmsminio:
+      kmssilo:
         condition: service_healthy
       openldap:
         condition: service_healthy
-      ldapminio:
+      ldapsilo:
         condition: service_healthy
-      secondminio:
+      secondsilo:
         condition: service_healthy
-      thirdminio:
+      thirdsilo:
         condition: service_healthy
-      fourthminio:
+      fourthsilo:
         condition: service_healthy
       dex:
         # Dex ships as a distroless image with no shell, so it cannot run a
