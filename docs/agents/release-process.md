@@ -1,6 +1,6 @@
 # Release Process
 
-Releases are fully automated by [`.github/workflows/release.yml`](../../.github/workflows/release.yml), modeled on `TohaUA/terraform-provider-routeros`. Versioning, release notes, `CHANGELOG.md`, and git tags are managed by `semantic-release` (configured in `.releaserc`) from Conventional Commits; binaries, checksums, protocol manifests, GPG signatures, and GitHub Releases are built and published by GoReleaser (configured in `.github/goreleaser.yml`).
+Releases are started by hand and then run by [`.github/workflows/release.yml`](../../.github/workflows/release.yml), modeled on `TohaUA/terraform-provider-routeros`. Versioning, release notes, `CHANGELOG.md`, and git tags are managed by `semantic-release` (configured in `.releaserc`) from Conventional Commits; binaries, checksums, protocol manifests, GPG signatures, and GitHub Releases are built and published by GoReleaser (configured in `.github/goreleaser.yml`).
 
 ## One-time setup
 
@@ -20,7 +20,8 @@ The provider is published at [`registry.terraform.io/providers/tohaua/silo`](htt
 
 ## How releases work
 
-1. **Trigger:** Pushing to `main` (stable releases) or `devel` (prereleases), or running **Release** (`release.yml`) manually via `workflow_dispatch`.
+1. **Trigger:** Running **Release** (`release.yml`) by hand on `main`: `gh workflow run release.yml --ref main`. Merging does not publish anything.
+   - The commit must have a successful run of **Terraform Provider CI** (`go.yml`) from its push to `main`. Otherwise the release stops before anything is tagged. Wait for CI or run it again, then start the release again.
 2. **`semantic-release` job (no GPG key loaded):**
    - Runs in an isolated job with `permissions: contents: write` and no GPG secrets in scope, so npm-installed plugins never run with a signing key in `gpg-agent`.
    - Analyzes Conventional Commits since the last tag (`feat:` bumps minor, `fix:` bumps patch, `feat!:` / `BREAKING CHANGE:` bumps major; commits with scope `(no-release)` are skipped). Tag `v0.0.0` at fork base `184cd1f` anchors `semantic-release` so upstream `aminueza/terraform-provider-minio` history is not re-emitted (first `feat:` releases `v0.1.0`; `feat!:` / `BREAKING CHANGE:` releases `v1.0.0`).
