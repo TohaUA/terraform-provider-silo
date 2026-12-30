@@ -4,16 +4,12 @@
 #   - goreleaser runs only when semantic-release published a tag, imports the GPG
 #     signing key, and creates the GitHub release atomically (compatible with
 #     GitHub Immutable Releases).
+# Started by hand, so that every release is a decision, and only for a commit
+# that passed "Terraform Provider CI" (go.yml) on main.
 name: Release
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "main"
-      - "devel"
-    tags-ignore:
-      - "**"
 
 permissions: {}
 
@@ -23,9 +19,10 @@ concurrency:
 
 jobs:
   semantic-release:
-    if: contains(github.event.head_commit.message, 'chore(release)') != true
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     timeout-minutes: 15
     outputs:
@@ -33,6 +30,16 @@ jobs:
       new_release_git_tag: ${{ steps.release.outputs.new_release_git_tag }}
       new_release_notes: ${{ steps.release.outputs.new_release_notes }}
     steps:
+      - name: Require a successful CI run for this commit
+        run: |
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/go.yml/runs?event=push&status=success&head_sha=$GITHUB_SHA" --jq .total_count)"
+          if ! [ "$passed" -ge 1 ]; then
+            echo "::error::CI (go.yml) has not passed for $GITHUB_SHA. Wait for it or run it again, then start the release again."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
