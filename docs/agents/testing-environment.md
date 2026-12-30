@@ -89,6 +89,21 @@ Until 2026-12 the services ran upstream MinIO compiled from source by
 `minio/minio` to anonymous clients in 2026-09. That image and its
 `docker-compose.ci.yml` build cache are gone.
 
+## CI Jobs
+
+`.github/workflows/go.yml` runs `lint`, then two test jobs side by side:
+
+- `test` runs the full suite with Terraform through the Compose runner.
+- `opentofu` runs the few tests named in its `TESTS` variable with OpenTofu,
+  against the `silo` service only. Every named test must run and pass: a renamed
+  or skipped one fails the job. Leave out tests that need Terraform-only features
+  (actions, list resources), another server or a provider from a registry.
+
+`CI passed` fails unless all of them succeeded, and is the check to require for
+merging. Add every new job of this workflow to its `needs`. Before making it
+required, read [Required checks on `main`](release-process.md#required-checks-on-main):
+without a bypass, it blocks releases.
+
 ## External Providers and Upgrade Tests
 
 A few tests install a provider from outside this repository:
