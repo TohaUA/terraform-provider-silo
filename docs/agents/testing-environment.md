@@ -100,9 +100,8 @@ Until 2026-12 the services ran upstream MinIO compiled from source by
   (actions, list resources), another server or a provider from a registry.
 
 `CI passed` fails unless all of them succeeded, and is the check to require for
-merging. Add every new job of this workflow to its `needs`. Before making it
-required, read [Required checks on `main`](release-process.md#required-checks-on-main):
-without a bypass, it blocks releases.
+merging. Add every new job of this workflow to its `needs`. See also
+[Required checks on `main`](release-process.md#required-checks-on-main).
 
 ## External Providers and Upgrade Tests
 

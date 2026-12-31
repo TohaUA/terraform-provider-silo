@@ -1,5 +1,7 @@
 # Changelog
 
+The notes for versions after 0.4.1 are in the [GitHub releases](https://github.com/TohaUA/terraform-provider-silo/releases).
+
 ## [0.4.1](https://github.com/TohaUA/terraform-provider-silo/compare/v0.4.0...v0.4.1) (2026-12-29)
 
 ### Bug Fixes
