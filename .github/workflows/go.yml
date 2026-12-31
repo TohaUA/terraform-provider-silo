@@ -118,3 +118,96 @@ jobs:
       - name: Cleanup test environment
         if: always()
         run: docker compose down -v
+
+  opentofu:
+    name: OpenTofu
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: lint
+    env:
+      # The full suite runs with Terraform in the test job. These few cover what
+      # OpenTofu could handle differently: SDK resources, import, a data source,
+      # a write-only attribute and an ephemeral resource. They need only the
+      # silo service and no provider from a registry.
+      TESTS: >-
+        TestAccMinioS3Bucket_basic
+        TestAccMinioS3Object_basic
+        TestAccMinioIAMPolicy_basic
+        TestAccMinioAccessKey_writeOnlySecretNoDrift
+        TestAccMuxServesTheSDKHalfOverProtocolSix
+        TestAccMuxServesEphemeralCredentialsToAnotherProvider
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: "go.mod"
+          cache: true
+
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.14"
+          tofu_wrapper: false
+
+      - name: Start Silo
+        run: docker compose up -d --wait silo
+
+      - name: Run tests with OpenTofu
+        env:
+          TF_ACC: "1"
+          TF_ACC_PROVIDER_HOST: registry.opentofu.org
+          # Silo speaks admin API v3; see the test service in docker-compose.yml.
+          MADMIN_API_VERSION: v3
+          SILO_ENDPOINT: localhost:9000
+          SILO_USER: silo
+          SILO_PASSWORD: silo0123
+          SILO_ENABLE_HTTPS: "false"
+        shell: bash # for pipefail
+        run: |
+          # The shared pre-check wants all four servers set. These tests use one.
+          for prefix in SECOND THIRD FOURTH; do
+            export "${prefix}_SILO_ENDPOINT=unused" "${prefix}_SILO_USER=unused" \
+              "${prefix}_SILO_PASSWORD=unused" "${prefix}_SILO_ENABLE_HTTPS=false"
+          done
+          TF_ACC_TERRAFORM_PATH="$(command -v tofu)"
+          export TF_ACC_TERRAFORM_PATH
+          go test -v -timeout 8m -run "^(${TESTS// /|})\$" ./silo | tee "$RUNNER_TEMP/tofu-tests.log"
+          # go test also succeeds when a test is renamed away or skips itself.
+          for name in $TESTS; do
+            if ! grep -q "^--- PASS: $name " "$RUNNER_TEMP/tofu-tests.log"; then
+              echo "::error::$name did not run and pass"
+              exit 1
+            fi
+          done
+
+      - name: Show the Silo log
+        if: failure()
+        run: docker compose logs --tail 200 silo
+
+      - name: Cleanup test environment
+        if: always()
+        run: docker compose down -v
+
+  # The one status check that merging requires. GitHub counts a skipped check as
+  # passed, so this job always runs and accepts nothing but success.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [lint, test, opentofu]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require success from every job
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "lint, test, opentofu: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

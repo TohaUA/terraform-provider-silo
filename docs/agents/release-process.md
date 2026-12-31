@@ -9,7 +9,14 @@ Add the GPG signing secrets to `TohaUA/terraform-provider-silo` under **Settings
 - `TERRAFORM_GPG_SIGNING_KEY` — ASCII-armored private GPG key used to sign `SHA256SUMS`.
 - `TERRAFORM_GPG_SIGN_KEY_PW` — passphrase for that key (if passphrase-protected).
 
-The release workflow itself needs no GitHub App or personal access token: both jobs use the workflow's built-in `GITHUB_TOKEN`.
+The release workflow itself needs no GitHub App or personal access token: both jobs use the workflow's built-in `GITHUB_TOKEN`. This holds only while `main` has no required status check.
+
+### Required checks on `main`
+
+`semantic-release` pushes a new `chore(release)` commit straight to `main`. That commit has no `CI passed` result, and a push with `GITHUB_TOKEN` starts no CI run that could add one. If `CI passed` is required without a bypass, GitHub rejects the push and the release stops before the tag. So before making the check required, do one of these:
+
+- let the release push with an identity on the ruleset's bypass list, such as a GitHub App or a deploy key; or
+- stop committing `CHANGELOG.md` and `docs/` to `main` during a release.
 
 ### Terraform Registry
 
