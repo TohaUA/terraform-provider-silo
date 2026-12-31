@@ -1,6 +1,7 @@
 # Two-job GPG-isolated release workflow modeled on TohaUA/terraform-provider-routeros:
 #   - semantic-release runs in its own job with no GPG key imported, computes the
-#     next version from Conventional Commits, updates CHANGELOG.md/docs, and tags.
+#     next version from Conventional Commits, and tags. It commits nothing, so the
+#     tag is on the very commit that passed CI, and main can require checks.
 #   - goreleaser runs only when semantic-release published a tag, imports the GPG
 #     signing key, and creates the GitHub release atomically (compatible with
 #     GitHub Immutable Releases).
@@ -46,22 +47,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: "go.mod"
-          cache: true
-
       - name: Release
         id: release
         uses: cycjimmy/semantic-release-action@b12c8f6015dc215fe37bc154d4ad456dd3833c90 # v6.0.0
         with:
           semantic_version: "25.0.9"
           extra_plugins: |
-            "@semantic-release/changelog@6.0.2"
             "@semantic-release/commit-analyzer@9.0.2"
-            "@semantic-release/exec@6.0.3"
-            "@semantic-release/git@10.0.1"
             "@semantic-release/release-notes-generator@10.0.3"
             "conventional-changelog-conventionalcommits@8.0.0"
         env:

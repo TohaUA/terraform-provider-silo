@@ -22,29 +22,6 @@
       {
         "preset": "conventionalcommits"
       }
-    ],
-    [
-      "@semantic-release/changelog",
-      {
-        "changelogFile": "CHANGELOG.md",
-        "changelogTitle": "# Changelog"
-      }
-    ],
-    [
-      "@semantic-release/exec",
-      {
-        "prepareCmd": "go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate --tf-version 1.15.7 --provider-name terraform-provider-silo --ignore-deprecated"
-      }
-    ],
-    [
-      "@semantic-release/git",
-      {
-        "assets": [
-          "CHANGELOG.md",
-          "docs"
-        ],
-        "message": "chore(release): ${nextRelease.version}"
-      }
     ]
   ]
 }
